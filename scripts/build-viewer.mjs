@@ -13,7 +13,16 @@ const result = await build({
   format: 'iife',
   target: 'es2022',
   jsx: 'automatic',
-  loader: { '.css': 'text' },
+  // CSS imported as text must produce identical bytes on Windows and Linux.
+  plugins: [{
+    name: 'normalize-css-line-endings',
+    setup(build) {
+      build.onLoad({filter: /\.css$/}, async ({path}) => ({
+        contents: (await readFile(path,'utf8')).replace(/\r\n?/g,'\n'),
+        loader: 'text',
+      }));
+    },
+  }],
   define: { 'process.env.NODE_ENV': '"production"' },
   legalComments: 'inline',
   write: false,
