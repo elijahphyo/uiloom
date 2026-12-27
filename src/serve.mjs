@@ -406,11 +406,28 @@ export function createServer(directory) {
         response.setHeader('Cache-Control','no-store');
         return json(response,200,await project.refreshSources());
       }
+      if (pathname === '/__uiloom/component-preview') {
+        if (request.method !== 'GET') return response.writeHead(405).end();
+        if (request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) return response.writeHead(403).end();
+        const file=url.searchParams.get('path');
+        const component=(await readInventory(root)).components.find(item=>item.path===file);
+        if (!component || !await workspaceFile(root,file).catch(()=>null)) return response.writeHead(404).end();
+        const fixture=file.replace(/\.(jsx|tsx)$/i,'.preview.$1');
+        const hasFixture=await workspaceFile(root,fixture).catch(()=>null);
+        const headers={'Content-Type':types['.html'],'Cache-Control':'no-store','Content-Security-Policy':"sandbox allow-scripts; frame-ancestors 'self'"};
+        try {
+          const {compileComponentPreview}=await import('./react/compile.mjs');
+          const html=await compileComponentPreview(root,file,hasFixture?fixture:null);
+          return response.writeHead(200,headers).end(html);
+        } catch {
+          return response.writeHead(200,headers).end('<!doctype html><p style="font:13px system-ui;color:#69717c">Preview could not build. Check imports or provide a component preview file.</p>');
+        }
+      }
       if (pathname === '/__uiloom/inventory-preview') {
         if (request.method !== 'GET') return response.writeHead(405).end();
         if (request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) return response.writeHead(403).end();
         const preview=await readInventoryPreview(root,url.searchParams.get('path'));
-        return preview ? response.writeHead(200,{'Content-Type':preview.type,'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'}).end(preview.data) : response.writeHead(404).end();
+        return preview ? response.writeHead(200,{'Content-Type':preview.type,'X-Content-Type-Options':'nosniff','Cache-Control':'no-store',...(preview.type==='image/svg+xml'&&{'Content-Security-Policy':"sandbox; default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'"})}).end(preview.data) : response.writeHead(404).end();
       }
       if (pathname === '/__uiloom/inventory') {
         response.setHeader('Cache-Control', 'no-store');

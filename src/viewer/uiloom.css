@@ -511,3 +511,14 @@ kbd { display: inline-block; padding: 1px 5px; border: 1px solid var(--line); bo
 .ul-project-panel>.ul-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}.ul-project-panel>.ul-tabs button{grid-column:span 2}.ul-project-panel>.ul-tabs button:nth-last-child(-n+2){grid-column:span 3}.ul-inventory input{width:100%;min-height:36px;padding:8px 10px;border:1px solid var(--ui-chrome-border);background:var(--ui-chrome-nested);border-radius:7px;color:var(--ui-chrome-text)}.ul-inventory ul{list-style:none;margin:8px 0 0;padding:0}.ul-inventory li{padding:10px 6px;border-bottom:1px solid var(--ui-chrome-border)}.ul-inventory li:last-child{border-bottom:0}.ul-inventory-title{display:flex;align-items:center;gap:7px;min-width:0}.ul-inventory-title svg{flex:none;color:var(--ul-muted)}.ul-inventory-title strong{min-width:0;overflow-wrap:anywhere;flex:1;font-size:13px}.ul-inventory-title small,.ul-inventory-path,.ul-inventory-usage{font-size:11px;color:var(--ul-muted);overflow-wrap:anywhere}.ul-inventory-title small{flex:none}.ul-inventory-path,.ul-inventory-usage{display:block;margin:5px 0 0 24px}.ul-inventory>.ul-muted{padding:8px 5px}
 
 .ul-inventory-preview{width:36px;height:36px;object-fit:contain;flex:none;border-radius:5px;background:var(--ui-chrome-nested);border:1px solid var(--ui-chrome-border)}
+
+/* Explorer renders actual project components and images, expanded on demand. */
+.ul-inventory-card{display:block;width:100%;padding:4px;text-align:left;background:transparent;color:inherit;border:0;border-radius:8px;cursor:pointer}
+.ul-inventory-card:hover,.ul-inventory-card:focus-visible{background:var(--ui-chrome-nested);outline:1px solid var(--ui-chrome-border)}
+.ul-inventory-card .ul-inventory-title{margin-top:8px}.ul-inventory-card .ul-inventory-path,.ul-inventory-dialog .ul-inventory-path{margin-left:0}
+.ul-component-preview,.ul-inventory-image{display:block;width:100%;height:110px;overflow:hidden;border-radius:6px;background:white;border:1px solid var(--ui-chrome-border);object-fit:contain}
+.ul-component-preview{position:relative}.ul-component-preview iframe{position:absolute;left:50%;top:0;width:360px;height:220px;transform:translateX(-50%) scale(.5);transform-origin:top center;border:0;pointer-events:none}
+.ul-inventory-dialog{width:min(520px,75vw);max-width:100%}.ul-component-preview-large{height:min(460px,56vh)}
+.ul-component-preview-large iframe{width:100%;height:100%;left:0;transform:none;pointer-events:auto}
+.ul-inventory-image-large{display:block;width:100%;height:min(460px,56vh);object-fit:contain;background:white;border-radius:8px}
+.ul-workspace .ul-modal section:has(.ul-inventory-dialog){width:min(580px,92vw);max-width:none}

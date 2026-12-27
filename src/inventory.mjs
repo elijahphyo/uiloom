@@ -10,7 +10,7 @@ const confined = (root, file) => {
   const rel = path.relative(root, file);
   return rel !== '..' && !rel.startsWith('..'+path.sep) && !path.isAbsolute(rel);
 };
-const rasterTypes = new Map(Object.entries({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',avif:'image/avif',ico:'image/x-icon'}));
+const rasterTypes = new Map(Object.entries({svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',avif:'image/avif',ico:'image/x-icon'}));
 const ignored = name => name.startsWith('.') || /^(node_modules|dist|build|coverage|__tests__|__mocks__|test|tests|stories)$/i.test(name);
 
 export async function readInventory(directory) {
@@ -35,7 +35,7 @@ export async function readInventory(directory) {
       const ext = path.extname(entry.name).slice(1).toLowerCase();
       let type;
       if (group==='assets') type=assetTypes.get(ext);
-      else if (/^(jsx|tsx)$/.test(ext) && !/\.(test|spec|stories|story|fixture)\./i.test(entry.name)) {
+      else if (/^(jsx|tsx)$/.test(ext) && !/\.(test|spec|stories|story|fixture|preview)\./i.test(entry.name)) {
         const absolute = await realpath(path.join(root,file)).catch(()=>null);
         if (!absolute || !confined(root,absolute) || path.relative(root,absolute).split(path.sep).join('/').toLowerCase()!==file.toLowerCase()) continue;
         // Catalog identifies exported React source modules, not every internal function.
@@ -46,7 +46,7 @@ export async function readInventory(directory) {
         if (code && /\bexport\s+(?:default\s+|(?:async\s+)?(?:function|class)\s+[A-Z]|(?:const|let|var)\s+[A-Z]|\{)/.test(code)) type='react';
       }
       if (!type) continue;
-      const preview = group==='assets' && rasterTypes.has(ext) ? '/__uiloom/inventory-preview?path='+encodeURIComponent(file) : null;
+      const preview = group==='components' ? '/__uiloom/component-preview?path='+encodeURIComponent(file) : rasterTypes.has(ext) ? '/__uiloom/inventory-preview?path='+encodeURIComponent(file) : null;
       result[group].push({name:path.basename(entry.name,path.extname(entry.name)),path:file,type,...(preview&&{preview})});
       seen.add(file);
     }
