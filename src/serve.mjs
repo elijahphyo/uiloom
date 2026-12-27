@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { createProject } from './project.mjs';
 import { installAnnotationBridge } from './annotation-bridge.mjs';
+import { installVariantBridge } from './variant-bridge.mjs';
 import { readInventory, readInventoryPreview } from './inventory.mjs';
 import { revealAsset } from './reveal-asset.mjs';
 import { installedVersion,checkInstalledUpdate } from './updates.mjs';
@@ -17,7 +18,7 @@ import { projectSnapshot, savedTag, readManifest, manifestFilename, writeManifes
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const runtimeHash = createHash('sha256');
-for (const file of ['serve.mjs', 'workspace.mjs', 'inventory.mjs', 'reveal-asset.mjs', 'updates.mjs', 'version-order.mjs', 'update-relaunch.mjs', 'relaunch-helper.mjs', 'assets.mjs', 'uiloom-model.mjs', 'screen-types.mjs', 'annotation-model.mjs', 'annotation-bridge.mjs', 'react/client.jsx', 'project.mjs', 'react/compile.mjs', 'viewer/index.html', 'viewer/uiloom.css', 'viewer/app.bundle.js', '../assets/uiloom-icon.svg']) {
+for (const file of ['serve.mjs', 'workspace.mjs', 'inventory.mjs', 'reveal-asset.mjs', 'updates.mjs', 'version-order.mjs', 'update-relaunch.mjs', 'relaunch-helper.mjs', 'assets.mjs', 'uiloom-model.mjs', 'screen-types.mjs', 'annotation-model.mjs', 'annotation-bridge.mjs', 'variant-bridge.mjs', 'react/client.jsx', 'project.mjs', 'react/compile.mjs', 'viewer/index.html', 'viewer/uiloom.css', 'viewer/app.bundle.js', '../assets/uiloom-icon.svg']) {
   runtimeHash.update(await readFile(path.join(here, file)));
 }
 runtimeHash.update(await readFile(path.join(here,'..','package.json')).catch(()=>Buffer.alloc(0)));
@@ -579,12 +580,13 @@ export function createServer(directory,{relaunch=null}={}) {
         if (!page) return json(response,404,{error:'Preview source is missing.'});
         const passive = url.searchParams.has('__board_preview');
         const entry = !passive ? resolveRouteEntry(manifest,match.context,url.searchParams) : null;
-        const context={...match.context,...(!passive&&match.renderer==='react'&&{allowedVariants:match.allowedVariants}),...(entry&&{entry})};
+        const context={...match.context,...(!passive&&match.liveVariants&&{allowedVariants:match.allowedVariants}),...(entry&&{entry})};
         const serialized = JSON.stringify(context).replaceAll('<','\\u003c').replaceAll('\u2028','\\u2028').replaceAll('\u2029','\\u2029');
         const parts = match.source.split('/').slice(0,-1).map(encodeURIComponent);
         const base = '/' + (parts.length ? parts.join('/')+'/' : '');
         const navigation = match.renderer === 'html' ? "<script>window.uiloomNavigate=action=>window.parent.postMessage({type:'uiloom:navigate',action},location.origin);</script>" : '';
-        const setup = `<base href="${base}"><script>window.__UILOOM__=${serialized};</script>${navigation}`;
+        const variantBridge=!passive&&match.renderer==='html'&&match.liveVariants?`<script data-uiloom-variant-bridge>(${installVariantBridge.toString()})((next,ack)=>{if(typeof window.uiloomApplyVariant!=='function')return false;const {allowedVariants:_,...context}=next;if(window.uiloomApplyVariant(context)===false)return false;ack();});</script>`:'';
+        const setup = `<base href="${base}"><script>window.__UILOOM__=${serialized};</script>${navigation}${variantBridge}`;
         const tweakBridge = match.context.tweaks?.length ? `<script data-uiloom-tweak-bridge>(${installTweakBridge.toString()})(${validTweakValue.toString()});</script>` : '';
         const deviceBridge = !passive ? `<script data-uiloom-device-bridge>(${installDeviceBridge.toString()})();</script>` : '';
         const touchBridge = !passive ? `<script data-uiloom-touch-bridge>(${installTouchSimulation.toString()})();</script>` : '';

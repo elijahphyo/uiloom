@@ -376,12 +376,16 @@ test('same-screen variant whitelist contains only implemented variants of the sa
   assert.equal(resolveRender(m,'home','blocked','desktop'),null);
   assert.deepEqual(resolveRender(validateManifest(fixture()),'home','default','desktop').allowedVariants,[]);
 });
-test('only live React graph renderer receives validated same-source variant fixtures, not passive or HTML', {skip:!existsSync(new URL('../node_modules/esbuild',import.meta.url))},async t=>{
+test('live React and opted-in HTML receive validated same-source variants, not passive or legacy HTML', {skip:!existsSync(new URL('../node_modules/esbuild',import.meta.url))},async t=>{
   const rootPath=await mkdtemp(path.join(tmpdir(),'uiloom-live-variants-'));await mkdir(path.join(rootPath,'screens'));
   await writeFile(path.join(rootPath,'screens/home.jsx'),'export default function Home({fixture}){return <p>{fixture.label}</p>}');
   await writeFile(path.join(rootPath,'screens/other.jsx'),'export default function Other(){return <p>Other</p>}');
   await writeFile(path.join(rootPath,'screens/plain.html'),'<!doctype html><p>Plain</p>');
   const m=variantFixture();m.screens.push({...fixture().screens[0],id:'plain',name:'Plain',source:'screens/plain.html'});
+  m.screens.push({...fixture().screens[0],id:'motion',name:'Motion',source:'screens/plain.html',liveVariants:true});
+  assert.equal(validateManifest(m).screens.at(-1).liveVariants,true);
+  assert.throws(()=>validateManifest({...m,screens:m.screens.map(s=>s.id==='motion'?{...s,liveVariants:'yes'}:s)}),/liveVariants/);
+
   const server=createServer(rootPath);await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));
   const origin=`http://127.0.0.1:${server.address().port}`;assert.equal((await fetch(origin+'/__uiloom/project',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)})).status,200);
   const render=async(screen,variant,suffix='')=>(await fetch(origin+`/__uiloom/render?screen=${screen}&variant=${variant}&device=desktop${suffix}`)).text();
@@ -391,6 +395,26 @@ test('only live React graph renderer receives validated same-source variant fixt
   assert.deepEqual(context(await render('home','alternate-email')).allowedVariants.map(v=>v.id),['alternate-email']);
   assert.equal(context(await render('home','default','&__board_preview')).allowedVariants,undefined);
   assert.equal(context(await render('plain','default')).allowedVariants,undefined);
+  const html=await render('motion','default');
+  assert.deepEqual(context(html).allowedVariants.map(v=>v.id),['default','loading']);
+  assert.doesNotMatch(await render('motion','default','&__board_preview'),/data-uiloom-variant-bridge/);
+  const script=html.match(/<script data-uiloom-variant-bridge>(.*?)<\/script>/s)[1];
+  const messages=[],events=[],applied=[];let receive;
+  const parent={postMessage:(data,to)=>messages.push({data,to})};
+  const win={parent,__UILOOM__:context(html),addEventListener:(type,fn)=>receive=fn,dispatchEvent:e=>events.push(e)};
+  class CustomEvent{constructor(type,opts){this.type=type;this.detail=opts.detail;}}
+  vm.runInNewContext(script,{window:win,location:{origin},structuredClone,CustomEvent,console});
+  const request={type:'uiloom:variant-request',screen:'motion',variant:'loading',device:'desktop',requestId:'r1',fixture:{status:'forged'}};
+  receive({source:parent,origin,data:request});assert.equal(messages.length,0);assert.equal(win.__UILOOM__.variant,'default');
+  win.uiloomApplyVariant=v=>applied.push(v);
+  receive({source:{},origin,data:request});receive({source:parent,origin:'https://example.com',data:request});
+  receive({source:parent,origin,data:{...request,variant:'blocked'}});receive({source:parent,origin,data:{...request,device:'other'}});
+  assert.equal(applied.length,0);
+  receive({source:parent,origin,data:request});
+  assert.equal(applied.length,1);assert.equal(applied[0].fixture.status,'loading');assert.equal(win.__UILOOM__.variant,'loading');
+  assert.equal(messages[0].data.type,'uiloom:variant-ready');assert.equal(messages[0].data.requestId,'r1');assert.equal(events.length,1);
+  receive({source:parent,origin,data:{...request,variant:'default',requestId:'r2'}});assert.equal(win.__UILOOM__.variant,'default');assert.equal(messages.length,2);
+
 });
 function routeEntryFixture(){
   const m=fixture();m.screens[0].actions.push({id:'settings',name:'Open settings'});

@@ -129,6 +129,7 @@ export function validateManifest(input) {
   const screens = entries(raw.screens, 'screens', value => {
     const s = obj(value, 'screen');
     const renderer = choice(s.renderer, ['html', 'react'], 'renderer');
+    if(s.liveVariants!==undefined&&typeof s.liveVariants!=='boolean')bad('liveVariants must be boolean.');
     const surface = s.surface == null ? null : choice(s.surface,SURFACES,'screen surface');
     if (effectiveProduct === 'mixed' && !surface) bad('Mixed projects require an explicit surface for each screen.');
     if (surface && effectiveProduct !== 'mixed' && surface !== (effectiveProduct === 'website' ? 'web' : 'app')) bad('Screen surface is incompatible with the project product.');
@@ -151,7 +152,7 @@ export function validateManifest(input) {
     }
     const actions = list(s.actions ?? [], 'actions').map(value => { const a = obj(value, 'action'); return { id:id(a.id, 'action'), name:str(a.name, 'action name') }; });
     unique(actions, 'action');
-    return { id:id(s.id, 'screen'), name:str(s.name, 'screen name'), source, renderer, devices:supported, variants, actions,...(surface&&{surface}) };
+    return { id:id(s.id, 'screen'), name:str(s.name, 'screen name'), source, renderer, devices:supported, variants, actions,...(surface&&{surface}),...(s.liveVariants!==undefined&&{liveVariants:s.liveVariants}) };
   });
   const screenMap = unique(screens, 'screen');
   const graph = validateGraph(raw,screenMap);
@@ -229,8 +230,9 @@ export function resolveRender(manifest, screenId, variantId, deviceId) {
   const screen = manifest?.screens.find(s=>s.id===screenId), variant = screen?.variants.find(v=>v.id===variantId), device = manifest?.devices.find(d=>d.id===deviceId);
   if (!screen || !variant || !device || variant.status!=='implemented' || !screen.devices.includes(deviceId)) return null;
   const source=variant.source??screen.source;
-  const allowedVariants=screen.renderer==='react'?screen.variants.filter(v=>v.status==='implemented'&&(v.source??screen.source)===source).map(v=>({id:v.id,fixture:v.fixture??{}})):[];
-  return {source,renderer:screen.renderer,allowedVariants,context:{screen:screen.id,variant:variant.id,device:deviceId,viewport:{width:device.width,height:device.height},surface:surfaceFor(manifest,screen),fixture:variant.fixture ?? {},...(manifest.tweaks?.length && {tweaks:manifest.tweaks})}};
+  const liveVariants=screen.liveVariants??(screen.renderer==='react');
+  const allowedVariants=liveVariants?screen.variants.filter(v=>v.status==='implemented'&&(v.source??screen.source)===source).map(v=>({id:v.id,fixture:v.fixture??{}})):[];
+  return {source,renderer:screen.renderer,liveVariants,allowedVariants,context:{screen:screen.id,variant:variant.id,device:deviceId,viewport:{width:device.width,height:device.height},surface:surfaceFor(manifest,screen),fixture:variant.fixture ?? {},...(manifest.tweaks?.length && {tweaks:manifest.tweaks})}};
 }
 
 // A route-entry hint is transient and only resolves a declared cross-screen edge in the selected board.

@@ -340,11 +340,56 @@ def check_fieldnotes_reset(browser, folder):
             button(page, 'Close panel').click()
 
 
+
+
+def check_live_html_transition(browser, folder):
+    (folder / 'sheet.html').write_text('''<!doctype html><html><head><style>
+        #sheet{transform:translateY(110px);transition:transform 200ms;width:240px;padding:20px;background:#ddd}
+        #sheet[data-open="true"]{transform:translateY(0)}
+        </style></head><body><label>Local note <input id="note"></label>
+        <button id="open" onclick="uiloomNavigate('open')">Open sheet</button>
+        <section id="sheet" data-open="false"><button onclick="uiloomNavigate('close')">Close sheet</button></section>
+        <script>
+        const sheet=document.getElementById('sheet');
+        window.transitionCount=0;
+        sheet.addEventListener('transitionrun',()=>window.transitionCount++);
+        function apply({fixture}){sheet.dataset.open=String(!!fixture.open);}
+        apply(window.__UILOOM__);
+        window.uiloomApplyVariant=apply;
+        </script></body></html>''', encoding='utf8')
+    manifest=dict(version=1,name='Live HTML',platform='mobile',devices=[dict(id='phone',name='Phone',width=393,height=852)],
+                  screens=[dict(id='home',name='Home',renderer='html',source='sheet.html',devices=['phone'],liveVariants=True,
+                                actions=[dict(id='open',name='Open'),dict(id='close',name='Close')],
+                                variants=[dict(id='default',name='Default',kind='default',status='implemented',fixture=dict(open=False)),
+                                          dict(id='open',name='Sheet open',kind='custom',status='implemented',fixture=dict(open=True))])],
+                  nodes=[dict(id='home',screen='home',variant='default',device='phone',x=0,y=0),
+                         dict(id='sheet',screen='home',variant='open',device='phone',x=550,y=0)],
+                  edges=[dict(id='open-edge',**{'from':'home','to':'sheet'},action='open'),
+                         dict(id='close-edge',**{'from':'sheet','to':'home'},action='close')],
+                  flows=[dict(id='sheet-flow',name='Sheet',start='home',edges=['open-edge','close-edge'])])
+    (folder / 'uiloom.json').write_text(json.dumps(manifest),encoding='utf8')
+    with viewer(browser,folder) as page:
+        button(page,'Prototype').click()
+        frame=page.locator('.ul-prototype-device iframe').first
+        active=page.frame_locator('.ul-prototype-device iframe').first
+        note=active.get_by_role('textbox',name='Local note')
+        note.fill('keep this local value')
+        click_preview(page,frame,button(active,'Open sheet'))
+        expect(active.locator('#sheet')).to_have_attribute('data-open','true')
+        page.wait_for_timeout(350)
+        assert active.locator('body').evaluate('()=>window.transitionCount')>0
+        assert active.locator('body').evaluate('()=>window.__UILOOM__.variant')=='open'
+        expect(note).to_have_value('keep this local value')
+        click_preview(page,frame,button(active,'Close sheet'))
+        expect(active.locator('#sheet')).to_have_attribute('data-open','false')
+        expect(note).to_have_value('keep this local value')
+        assert active.locator('body').evaluate('()=>window.__UILOOM__.variant')=='default'
+
 if __name__ == '__main__':
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch(headless=True, executable_path=os.environ.get('UILOOM_CHROMIUM'))
         try:
-            for check in [check_review, check_flows, check_shared_connection, check_fieldnotes, check_fieldnotes_reset]:
+            for check in [check_review, check_flows, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition]:
                 with tempfile.TemporaryDirectory(prefix='uiloom-browser-') as directory:
                     check(chromium, Path(directory))
                 print(check.__name__, 'passed')

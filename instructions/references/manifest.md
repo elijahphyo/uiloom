@@ -33,6 +33,8 @@ The canonical project manifest is `uiloom.json`. For a regular project it lives 
 }
 ```
 
+Optional screen field `"liveVariants": true` enables same-source, same-screen live state transitions for HTML; React defaults to live variants. An opted-in HTML source supplies the callback described in [renderer authoring](react.md). It is not a new state kind or animation preset.
+
 Use a registered action in `cart.jsx`.
 
 ```jsx

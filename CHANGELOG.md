@@ -4,6 +4,16 @@
 
 Notable changes to UILoom, grouped by release. Entries focus on changes that affect the design, review, and handoff workflow.
 
+## [0.2.0-alpha.2] - 2026-12-28
+
+### Added
+
+- Shared live state-transition contract for HTML and React prototypes. Opted-in HTML screens can follow Nodes connections without remounting, preserving source-authored animations and local session state.
+
+### Changed
+
+- Documented one action-to-state transition workflow for agents, with a safe reload fallback for unsupported state changes.
+
 ## [0.2.0-alpha.1] - 2026-12-27
 
 ### Added
