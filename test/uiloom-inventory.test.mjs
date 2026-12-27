@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, writeFile, symlink, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createServer } from '../src/serve.mjs';
+
+test('Explorer inventory is read-only, confined, and previews only supported raster assets',async context=>{
+  const root=await mkdtemp(path.join(tmpdir(),'uiloom-inventory-test-'));
+  const outside=await mkdtemp(path.join(tmpdir(),'uiloom-inventory-outside-'));
+  for(const dir of ['components','src/assets','assets','.hidden','assets/.hidden','assets/node_modules'])await mkdir(path.join(root,dir),{recursive:true});
+  await writeFile(path.join(root,'components/Button.jsx'),'export default function Button(){return null}');
+  await writeFile(path.join(root,'components/Internal.jsx'),'function Internal(){return null}');
+  await writeFile(path.join(root,'components/Button.test.jsx'),'export default function Test(){return null}');
+  await writeFile(path.join(root,'assets/pixel.png'),Buffer.from('89504e470d0a1a0a','hex'));
+  await writeFile(path.join(root,'assets/icon.svg'),'<svg/>');
+  await writeFile(path.join(root,'src/assets/font.woff2'),'font');
+  await writeFile(path.join(root,'assets/secret.json'),'private');
+  await writeFile(path.join(root,'assets/.hidden/secret.png'),'private');
+  await writeFile(path.join(root,'unregistered.png'),'private');
+  await writeFile(path.join(outside,'outside.png'),'private');
+  await symlink(outside,path.join(root,'assets/linked'),'junction');
+  const server=createServer(root);
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  context.after(()=>new Promise(resolve=>server.close(resolve)));
+  const origin='http://127.0.0.1:'+server.address().port;
+  const response=await fetch(origin+'/__uiloom/inventory');
+  assert.equal(response.status,200);
+  const inventory=await response.json();
+  assert.deepEqual(inventory.components,[{name:'Button',path:'components/Button.jsx',type:'react'}]);
+  assert.deepEqual(inventory.assets.map(x=>x.path).sort(),['assets/icon.svg','assets/pixel.png','src/assets/font.woff2']);
+  const pixel=inventory.assets.find(x=>x.name==='pixel');
+  assert.ok(pixel.preview);
+  const raster=await fetch(origin+pixel.preview);
+  assert.equal(raster.status,200);
+  assert.equal(raster.headers.get('content-type'),'image/png');
+  assert.equal(raster.headers.get('x-content-type-options'),'nosniff');
+  assert.deepEqual(Buffer.from(await raster.arrayBuffer()),await readFile(path.join(root,'assets/pixel.png')));
+  for(const file of ['assets/icon.svg','src/assets/font.woff2','assets/secret.json','assets/linked/outside.png','../outside.png','unregistered.png'])
+    assert.equal((await fetch(origin+'/__uiloom/inventory-preview?path='+encodeURIComponent(file))).status,404);
+  assert.equal((await fetch(origin+'/__uiloom/inventory',{method:'PUT'})).status,405);
+  assert.equal((await fetch(origin+'/__uiloom/inventory',{headers:{Origin:'http://foreign.example'}})).status,403);
+});

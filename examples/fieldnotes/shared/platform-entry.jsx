@@ -1,0 +1,2 @@
+import React from 'react';import {WebsiteScreen,DesktopScreen} from './platform-examples.jsx';import {useFieldnotes} from './bridge.jsx';import './platform-root.css';
+export function PlatformEntry({platform,...props}){const state=useFieldnotes(props),Screen=platform==='website'?WebsiteScreen:DesktopScreen;return <Screen {...state} entry={{id:props.screen}} documentHeight={props.fixture?.documentHeight}/>;}

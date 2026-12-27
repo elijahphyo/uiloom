@@ -1,0 +1,13 @@
+/* Catalog preset drag state; visual feedback only, no source or graph mutation. */
+.ul-catalog-drag-ghost{position:fixed;left:0;top:0;display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:44px;border:1px solid #47566f;border-radius:9px;background:#22252d;color:#eef2fa;font:600 13px/1.2 Inter,system-ui,sans-serif;box-shadow:0 8px 20px #0005;pointer-events:none;z-index:9999}
+.ul-catalog-drag-ghost i,.ul-catalog-drop-hint i{width:9px;height:9px;border-radius:50%;background:#72a9f3;flex:none}
+.ul-catalog .ul-catalog-source-dragging{opacity:.68}
+.ul-catalog-drop-hint{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);display:flex;align-items:center;gap:9px;max-width:calc(100% - 48px);padding:10px 14px;border:1px solid #425577;border-radius:9px;background:#202834;color:#d6e8ff;font-size:13px;font-weight:600;line-height:1.3;box-shadow:0 5px 22px #0004;pointer-events:none;z-index:30}
+.ul-catalog-drop-hint.is-invalid{border-color:#6b505a;background:#30252b;color:#ebc3c9}
+.ul-catalog-drop-hint.is-invalid i{background:#e58b9b}
+.ul-node.ul-catalog-target{outline:3px solid #79b7ff!important;outline-offset:5px;box-shadow:0 0 0 9px #72a9f329}
+.ul-workspace.ul-catalog-dragging[data-catalog-valid=true] .ul-dots{box-shadow:inset 0 0 0 1px #6ea8f750}
+@media(max-width:600px){.ul-catalog-drop-hint{bottom:148px;white-space:normal}}
+
+
+.ul-catalog .ul-presets button[draggable=true]{cursor:grab}.ul-catalog .ul-presets button.ul-catalog-source-dragging{cursor:grabbing}

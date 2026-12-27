@@ -1,0 +1,50 @@
+import { mkdir, realpath, readFile, writeFile, rename, unlink } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import path from 'node:path';
+import { defaultWorkspace, fileInfo as info } from './workspace.mjs';
+import { manifestFilename } from './uiloom-model.mjs';
+
+const begin=Buffer.from('<!-- UILOOM MANAGED BEGIN -->'),end=Buffer.from('<!-- UILOOM MANAGED END -->');
+const guidance=workspace=>'UILoom managed guidance v1.\n\n' +
+  "- When the user asks for a standalone UI prototype or design review, read the current instructions with `uiloom instructions design`. Design in the owning project's `"+path.basename(workspace)+"/`; treat the installed viewer/compiler as read-only.\n" +
+  '- For implementing or handing off an explicitly approved UILoom design only, read `uiloom instructions handoff`. A prototype alone is not approval.\n';
+
+async function updateAgents(root,workspace) {
+  const file=path.join(root,'AGENTS.md');
+  const existing=await info(file);
+  if(existing&&!existing.isFile())throw new Error('AGENTS.md is not a regular file; no instructions were changed.');
+  const original=existing?await readFile(file):Buffer.alloc(0);
+  const first=original.indexOf(begin),last=original.indexOf(end);
+  const newline=original.includes(Buffer.from('\r\n'))?'\r\n':'\n';
+  const block=Buffer.from([begin.toString(),guidance(workspace).trimEnd(),end.toString()].join('\n').replaceAll('\n',newline));
+  let next;
+  if(first!==-1||last!==-1){
+    if(first===-1||last<first||original.indexOf(begin,first+begin.length)!==-1||original.indexOf(end,last+end.length)!==-1)
+      throw new Error('AGENTS.md has incomplete or duplicate UILoom markers; no instructions were changed.');
+    next=Buffer.concat([original.subarray(0,first),block,original.subarray(last+end.length)]);
+  }else{
+    next=Buffer.concat([original,original.length?Buffer.from(newline+(original[original.length-1]===10?'':newline)):Buffer.alloc(0),block,Buffer.from(newline)]);
+  }
+  if(next.equals(original))return false;
+  if(!existing)await writeFile(file,next,{flag:'wx'});
+  else{
+    const temporary=path.join(root,'.uiloom-agents-'+randomUUID()+'.tmp');
+    try{
+      await writeFile(temporary,next,{flag:'wx',mode:existing.mode});
+      const current=await info(file);
+      if(!current?.isFile()||!(await readFile(file)).equals(original))throw new Error('AGENTS.md changed during setup; rerun init.');
+      await rename(temporary,file);
+    }finally{await unlink(temporary).catch(error=>{if(error.code!=='ENOENT')throw error;});}
+  }
+  return true;
+}
+
+export async function initWorkspace(directory){
+  const root=await realpath(directory);
+  const workspace=await defaultWorkspace(root);
+  if(!await info(workspace))await mkdir(workspace);
+  await defaultWorkspace(root);
+  await manifestFilename(workspace);
+  const updated=await updateAgents(root,workspace);
+  return {workspace,updated};
+}

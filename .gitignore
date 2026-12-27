@@ -1,0 +1,31 @@
+# Reinstallable dependencies and local tooling
+node_modules/
+.DS_Store
+Thumbs.db
+.impeccable/
+.cache/
+coverage/
+*.log
+*.tmp
+/*.tgz
+/dist/
+__pycache__/
+
+# Local agent installs/settings
+.codex/
+.agents/skills/
+.claude/
+
+# Personal workspaces and recovery snapshots, not checked-in example projects
+.uiloom/
+uiloom.before-boards.json
+
+# Environment files and private key material
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc

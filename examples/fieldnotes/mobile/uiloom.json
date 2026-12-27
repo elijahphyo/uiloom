@@ -1,0 +1,2818 @@
+{
+  "version": 1,
+  "name": "Fieldnotes · Mobile app",
+  "platform": "mobile",
+  "devices": [
+    {
+      "id": "phone",
+      "name": "Phone",
+      "width": 393,
+      "height": 852
+    },
+    {
+      "id": "tablet-p",
+      "name": "Tablet portrait",
+      "width": 820,
+      "height": 1180
+    },
+    {
+      "id": "tablet-l",
+      "name": "Tablet landscape",
+      "width": 1180,
+      "height": 820
+    }
+  ],
+  "screens": [
+    {
+      "id": "home",
+      "name": "Home",
+      "source": "home.jsx",
+      "renderer": "react",
+      "devices": [
+        "phone",
+        "tablet-p",
+        "tablet-l"
+      ],
+      "variants": [
+        {
+          "id": "default",
+          "name": "Default",
+          "kind": "default",
+          "status": "implemented",
+          "fixture": {
+            "activityStatus": "ready",
+            "activityResult": "success"
+          }
+        },
+        {
+          "id": "loading",
+          "name": "Loading",
+          "kind": "loading",
+          "status": "implemented",
+          "fixture": {
+            "activityStatus": "loading",
+            "activityResult": "success"
+          }
+        },
+        {
+          "id": "empty",
+          "name": "Empty",
+          "kind": "empty",
+          "status": "implemented",
+          "fixture": {
+            "activityStatus": "empty",
+            "activityResult": "success"
+          }
+        },
+        {
+          "id": "error",
+          "name": "Error",
+          "kind": "error",
+          "status": "implemented",
+          "fixture": {
+            "activityStatus": "error",
+            "activityResult": "success"
+          }
+        },
+        {
+          "id": "partial",
+          "name": "Partial results",
+          "kind": "partial",
+          "status": "implemented",
+          "fixture": {
+            "activityStatus": "partial",
+            "activityResult": "success"
+          }
+        },
+        {
+          "id": "blocked",
+          "name": "Access restricted",
+          "kind": "blocked",
+          "status": "implemented",
+          "fixture": {
+            "activityStatus": "blocked",
+            "activityResult": "success"
+          }
+        },
+        {
+          "id": "success",
+          "name": "Success",
+          "kind": "success",
+          "status": "implemented",
+          "fixture": {
+            "activityStatus": "success",
+            "activityResult": "success"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "settings",
+          "name": "Open Settings"
+        },
+        {
+          "id": "account",
+          "name": "Open Account"
+        },
+        {
+          "id": "refresh",
+          "name": "Refresh / Retry"
+        },
+        {
+          "id": "activity-success",
+          "name": "Activity success"
+        },
+        {
+          "id": "activity-empty",
+          "name": "Activity empty"
+        },
+        {
+          "id": "activity-error",
+          "name": "Activity error"
+        },
+        {
+          "id": "activity-partial",
+          "name": "Activity partial"
+        },
+        {
+          "id": "activity-blocked",
+          "name": "Activity blocked"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "source": "settings.jsx",
+      "renderer": "react",
+      "devices": [
+        "phone",
+        "tablet-p",
+        "tablet-l"
+      ],
+      "variants": [
+        {
+          "id": "default",
+          "name": "Default",
+          "kind": "default",
+          "status": "implemented",
+          "fixture": {}
+        }
+      ],
+      "actions": [
+        {
+          "id": "account",
+          "name": "Your account"
+        },
+        {
+          "id": "home",
+          "name": "Back to Home"
+        },
+        {
+          "id": "back",
+          "name": "Back"
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "name": "Account",
+      "source": "account.jsx",
+      "renderer": "react",
+      "devices": [
+        "phone",
+        "tablet-p",
+        "tablet-l"
+      ],
+      "variants": [
+        {
+          "id": "default",
+          "name": "Default",
+          "kind": "default",
+          "status": "implemented",
+          "fixture": {}
+        },
+        {
+          "id": "session-expired",
+          "name": "Session expired",
+          "kind": "blocked",
+          "status": "unhandled"
+        }
+      ],
+      "actions": [
+        {
+          "id": "home",
+          "name": "Done"
+        },
+        {
+          "id": "back",
+          "name": "Back"
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "phone-home-default",
+      "screen": "home",
+      "variant": "default",
+      "device": "phone",
+      "x": -3777.6414407610137,
+      "y": -710.7652063945749
+    },
+    {
+      "id": "phone-settings-default",
+      "screen": "settings",
+      "variant": "default",
+      "device": "phone",
+      "x": -2922.6414407610137,
+      "y": -710.7652063945749
+    },
+    {
+      "id": "phone-account-default",
+      "screen": "account",
+      "variant": "default",
+      "device": "phone",
+      "x": -2922.6414407610137,
+      "y": 345.2347936054251
+    },
+    {
+      "id": "phone-home-loading",
+      "screen": "home",
+      "variant": "loading",
+      "device": "phone",
+      "x": -2117.6414407610137,
+      "y": -654.7652063945748
+    },
+    {
+      "id": "phone-home-empty",
+      "screen": "home",
+      "variant": "empty",
+      "device": "phone",
+      "x": -1281.8414407610135,
+      "y": -570.7652063945748
+    },
+    {
+      "id": "phone-home-error",
+      "screen": "home",
+      "variant": "error",
+      "device": "phone",
+      "x": -452.8414407610135,
+      "y": -542.7652063945748
+    },
+    {
+      "id": "phone-home-partial",
+      "screen": "home",
+      "variant": "partial",
+      "device": "phone",
+      "x": -1281.8414407610135,
+      "y": 469.2347936054251
+    },
+    {
+      "id": "phone-home-blocked",
+      "screen": "home",
+      "variant": "blocked",
+      "device": "phone",
+      "x": -452.8414407610135,
+      "y": 497.2347936054251
+    },
+    {
+      "id": "phone-home-success",
+      "screen": "home",
+      "variant": "success",
+      "device": "phone",
+      "x": 362.5585592389871,
+      "y": -598.7652063945749
+    },
+    {
+      "id": "tablet-p-home-default",
+      "screen": "home",
+      "variant": "default",
+      "device": "tablet-p",
+      "x": 1137.558559238987,
+      "y": -710.7652063945752
+    },
+    {
+      "id": "tablet-p-settings-default",
+      "screen": "settings",
+      "variant": "default",
+      "device": "tablet-p",
+      "x": 5690.358559238987,
+      "y": -710.7652063945752
+    },
+    {
+      "id": "tablet-p-account-default",
+      "screen": "account",
+      "variant": "default",
+      "device": "tablet-p",
+      "x": 1137.558559238987,
+      "y": 1945.2347936054248
+    },
+    {
+      "id": "tablet-p-home-loading",
+      "screen": "home",
+      "variant": "loading",
+      "device": "tablet-p",
+      "x": 2265.558559238987,
+      "y": -710.7652063945752
+    },
+    {
+      "id": "tablet-p-home-empty",
+      "screen": "home",
+      "variant": "empty",
+      "device": "tablet-p",
+      "x": 3400.3585592389873,
+      "y": -710.7652063945752
+    },
+    {
+      "id": "tablet-p-home-error",
+      "screen": "home",
+      "variant": "error",
+      "device": "tablet-p",
+      "x": 4528.358559238987,
+      "y": -710.7652063945752
+    },
+    {
+      "id": "tablet-p-home-partial",
+      "screen": "home",
+      "variant": "partial",
+      "device": "tablet-p",
+      "x": 1135.558559238987,
+      "y": 601.2347936054248
+    },
+    {
+      "id": "tablet-p-home-blocked",
+      "screen": "home",
+      "variant": "blocked",
+      "device": "tablet-p",
+      "x": 2263.558559238987,
+      "y": 601.2347936054248
+    },
+    {
+      "id": "tablet-p-home-success",
+      "screen": "home",
+      "variant": "success",
+      "device": "tablet-p",
+      "x": 3377.9585592389867,
+      "y": 601.2347936054248
+    },
+    {
+      "id": "tablet-l-home-default",
+      "screen": "home",
+      "variant": "default",
+      "device": "tablet-l",
+      "x": -3172.8414407610126,
+      "y": 3329.234793605425
+    },
+    {
+      "id": "tablet-l-settings-default",
+      "screen": "settings",
+      "variant": "default",
+      "device": "tablet-l",
+      "x": 1331.9585592389876,
+      "y": 3329.234793605425
+    },
+    {
+      "id": "tablet-l-account-default",
+      "screen": "account",
+      "variant": "default",
+      "device": "tablet-l",
+      "x": -3172.8414407610126,
+      "y": 6217.234793605425
+    },
+    {
+      "id": "tablet-l-home-loading",
+      "screen": "home",
+      "variant": "loading",
+      "device": "tablet-l",
+      "x": -1684.8414407610126,
+      "y": 3329.234793605425
+    },
+    {
+      "id": "tablet-l-home-empty",
+      "screen": "home",
+      "variant": "empty",
+      "device": "tablet-l",
+      "x": -190.04144076101238,
+      "y": 3329.234793605425
+    },
+    {
+      "id": "tablet-l-home-error",
+      "screen": "home",
+      "variant": "error",
+      "device": "tablet-l",
+      "x": -3174.8414407610126,
+      "y": 4281.234793605425
+    },
+    {
+      "id": "tablet-l-home-partial",
+      "screen": "home",
+      "variant": "partial",
+      "device": "tablet-l",
+      "x": -1686.8414407610126,
+      "y": 4281.234793605425
+    },
+    {
+      "id": "tablet-l-home-blocked",
+      "screen": "home",
+      "variant": "blocked",
+      "device": "tablet-l",
+      "x": -198.84144076101256,
+      "y": 4281.234793605425
+    },
+    {
+      "id": "tablet-l-home-success",
+      "screen": "home",
+      "variant": "success",
+      "device": "tablet-l",
+      "x": -3174.8414407610126,
+      "y": 5233.234793605425
+    }
+  ],
+  "edges": [
+    {
+      "id": "phone-e1",
+      "from": "phone-home-default",
+      "action": "settings",
+      "to": "phone-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -3221.6414407610137,
+          "y": -665.7652063945749
+        },
+        {
+          "x": -3221.6414407610137,
+          "y": -665.7652063945749
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": -665.7652063945749
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": -665.7652063945749
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e2",
+      "from": "phone-home-default",
+      "action": "account",
+      "to": "phone-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -3221.6414407610137,
+          "y": -637.7652063945749
+        },
+        {
+          "x": -3221.6414407610137,
+          "y": -637.7652063945749
+        },
+        {
+          "x": -3075.6414407610137,
+          "y": -637.7652063945749
+        },
+        {
+          "x": -3075.6414407610137,
+          "y": 390.2347936054251
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e3",
+      "from": "phone-home-default",
+      "action": "refresh",
+      "to": "phone-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -3221.6414407610137,
+          "y": -609.7652063945749
+        },
+        {
+          "x": -3221.6414407610137,
+          "y": -776.7652063945749
+        },
+        {
+          "x": -2268.6414407610137,
+          "y": -776.7652063945749
+        },
+        {
+          "x": -2268.6414407610137,
+          "y": -609.7652063945748
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e4",
+      "from": "phone-home-loading",
+      "action": "settings",
+      "to": "phone-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1506.8414407610137,
+          "y": -609.7652063945748
+        },
+        {
+          "x": -1506.8414407610137,
+          "y": -733.7652063945748
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": -733.7652063945748
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": -665.7652063945749
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e5",
+      "from": "phone-home-loading",
+      "action": "account",
+      "to": "phone-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1506.8414407610137,
+          "y": -581.7652063945748
+        },
+        {
+          "x": -1506.8414407610137,
+          "y": 403.2347936054251
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": 403.2347936054251
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": 390.2347936054251
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e6",
+      "from": "phone-home-empty",
+      "action": "settings",
+      "to": "phone-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -701.8414407610135,
+          "y": -525.7652063945748
+        },
+        {
+          "x": -701.8414407610135,
+          "y": -763.7652063945748
+        },
+        {
+          "x": -3075.6414407610137,
+          "y": -763.7652063945748
+        },
+        {
+          "x": -3075.6414407610137,
+          "y": -665.7652063945749
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e7",
+      "from": "phone-home-empty",
+      "action": "account",
+      "to": "phone-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -677.8414407610135,
+          "y": -497.76520639457476
+        },
+        {
+          "x": -677.8414407610135,
+          "y": 431.2347936054251
+        },
+        {
+          "x": -3075.6414407610137,
+          "y": 431.2347936054251
+        },
+        {
+          "x": -3075.6414407610137,
+          "y": 390.2347936054251
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e8",
+      "from": "phone-home-empty",
+      "action": "refresh",
+      "to": "phone-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -725.8414407610135,
+          "y": -469.76520639457476
+        },
+        {
+          "x": -725.8414407610135,
+          "y": -720.7652063945748
+        },
+        {
+          "x": -2244.6414407610137,
+          "y": -720.7652063945748
+        },
+        {
+          "x": -2244.6414407610137,
+          "y": -609.7652063945748
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e9",
+      "from": "phone-home-error",
+      "action": "settings",
+      "to": "phone-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 151.15855923898653,
+          "y": -497.76520639457476
+        },
+        {
+          "x": 151.15855923898653,
+          "y": -677.7652063945748
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": -677.7652063945748
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": -665.7652063945749
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e10",
+      "from": "phone-home-error",
+      "action": "account",
+      "to": "phone-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 151.15855923898653,
+          "y": -469.76520639457476
+        },
+        {
+          "x": 151.15855923898653,
+          "y": 319.2347936054251
+        },
+        {
+          "x": -3123.6414407610137,
+          "y": 319.2347936054251
+        },
+        {
+          "x": -3123.6414407610137,
+          "y": 390.2347936054251
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e11",
+      "from": "phone-home-error",
+      "action": "refresh",
+      "to": "phone-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 103.15855923898653,
+          "y": -441.76520639457476
+        },
+        {
+          "x": 103.15855923898653,
+          "y": -621.7652063945748
+        },
+        {
+          "x": -2244.6414407610137,
+          "y": -621.7652063945748
+        },
+        {
+          "x": -2244.6414407610137,
+          "y": -609.7652063945748
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e12",
+      "from": "phone-home-partial",
+      "action": "settings",
+      "to": "phone-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -701.8414407610135,
+          "y": 514.2347936054251
+        },
+        {
+          "x": -701.8414407610135,
+          "y": 418.2347936054251
+        },
+        {
+          "x": -3099.6414407610137,
+          "y": 418.2347936054251
+        },
+        {
+          "x": -3099.6414407610137,
+          "y": -665.7652063945749
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e13",
+      "from": "phone-home-partial",
+      "action": "account",
+      "to": "phone-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -725.8414407610135,
+          "y": 542.2347936054251
+        },
+        {
+          "x": -725.8414407610135,
+          "y": 538.2347936054251
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": 538.2347936054251
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": 390.2347936054251
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e14",
+      "from": "phone-home-partial",
+      "action": "refresh",
+      "to": "phone-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -725.8414407610135,
+          "y": 570.2347936054251
+        },
+        {
+          "x": -725.8414407610135,
+          "y": 375.23479360542524
+        },
+        {
+          "x": -2244.6414407610137,
+          "y": 375.23479360542524
+        },
+        {
+          "x": -2244.6414407610137,
+          "y": -609.7652063945748
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e15",
+      "from": "phone-home-blocked",
+      "action": "settings",
+      "to": "phone-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 137.5585592389865,
+          "y": 542.2347936054251
+        },
+        {
+          "x": 137.5585592389865,
+          "y": -664.7652063945749
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": -664.7652063945749
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": -665.7652063945749
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e16",
+      "from": "phone-home-blocked",
+      "action": "account",
+      "to": "phone-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 89.5585592389865,
+          "y": 570.2347936054251
+        },
+        {
+          "x": 89.5585592389865,
+          "y": 360.2347936054251
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": 360.2347936054251
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": 390.2347936054251
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e17",
+      "from": "phone-home-success",
+      "action": "settings",
+      "to": "phone-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 942.5585592389871,
+          "y": -553.7652063945749
+        },
+        {
+          "x": 942.5585592389871,
+          "y": -593.7652063945749
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": -593.7652063945749
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": -665.7652063945749
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e18",
+      "from": "phone-home-success",
+      "action": "account",
+      "to": "phone-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 942.5585592389871,
+          "y": -525.7652063945749
+        },
+        {
+          "x": 942.5585592389871,
+          "y": 462.2347936054251
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": 462.2347936054251
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": 390.2347936054251
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e19",
+      "from": "phone-home-success",
+      "action": "refresh",
+      "to": "phone-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 918.5585592389871,
+          "y": -497.7652063945749
+        },
+        {
+          "x": 918.5585592389871,
+          "y": -697.7652063945748
+        },
+        {
+          "x": -2292.6414407610137,
+          "y": -697.7652063945748
+        },
+        {
+          "x": -2292.6414407610137,
+          "y": -609.7652063945748
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e20",
+      "from": "phone-home-loading",
+      "action": "activity-success",
+      "to": "phone-home-success",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1530.8414407610137,
+          "y": -553.7652063945748
+        },
+        {
+          "x": -1530.8414407610137,
+          "y": -649.7652063945748
+        },
+        {
+          "x": 211.55855923898707,
+          "y": -649.7652063945748
+        },
+        {
+          "x": 211.55855923898707,
+          "y": -553.7652063945749
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e21",
+      "from": "phone-home-loading",
+      "action": "activity-empty",
+      "to": "phone-home-empty",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1554.8414407610137,
+          "y": -525.7652063945748
+        },
+        {
+          "x": -1554.8414407610137,
+          "y": -525.7652063945748
+        },
+        {
+          "x": -1408.8414407610135,
+          "y": -525.7652063945748
+        },
+        {
+          "x": -1408.8414407610135,
+          "y": -525.7652063945748
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e22",
+      "from": "phone-home-loading",
+      "action": "activity-error",
+      "to": "phone-home-error",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1554.8414407610137,
+          "y": -497.76520639457476
+        },
+        {
+          "x": -1554.8414407610137,
+          "y": -636.7652063945748
+        },
+        {
+          "x": -603.8414407610135,
+          "y": -636.7652063945748
+        },
+        {
+          "x": -603.8414407610135,
+          "y": -497.76520639457476
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e23",
+      "from": "phone-home-loading",
+      "action": "activity-partial",
+      "to": "phone-home-partial",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1530.8414407610137,
+          "y": -469.76520639457476
+        },
+        {
+          "x": -1530.8414407610137,
+          "y": 22.234793605425182
+        },
+        {
+          "x": -1432.8414407610135,
+          "y": 22.234793605425182
+        },
+        {
+          "x": -1432.8414407610135,
+          "y": 514.2347936054251
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e24",
+      "from": "phone-home-loading",
+      "action": "activity-blocked",
+      "to": "phone-home-blocked",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1410.8414407610137,
+          "y": -441.76520639457476
+        },
+        {
+          "x": -1410.8414407610137,
+          "y": 347.23479360542524
+        },
+        {
+          "x": -603.8414407610135,
+          "y": 347.23479360542524
+        },
+        {
+          "x": -603.8414407610135,
+          "y": 542.2347936054251
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e25",
+      "from": "phone-settings-default",
+      "action": "account",
+      "to": "phone-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -2363.0414407610137,
+          "y": -665.7652063945749
+        },
+        {
+          "x": -2363.0414407610137,
+          "y": 263.23479360542524
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": 263.23479360542524
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": 390.2347936054251
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e26",
+      "from": "phone-settings-default",
+      "action": "home",
+      "to": "phone-home-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -2387.0414407610137,
+          "y": -637.7652063945749
+        },
+        {
+          "x": -2387.0414407610137,
+          "y": -795.7652063945749
+        },
+        {
+          "x": -3906.6414407610137,
+          "y": -795.7652063945749
+        },
+        {
+          "x": -3906.6414407610137,
+          "y": -665.7652063945749
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e27",
+      "from": "phone-settings-default",
+      "action": "back",
+      "to": "phone-home-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -2339.0414407610137,
+          "y": -609.7652063945749
+        },
+        {
+          "x": -2339.0414407610137,
+          "y": -753.7652063945749
+        },
+        {
+          "x": -3930.6414407610137,
+          "y": -753.7652063945749
+        },
+        {
+          "x": -3930.6414407610137,
+          "y": -665.7652063945749
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e28",
+      "from": "phone-account-default",
+      "action": "home",
+      "to": "phone-home-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -2366.6414407610137,
+          "y": 390.2347936054251
+        },
+        {
+          "x": -2366.6414407610137,
+          "y": 279.2347936054251
+        },
+        {
+          "x": -3930.6414407610137,
+          "y": 279.2347936054251
+        },
+        {
+          "x": -3930.6414407610137,
+          "y": -665.7652063945749
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "phone-e29",
+      "from": "phone-account-default",
+      "action": "back",
+      "to": "phone-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -2390.6414407610137,
+          "y": 418.2347936054251
+        },
+        {
+          "x": -2390.6414407610137,
+          "y": 207.23479360542512
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": 207.23479360542512
+        },
+        {
+          "x": -3051.6414407610137,
+          "y": -665.7652063945749
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e1",
+      "from": "tablet-p-home-default",
+      "action": "settings",
+      "to": "tablet-p-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 2120.558559238987,
+          "y": -665.7652063945752
+        },
+        {
+          "x": 2120.558559238987,
+          "y": -665.7652063945752
+        },
+        {
+          "x": 5561.358559238987,
+          "y": -665.7652063945752
+        },
+        {
+          "x": 5561.358559238987,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e2",
+      "from": "tablet-p-home-default",
+      "action": "account",
+      "to": "tablet-p-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 2216.558559238987,
+          "y": -637.7652063945752
+        },
+        {
+          "x": 2216.558559238987,
+          "y": 2014.2347936054248
+        },
+        {
+          "x": 1008.5585592389871,
+          "y": 2014.2347936054248
+        },
+        {
+          "x": 1008.5585592389871,
+          "y": 1990.2347936054248
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e3",
+      "from": "tablet-p-home-default",
+      "action": "refresh",
+      "to": "tablet-p-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 2120.558559238987,
+          "y": -609.7652063945752
+        },
+        {
+          "x": 2120.558559238987,
+          "y": -617.7652063945752
+        },
+        {
+          "x": 2138.558559238987,
+          "y": -617.7652063945752
+        },
+        {
+          "x": 2138.558559238987,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e4",
+      "from": "tablet-p-home-loading",
+      "action": "settings",
+      "to": "tablet-p-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 3255.3585592389873,
+          "y": -665.7652063945752
+        },
+        {
+          "x": 3255.3585592389873,
+          "y": -713.7652063945752
+        },
+        {
+          "x": 5561.358559238987,
+          "y": -713.7652063945752
+        },
+        {
+          "x": 5561.358559238987,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e5",
+      "from": "tablet-p-home-loading",
+      "action": "account",
+      "to": "tablet-p-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 3375.3585592389873,
+          "y": -637.7652063945752
+        },
+        {
+          "x": 3375.3585592389873,
+          "y": 844.2347936054248
+        },
+        {
+          "x": 960.5585592389871,
+          "y": 844.2347936054248
+        },
+        {
+          "x": 960.5585592389871,
+          "y": 1990.2347936054248
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e6",
+      "from": "tablet-p-home-empty",
+      "action": "settings",
+      "to": "tablet-p-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 4383.358559238987,
+          "y": -665.7652063945752
+        },
+        {
+          "x": 4383.358559238987,
+          "y": -689.7652063945752
+        },
+        {
+          "x": 5537.358559238987,
+          "y": -689.7652063945752
+        },
+        {
+          "x": 5537.358559238987,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e7",
+      "from": "tablet-p-home-empty",
+      "action": "account",
+      "to": "tablet-p-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 4431.358559238987,
+          "y": -637.7652063945752
+        },
+        {
+          "x": 4431.358559238987,
+          "y": 508.2347936054248
+        },
+        {
+          "x": 912.5585592389871,
+          "y": 508.2347936054248
+        },
+        {
+          "x": 912.5585592389871,
+          "y": 1990.2347936054248
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e8",
+      "from": "tablet-p-home-empty",
+      "action": "refresh",
+      "to": "tablet-p-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 4383.358559238987,
+          "y": -609.7652063945752
+        },
+        {
+          "x": 4383.358559238987,
+          "y": -661.7652063945752
+        },
+        {
+          "x": 2138.558559238987,
+          "y": -661.7652063945752
+        },
+        {
+          "x": 2138.558559238987,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e9",
+      "from": "tablet-p-home-error",
+      "action": "settings",
+      "to": "tablet-p-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 5511.358559238987,
+          "y": -665.7652063945752
+        },
+        {
+          "x": 5511.358559238987,
+          "y": -689.7652063945752
+        },
+        {
+          "x": 5561.358559238987,
+          "y": -689.7652063945752
+        },
+        {
+          "x": 5561.358559238987,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e10",
+      "from": "tablet-p-home-error",
+      "action": "account",
+      "to": "tablet-p-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 5607.358559238987,
+          "y": -637.7652063945752
+        },
+        {
+          "x": 5607.358559238987,
+          "y": 508.2347936054248
+        },
+        {
+          "x": 888.5585592389871,
+          "y": 508.2347936054248
+        },
+        {
+          "x": 888.5585592389871,
+          "y": 1990.2347936054248
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e11",
+      "from": "tablet-p-home-error",
+      "action": "refresh",
+      "to": "tablet-p-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 5511.358559238987,
+          "y": -609.7652063945752
+        },
+        {
+          "x": 5511.358559238987,
+          "y": -633.7652063945752
+        },
+        {
+          "x": 2138.558559238987,
+          "y": -633.7652063945752
+        },
+        {
+          "x": 2138.558559238987,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e12",
+      "from": "tablet-p-home-partial",
+      "action": "settings",
+      "to": "tablet-p-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 2286.558559238987,
+          "y": 646.2347936054248
+        },
+        {
+          "x": 2286.558559238987,
+          "y": -9.765206394575216
+        },
+        {
+          "x": 5393.358559238987,
+          "y": -9.765206394575216
+        },
+        {
+          "x": 5393.358559238987,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e13",
+      "from": "tablet-p-home-partial",
+      "action": "account",
+      "to": "tablet-p-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 2166.558559238987,
+          "y": 674.2347936054248
+        },
+        {
+          "x": 2166.558559238987,
+          "y": 2038.2347936054248
+        },
+        {
+          "x": 984.5585592389871,
+          "y": 2038.2347936054248
+        },
+        {
+          "x": 984.5585592389871,
+          "y": 1990.2347936054248
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e14",
+      "from": "tablet-p-home-partial",
+      "action": "refresh",
+      "to": "tablet-p-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 2166.558559238987,
+          "y": 702.2347936054248
+        },
+        {
+          "x": 2166.558559238987,
+          "y": -689.7652063945752
+        },
+        {
+          "x": 2138.558559238987,
+          "y": -689.7652063945752
+        },
+        {
+          "x": 2138.558559238987,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e15",
+      "from": "tablet-p-home-blocked",
+      "action": "settings",
+      "to": "tablet-p-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 3352.958559238987,
+          "y": 646.2347936054248
+        },
+        {
+          "x": 3352.958559238987,
+          "y": -569.7652063945752
+        },
+        {
+          "x": 5537.358559238987,
+          "y": -569.7652063945752
+        },
+        {
+          "x": 5537.358559238987,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e16",
+      "from": "tablet-p-home-blocked",
+      "action": "account",
+      "to": "tablet-p-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 3280.958559238987,
+          "y": 674.2347936054248
+        },
+        {
+          "x": 3280.958559238987,
+          "y": 1500.2347936054248
+        },
+        {
+          "x": 984.5585592389871,
+          "y": 1500.2347936054248
+        },
+        {
+          "x": 984.5585592389871,
+          "y": 1990.2347936054248
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e17",
+      "from": "tablet-p-home-success",
+      "action": "settings",
+      "to": "tablet-p-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 4360.958559238987,
+          "y": 646.2347936054248
+        },
+        {
+          "x": 4360.958559238987,
+          "y": -593.7652063945752
+        },
+        {
+          "x": 5561.358559238987,
+          "y": -593.7652063945752
+        },
+        {
+          "x": 5561.358559238987,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e18",
+      "from": "tablet-p-home-success",
+      "action": "account",
+      "to": "tablet-p-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 4384.958559238987,
+          "y": 674.2347936054248
+        },
+        {
+          "x": 4384.958559238987,
+          "y": 1332.2347936054248
+        },
+        {
+          "x": 936.5585592389871,
+          "y": 1332.2347936054248
+        },
+        {
+          "x": 936.5585592389871,
+          "y": 1990.2347936054248
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e19",
+      "from": "tablet-p-home-success",
+      "action": "refresh",
+      "to": "tablet-p-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 4360.958559238987,
+          "y": 702.2347936054248
+        },
+        {
+          "x": 4360.958559238987,
+          "y": 678.2347936054248
+        },
+        {
+          "x": 2042.558559238987,
+          "y": 678.2347936054248
+        },
+        {
+          "x": 2042.558559238987,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e20",
+      "from": "tablet-p-home-loading",
+      "action": "activity-success",
+      "to": "tablet-p-home-success",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 3303.3585592389873,
+          "y": -609.7652063945752
+        },
+        {
+          "x": 3303.3585592389873,
+          "y": 670.2347936054248
+        },
+        {
+          "x": 3250.9585592389867,
+          "y": 670.2347936054248
+        },
+        {
+          "x": 3250.9585592389867,
+          "y": 646.2347936054248
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e21",
+      "from": "tablet-p-home-loading",
+      "action": "activity-empty",
+      "to": "tablet-p-home-empty",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 3303.3585592389873,
+          "y": -581.7652063945752
+        },
+        {
+          "x": 3303.3585592389873,
+          "y": -653.7652063945752
+        },
+        {
+          "x": 3273.3585592389873,
+          "y": -653.7652063945752
+        },
+        {
+          "x": 3273.3585592389873,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e22",
+      "from": "tablet-p-home-loading",
+      "action": "activity-error",
+      "to": "tablet-p-home-error",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 3303.3585592389873,
+          "y": -553.7652063945752
+        },
+        {
+          "x": 3303.3585592389873,
+          "y": -657.7652063945752
+        },
+        {
+          "x": 4401.358559238987,
+          "y": -657.7652063945752
+        },
+        {
+          "x": 4401.358559238987,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e23",
+      "from": "tablet-p-home-loading",
+      "action": "activity-partial",
+      "to": "tablet-p-home-partial",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 3327.3585592389873,
+          "y": -525.7652063945752
+        },
+        {
+          "x": 3327.3585592389873,
+          "y": 670.2347936054248
+        },
+        {
+          "x": 1008.5585592389871,
+          "y": 670.2347936054248
+        },
+        {
+          "x": 1008.5585592389871,
+          "y": 646.2347936054248
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e24",
+      "from": "tablet-p-home-loading",
+      "action": "activity-blocked",
+      "to": "tablet-p-home-blocked",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 3255.3585592389873,
+          "y": -497.7652063945752
+        },
+        {
+          "x": 3255.3585592389873,
+          "y": -521.7652063945752
+        },
+        {
+          "x": 2064.558559238987,
+          "y": -521.7652063945752
+        },
+        {
+          "x": 2064.558559238987,
+          "y": 646.2347936054248
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e25",
+      "from": "tablet-p-settings-default",
+      "action": "account",
+      "to": "tablet-p-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 6652.958559238987,
+          "y": -665.7652063945752
+        },
+        {
+          "x": 6652.958559238987,
+          "y": 494.2347936054248
+        },
+        {
+          "x": 1008.5585592389871,
+          "y": 494.2347936054248
+        },
+        {
+          "x": 1008.5585592389871,
+          "y": 1990.2347936054248
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e26",
+      "from": "tablet-p-settings-default",
+      "action": "home",
+      "to": "tablet-p-home-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 6676.958559238987,
+          "y": -637.7652063945752
+        },
+        {
+          "x": 6676.958559238987,
+          "y": -685.7652063945752
+        },
+        {
+          "x": 1008.5585592389871,
+          "y": -685.7652063945752
+        },
+        {
+          "x": 1008.5585592389871,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e27",
+      "from": "tablet-p-settings-default",
+      "action": "back",
+      "to": "tablet-p-home-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 6652.958559238987,
+          "y": -609.7652063945752
+        },
+        {
+          "x": 6652.958559238987,
+          "y": -613.7652063945752
+        },
+        {
+          "x": 984.5585592389871,
+          "y": -613.7652063945752
+        },
+        {
+          "x": 984.5585592389871,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e28",
+      "from": "tablet-p-account-default",
+      "action": "home",
+      "to": "tablet-p-home-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 2192.558559238987,
+          "y": 1990.2347936054248
+        },
+        {
+          "x": 2192.558559238987,
+          "y": -641.7652063945752
+        },
+        {
+          "x": 1008.5585592389871,
+          "y": -641.7652063945752
+        },
+        {
+          "x": 1008.5585592389871,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-p-e29",
+      "from": "tablet-p-account-default",
+      "action": "back",
+      "to": "tablet-p-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 2096.558559238987,
+          "y": 2018.2347936054248
+        },
+        {
+          "x": 2096.558559238987,
+          "y": -641.7652063945752
+        },
+        {
+          "x": 5561.358559238987,
+          "y": -641.7652063945752
+        },
+        {
+          "x": 5561.358559238987,
+          "y": -665.7652063945752
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e1",
+      "from": "tablet-l-home-default",
+      "action": "settings",
+      "to": "tablet-l-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1829.8414407610126,
+          "y": 3374.234793605425
+        },
+        {
+          "x": -1829.8414407610126,
+          "y": 3374.234793605425
+        },
+        {
+          "x": 1202.9585592389876,
+          "y": 3374.234793605425
+        },
+        {
+          "x": 1202.9585592389876,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e2",
+      "from": "tablet-l-home-default",
+      "action": "account",
+      "to": "tablet-l-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1757.8414407610126,
+          "y": 3402.234793605425
+        },
+        {
+          "x": -1757.8414407610126,
+          "y": 5000.234793605425
+        },
+        {
+          "x": -3301.8414407610126,
+          "y": 5000.234793605425
+        },
+        {
+          "x": -3301.8414407610126,
+          "y": 6262.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e3",
+      "from": "tablet-l-home-default",
+      "action": "refresh",
+      "to": "tablet-l-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1829.8414407610126,
+          "y": 3430.234793605425
+        },
+        {
+          "x": -1829.8414407610126,
+          "y": 3422.234793605425
+        },
+        {
+          "x": -1811.8414407610126,
+          "y": 3422.234793605425
+        },
+        {
+          "x": -1811.8414407610126,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e4",
+      "from": "tablet-l-home-loading",
+      "action": "settings",
+      "to": "tablet-l-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -335.0414407610126,
+          "y": 3374.234793605425
+        },
+        {
+          "x": -335.0414407610126,
+          "y": 3326.234793605425
+        },
+        {
+          "x": 1178.9585592389876,
+          "y": 3326.234793605425
+        },
+        {
+          "x": 1178.9585592389876,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e5",
+      "from": "tablet-l-home-loading",
+      "action": "account",
+      "to": "tablet-l-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -215.0414407610126,
+          "y": 3402.234793605425
+        },
+        {
+          "x": -215.0414407610126,
+          "y": 4976.234793605425
+        },
+        {
+          "x": -3397.8414407610126,
+          "y": 4976.234793605425
+        },
+        {
+          "x": -3397.8414407610126,
+          "y": 6262.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e6",
+      "from": "tablet-l-home-empty",
+      "action": "settings",
+      "to": "tablet-l-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 1152.9585592389876,
+          "y": 3374.234793605425
+        },
+        {
+          "x": 1152.9585592389876,
+          "y": 3326.234793605425
+        },
+        {
+          "x": 1202.9585592389876,
+          "y": 3326.234793605425
+        },
+        {
+          "x": 1202.9585592389876,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e7",
+      "from": "tablet-l-home-empty",
+      "action": "account",
+      "to": "tablet-l-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 1224.9585592389876,
+          "y": 3402.234793605425
+        },
+        {
+          "x": 1224.9585592389876,
+          "y": 4832.234793605425
+        },
+        {
+          "x": -3445.8414407610126,
+          "y": 4832.234793605425
+        },
+        {
+          "x": -3445.8414407610126,
+          "y": 6262.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e8",
+      "from": "tablet-l-home-empty",
+      "action": "refresh",
+      "to": "tablet-l-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 1152.9585592389876,
+          "y": 3430.234793605425
+        },
+        {
+          "x": 1152.9585592389876,
+          "y": 3378.234793605425
+        },
+        {
+          "x": -1811.8414407610126,
+          "y": 3378.234793605425
+        },
+        {
+          "x": -1811.8414407610126,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e9",
+      "from": "tablet-l-home-error",
+      "action": "settings",
+      "to": "tablet-l-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1711.8414407610126,
+          "y": 4326.234793605425
+        },
+        {
+          "x": -1711.8414407610126,
+          "y": 3446.234793605425
+        },
+        {
+          "x": 1202.9585592389876,
+          "y": 3446.234793605425
+        },
+        {
+          "x": 1202.9585592389876,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e10",
+      "from": "tablet-l-home-error",
+      "action": "account",
+      "to": "tablet-l-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1735.8414407610126,
+          "y": 4354.234793605425
+        },
+        {
+          "x": -1735.8414407610126,
+          "y": 6286.234793605425
+        },
+        {
+          "x": -3301.8414407610126,
+          "y": 6286.234793605425
+        },
+        {
+          "x": -3301.8414407610126,
+          "y": 6262.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e11",
+      "from": "tablet-l-home-error",
+      "action": "refresh",
+      "to": "tablet-l-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1783.8414407610126,
+          "y": 4382.234793605425
+        },
+        {
+          "x": -1783.8414407610126,
+          "y": 3350.234793605425
+        },
+        {
+          "x": -1811.8414407610126,
+          "y": 3350.234793605425
+        },
+        {
+          "x": -1811.8414407610126,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e12",
+      "from": "tablet-l-home-partial",
+      "action": "settings",
+      "to": "tablet-l-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -175.84144076101256,
+          "y": 4326.234793605425
+        },
+        {
+          "x": -175.84144076101256,
+          "y": 3422.234793605425
+        },
+        {
+          "x": 1178.9585592389876,
+          "y": 3422.234793605425
+        },
+        {
+          "x": 1178.9585592389876,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e13",
+      "from": "tablet-l-home-partial",
+      "action": "account",
+      "to": "tablet-l-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -295.84144076101256,
+          "y": 4354.234793605425
+        },
+        {
+          "x": -295.84144076101256,
+          "y": 5140.234793605425
+        },
+        {
+          "x": -3373.8414407610126,
+          "y": 5140.234793605425
+        },
+        {
+          "x": -3373.8414407610126,
+          "y": 6262.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e14",
+      "from": "tablet-l-home-partial",
+      "action": "refresh",
+      "to": "tablet-l-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -343.84144076101256,
+          "y": 4382.234793605425
+        },
+        {
+          "x": -343.84144076101256,
+          "y": 4358.234793605425
+        },
+        {
+          "x": -1979.8414407610126,
+          "y": 4358.234793605425
+        },
+        {
+          "x": -1979.8414407610126,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e15",
+      "from": "tablet-l-home-blocked",
+      "action": "settings",
+      "to": "tablet-l-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 1130.5585592389875,
+          "y": 4326.234793605425
+        },
+        {
+          "x": 1130.5585592389875,
+          "y": 3446.234793605425
+        },
+        {
+          "x": 1202.9585592389876,
+          "y": 3446.234793605425
+        },
+        {
+          "x": 1202.9585592389876,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e16",
+      "from": "tablet-l-home-blocked",
+      "action": "account",
+      "to": "tablet-l-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 1130.5585592389875,
+          "y": 4354.234793605425
+        },
+        {
+          "x": 1130.5585592389875,
+          "y": 4330.234793605425
+        },
+        {
+          "x": -3421.8414407610126,
+          "y": 4330.234793605425
+        },
+        {
+          "x": -3421.8414407610126,
+          "y": 6262.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e17",
+      "from": "tablet-l-home-success",
+      "action": "settings",
+      "to": "tablet-l-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1783.8414407610126,
+          "y": 5278.234793605425
+        },
+        {
+          "x": -1783.8414407610126,
+          "y": 4398.234793605425
+        },
+        {
+          "x": 1034.9585592389876,
+          "y": 4398.234793605425
+        },
+        {
+          "x": 1034.9585592389876,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e18",
+      "from": "tablet-l-home-success",
+      "action": "account",
+      "to": "tablet-l-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1807.8414407610126,
+          "y": 5306.234793605425
+        },
+        {
+          "x": -1807.8414407610126,
+          "y": 5784.234793605425
+        },
+        {
+          "x": -3349.8414407610126,
+          "y": 5784.234793605425
+        },
+        {
+          "x": -3349.8414407610126,
+          "y": 6262.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e19",
+      "from": "tablet-l-home-success",
+      "action": "refresh",
+      "to": "tablet-l-home-loading",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1831.8414407610126,
+          "y": 5334.234793605425
+        },
+        {
+          "x": -1831.8414407610126,
+          "y": 5310.234793605425
+        },
+        {
+          "x": -1907.8414407610126,
+          "y": 5310.234793605425
+        },
+        {
+          "x": -1907.8414407610126,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e20",
+      "from": "tablet-l-home-loading",
+      "action": "activity-success",
+      "to": "tablet-l-home-success",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -263.0414407610126,
+          "y": 3430.234793605425
+        },
+        {
+          "x": -263.0414407610126,
+          "y": 4522.234793605425
+        },
+        {
+          "x": -3349.8414407610126,
+          "y": 4522.234793605425
+        },
+        {
+          "x": -3349.8414407610126,
+          "y": 5278.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e21",
+      "from": "tablet-l-home-loading",
+      "action": "activity-empty",
+      "to": "tablet-l-home-empty",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -287.0414407610126,
+          "y": 3458.234793605425
+        },
+        {
+          "x": -287.0414407610126,
+          "y": 3386.234793605425
+        },
+        {
+          "x": -317.0414407610124,
+          "y": 3386.234793605425
+        },
+        {
+          "x": -317.0414407610124,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e22",
+      "from": "tablet-l-home-loading",
+      "action": "activity-error",
+      "to": "tablet-l-home-error",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -239.0414407610126,
+          "y": 3486.234793605425
+        },
+        {
+          "x": -239.0414407610126,
+          "y": 4374.234793605425
+        },
+        {
+          "x": -3301.8414407610126,
+          "y": 4374.234793605425
+        },
+        {
+          "x": -3301.8414407610126,
+          "y": 4326.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e23",
+      "from": "tablet-l-home-loading",
+      "action": "activity-partial",
+      "to": "tablet-l-home-partial",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -287.0414407610126,
+          "y": 3514.234793605425
+        },
+        {
+          "x": -287.0414407610126,
+          "y": 4350.234793605425
+        },
+        {
+          "x": -1813.8414407610126,
+          "y": 4350.234793605425
+        },
+        {
+          "x": -1813.8414407610126,
+          "y": 4326.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e24",
+      "from": "tablet-l-home-loading",
+      "action": "activity-blocked",
+      "to": "tablet-l-home-blocked",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -335.0414407610126,
+          "y": 3542.234793605425
+        },
+        {
+          "x": -335.0414407610126,
+          "y": 3518.234793605425
+        },
+        {
+          "x": -373.84144076101256,
+          "y": 3518.234793605425
+        },
+        {
+          "x": -373.84144076101256,
+          "y": 4326.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e25",
+      "from": "tablet-l-settings-default",
+      "action": "account",
+      "to": "tablet-l-account-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 2654.5585592389875,
+          "y": 3374.234793605425
+        },
+        {
+          "x": 2654.5585592389875,
+          "y": 3350.234793605425
+        },
+        {
+          "x": -3325.8414407610126,
+          "y": 3350.234793605425
+        },
+        {
+          "x": -3325.8414407610126,
+          "y": 6262.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e26",
+      "from": "tablet-l-settings-default",
+      "action": "home",
+      "to": "tablet-l-home-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 2654.5585592389875,
+          "y": 3402.234793605425
+        },
+        {
+          "x": 2654.5585592389875,
+          "y": 3388.234793605425
+        },
+        {
+          "x": -3301.8414407610126,
+          "y": 3388.234793605425
+        },
+        {
+          "x": -3301.8414407610126,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e27",
+      "from": "tablet-l-settings-default",
+      "action": "back",
+      "to": "tablet-l-home-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": 2654.5585592389875,
+          "y": 3430.234793605425
+        },
+        {
+          "x": 2654.5585592389875,
+          "y": 3426.234793605425
+        },
+        {
+          "x": -3301.8414407610126,
+          "y": 3426.234793605425
+        },
+        {
+          "x": -3301.8414407610126,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e28",
+      "from": "tablet-l-account-default",
+      "action": "home",
+      "to": "tablet-l-home-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1853.8414407610126,
+          "y": 6262.234793605425
+        },
+        {
+          "x": -1853.8414407610126,
+          "y": 3398.234793605425
+        },
+        {
+          "x": -3301.8414407610126,
+          "y": 3398.234793605425
+        },
+        {
+          "x": -3301.8414407610126,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e29",
+      "from": "tablet-l-account-default",
+      "action": "back",
+      "to": "tablet-l-settings-default",
+      "routing": "orthogonal",
+      "routePoints": [
+        {
+          "x": -1853.8414407610126,
+          "y": 6290.234793605425
+        },
+        {
+          "x": -1853.8414407610126,
+          "y": 3398.234793605425
+        },
+        {
+          "x": 1202.9585592389876,
+          "y": 3398.234793605425
+        },
+        {
+          "x": 1202.9585592389876,
+          "y": 3374.234793605425
+        }
+      ],
+      "cornerRadius": 18
+    }
+  ],
+  "flows": [
+    {
+      "id": "fieldnotes-phone",
+      "name": "Fieldnotes · Phone",
+      "start": "phone-home-default",
+      "edges": [
+        "phone-e1",
+        "phone-e2",
+        "phone-e3",
+        "phone-e4",
+        "phone-e5",
+        "phone-e6",
+        "phone-e7",
+        "phone-e8",
+        "phone-e9",
+        "phone-e10",
+        "phone-e11",
+        "phone-e12",
+        "phone-e13",
+        "phone-e14",
+        "phone-e15",
+        "phone-e16",
+        "phone-e17",
+        "phone-e18",
+        "phone-e19",
+        "phone-e20",
+        "phone-e21",
+        "phone-e22",
+        "phone-e23",
+        "phone-e24",
+        "phone-e25",
+        "phone-e26",
+        "phone-e27",
+        "phone-e28",
+        "phone-e29"
+      ]
+    },
+    {
+      "id": "fieldnotes-tablet-p",
+      "name": "Fieldnotes · Tablet portrait",
+      "start": "tablet-p-home-default",
+      "edges": [
+        "tablet-p-e1",
+        "tablet-p-e2",
+        "tablet-p-e3",
+        "tablet-p-e4",
+        "tablet-p-e5",
+        "tablet-p-e6",
+        "tablet-p-e7",
+        "tablet-p-e8",
+        "tablet-p-e9",
+        "tablet-p-e10",
+        "tablet-p-e11",
+        "tablet-p-e12",
+        "tablet-p-e13",
+        "tablet-p-e14",
+        "tablet-p-e15",
+        "tablet-p-e16",
+        "tablet-p-e17",
+        "tablet-p-e18",
+        "tablet-p-e19",
+        "tablet-p-e20",
+        "tablet-p-e21",
+        "tablet-p-e22",
+        "tablet-p-e23",
+        "tablet-p-e24",
+        "tablet-p-e25",
+        "tablet-p-e26",
+        "tablet-p-e27",
+        "tablet-p-e28",
+        "tablet-p-e29"
+      ]
+    },
+    {
+      "id": "fieldnotes-tablet-l",
+      "name": "Fieldnotes · Tablet landscape",
+      "start": "tablet-l-home-default",
+      "edges": [
+        "tablet-l-e1",
+        "tablet-l-e2",
+        "tablet-l-e3",
+        "tablet-l-e4",
+        "tablet-l-e5",
+        "tablet-l-e6",
+        "tablet-l-e7",
+        "tablet-l-e8",
+        "tablet-l-e9",
+        "tablet-l-e10",
+        "tablet-l-e11",
+        "tablet-l-e12",
+        "tablet-l-e13",
+        "tablet-l-e14",
+        "tablet-l-e15",
+        "tablet-l-e16",
+        "tablet-l-e17",
+        "tablet-l-e18",
+        "tablet-l-e19",
+        "tablet-l-e20",
+        "tablet-l-e21",
+        "tablet-l-e22",
+        "tablet-l-e23",
+        "tablet-l-e24",
+        "tablet-l-e25",
+        "tablet-l-e26",
+        "tablet-l-e27",
+        "tablet-l-e28",
+        "tablet-l-e29"
+      ]
+    }
+  ],
+  "tweaks": [
+    {
+      "key": "weeklyHours",
+      "label": "Weekly hours",
+      "type": "number",
+      "default": 12.5,
+      "min": 0,
+      "max": 168,
+      "step": 0.5,
+      "screen": "home"
+    }
+  ]
+}
