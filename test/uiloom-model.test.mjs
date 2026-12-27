@@ -7,6 +7,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { validateManifest, readManifest, resolveRender, resolveRouteEntry, renderSources } from '../src/uiloom-model.mjs';
 import { createServer } from '../src/serve.mjs';
+import { normalizeElementTree } from '../src/annotation-model.mjs';
 
 const fixture = () => ({version:1,name:'Fieldnotes',platform:'website',devices:[{id:'desktop',name:'Desktop',width:1440,height:900}], screens:[{id:'home',name:'Home',source:'screens/home.html',renderer:'html',devices:['desktop'],variants:[{id:'default',name:'Default',kind:'default',status:'implemented'},{id:'loading',name:'Loading',kind:'loading',status:'implemented',fixture:{status:'loading',label:'</script>'}},{id:'blocked',name:'Blocked',kind:'blocked',status:'unhandled'}],actions:[{id:'refresh',name:'Refresh'}]}],nodes:[{id:'a',screen:'home',variant:'default',device:'desktop',x:0,y:0,height:1800},{id:'b',screen:'home',variant:'loading',device:'desktop',x:1600,y:0}],edges:[{id:'edge-1',from:'a',action:'refresh',to:'b'}],flows:[{id:'f',name:'Refresh',start:'a',edges:['edge-1']}]});
 
@@ -43,7 +44,9 @@ test('server reads and atomically persists the project, renders fixtures and rej
   assert.match(passive,/<style id="uiloom-preview-freeze">/);
   const bridge=passive.match(/<script data-uiloom-preview-bridge>(.*?)<\/script>/s)[1];
   const parent={}, style={media:''}; let receive;
-  vm.runInNewContext(bridge,{window:{parent,addEventListener:(event,fn)=>{assert.equal(event,'message');receive=fn;}},location:{origin},document:{getElementById:id=>id==='uiloom-preview-freeze'?style:null}});
+  let contextMenu;
+  vm.runInNewContext(bridge,{window:{parent,addEventListener:(event,fn)=>{assert.equal(event,'message');receive=fn;}},location:{origin},document:{getElementById:id=>id==='uiloom-preview-freeze'?style:null,addEventListener:(event,fn)=>{assert.equal(event,'contextmenu');contextMenu=fn;}}});
+  let contextPrevented=false;contextMenu({preventDefault:()=>{contextPrevented=true}});assert.equal(contextPrevented,true);
   receive({source:{},origin,data:{type:'uiloom:preview-active',active:true}});assert.equal(style.media,'');
   receive({source:parent,origin:'http://other.invalid',data:{type:'uiloom:preview-active',active:true}});assert.equal(style.media,'');
   receive({source:parent,origin,data:{type:'uiloom:preview-active',active:'true'}});assert.equal(style.media,'');
@@ -418,4 +421,34 @@ test('valid live route entry is exposed before source rendering without persiste
   assert.equal(context(await(await fetch(base+'&'+entryQuery()+'&__board_preview')).text()).entry,undefined);
   const invalid=entryQuery();invalid.set('entryFromNode','nonexistent');assert.equal(context(await(await fetch(base+'&'+invalid)).text()).entry,undefined);
   assert.deepEqual(await readManifest(rootPath),validateManifest(m));
+});
+
+test('design annotations retain a scoped node anchor and bounded DOM target without requiring notes', () => {
+  const input=fixture();
+  assert.equal(validateManifest(input).annotations,undefined);
+  const a={id:'note-example',node:'a',x:.25,y:.8,text:'  Improve heading hierarchy.  ',element:{tag:'h1',selector:'main > h1',text:'Fieldnotes',ancestry:['body','main','h1'],component:'PageHeader',rect:{x:.1,y:.2,width:.5,height:.1}}};
+  input.annotations=[a];
+  assert.deepEqual(validateManifest(input).annotations,[{...a,text:a.text.trim()}]);
+  for(const change of [
+    x=>x.x=1.1,x=>x.y=-.1,x=>x.x=NaN,x=>x.node='unknown',x=>x.text=' ',x=>x.text='a'.repeat(2001),x=>x.element.selector='a'.repeat(513),x=>x.element.tag='<>',x=>x.element.ancestry=Array(9).fill('div'),x=>x.element.text='a'.repeat(161),x=>x.element.rect.width=1,x=>x.element.rect.height=0,x=>x.element.rect.x=-.1
+  ]){const invalid=structuredClone(input);change(invalid.annotations[0]);assert.throws(()=>validateManifest(invalid))}
+  input.annotations.push({...a});assert.throws(()=>validateManifest(input));
+  input.annotations=[a];
+  const {nodes,edges,flows,annotations,...shared}=input;
+  const boards={...shared,nodes:[],edges:[],flows:[],boards:[{id:'board1',name:'Review',nodes,edges,flows,annotations},{id:'board2',name:'New',nodes:[],edges:[],flows:[]}]};
+  assert.deepEqual(validateManifest(boards).boards[0].annotations,[{...a,text:a.text.trim()}]);
+  assert.equal(validateManifest(boards).boards[1].annotations,undefined);
+  assert.throws(()=>validateManifest({...boards,annotations}));
+  const orphan=structuredClone(boards);orphan.boards[0].annotations[0].node='removed';assert.throws(()=>validateManifest(orphan));
+});
+
+
+test('selected artboard element tree is bounded and rejects invalid ancestry or geometry',()=>{
+  const target={tag:'h1',selector:'main > h1',text:'Heading',ancestry:['body','main','h1'],rect:{x:.2,y:.1,width:.5,height:.1}};
+  const tree={truncated:false,rows:[{id:'e1',parent:null,label:'Main heading',target},{id:'e2',parent:'e1',label:'Child',target}]};
+  assert.deepEqual(normalizeElementTree(tree),tree);
+  assert.equal(normalizeElementTree({...tree,rows:Array(81).fill(tree.rows[0])}),null);
+  for(const mutate of [v=>v.rows[0].parent='e2',v=>v.rows[1].id='e1',v=>v.rows[1].target.rect.width=2,v=>v.rows[0].label='a'.repeat(161)]){
+    const invalid=structuredClone(tree);mutate(invalid);assert.equal(normalizeElementTree(invalid),null);
+  }
 });

@@ -1,4 +1,4 @@
-import {useEffect,useLayoutEffect,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {sharedFields} from './session.mjs';
 const initial={name:'Alex Morgan',alerts:true,quiet:false,weeklyHours:12.5,confirmReset:false,activityStatus:'ready',activityResult:'success'};
 function post(type,patch){
@@ -8,7 +8,42 @@ function localFields({name,alerts,quiet,weeklyHours,...local}={}){return local}
 function fixtureData(fixture,previous){
  return {...initial,...localFields(fixture),...sharedFields(fixture),...sharedFields(previous)};
 }
+function useResetDialog(open,update,navigate){
+ const trigger=useRef(null),cancel=useRef(null),confirm=useRef(null);
+ const wasOpen=useRef(false);
+ useLayoutEffect(()=>{
+  // Only the interactive frame owns keyboard focus. Keep the canvas previews passive.
+  const params=new URLSearchParams(location.search);
+  if(params.has('__board_preview')||params.has('__board_measure'))return;
+  if(open)cancel.current?.focus({preventScroll:true});
+  else if(wasOpen.current)trigger.current?.focus({preventScroll:true});
+  wasOpen.current=open;
+ },[open]);
+ const dismiss=()=>navigate('cancel-reset');
+ const accept=()=>{
+  update({alerts:initial.alerts,quiet:initial.quiet});
+  navigate('confirm-reset');
+ };
+ function handleKeys(event){
+  if(event.key==='Escape'){
+   event.preventDefault();
+   event.stopPropagation();
+   dismiss();
+  }else if(event.key==='Tab'){
+   event.preventDefault();
+   (document.activeElement===cancel.current?confirm.current:cancel.current)?.focus();
+  }
+ }
+ return {open,trigger,cancel,confirm,dismiss,accept,handleKeys};
+}
 export function useFieldnotes({fixture={},navigate,variant}) {
+ const [result,setResult]=useState(()=>window.__UILOOM_TWEAKS__?.activityResult);
+ useEffect(()=>{
+  const onChange=event=>setResult(event.detail.activityResult);
+  window.addEventListener('uiloom:tweaks',onChange);
+  setResult(window.__UILOOM_TWEAKS__?.activityResult);
+  return ()=>window.removeEventListener('uiloom:tweaks',onChange);
+ },[]);
  const key=JSON.stringify([variant,localFields(fixture)]);
  const [record,setRecord]=useState(()=>({key,data:fixtureData(fixture)}));
  let data=record.data;
@@ -28,16 +63,20 @@ export function useFieldnotes({fixture={},navigate,variant}) {
   return ()=>window.removeEventListener('message',receive);
  },[]);
  useLayoutEffect(()=>{
-  if(data.activityStatus!=='loading')return;
-  const outcome=['success','empty','error','partial','blocked'].includes(data.activityResult)?data.activityResult:'success';
+  if(data.activityStatus!=='loading'||new URLSearchParams(location.search).has('__board_preview'))return;
+  const outcome=result??(['success','empty','error','partial','blocked'].includes(data.activityResult)?data.activityResult:'success');
   const id=setTimeout(()=>navigate('activity-'+outcome),1200);
   return ()=>clearTimeout(id);
- },[key,data.activityStatus,data.activityResult,navigate]);
+ },[key,data.activityStatus,data.activityResult,result,navigate]);
  const update=patch=>{
-  if(patch.activityStatus==='loading'){navigate('refresh');return}
+  if(patch.activityStatus==='loading'){
+   if(patch.activityResult)post('uiloom:state',{activityResult:patch.activityResult});
+   navigate('refresh');return;
+  }
   const shared=sharedFields(patch);
   setRecord(previous=>({...previous,data:{...previous.data,...localFields(patch),...shared}}));
   if(Object.keys(shared).length)post('uiloom:state',shared);
  };
- return {data,update,navigate,goBack:()=>navigate('back')};
+ const reset=useResetDialog(data.confirmReset,update,navigate);
+ return {data,update,navigate,reset,goBack:()=>navigate('back')};
 }

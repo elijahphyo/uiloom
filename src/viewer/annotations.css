@@ -1,0 +1,29 @@
+/* Pins use world positions and inverse camera scale for legibility. */
+.ul-annotation-layer{position:absolute;z-index:5;pointer-events:none}
+.ul-workspace .ul-annotation-layer button.ul-note-target{position:absolute;inset:0;width:100%;height:100%;min-height:0;background:transparent;border:0;border-radius:inherit;padding:0;pointer-events:auto;cursor:crosshair}
+.ul-workspace .ul-annotation-layer button.ul-note-target:hover{background:transparent;box-shadow:inset 0 0 0 2px #eabf6744}
+.ul-workspace .ul-annotation-layer button.ul-note-target:focus-visible{outline:2px solid #ffd166;outline-offset:1px}
+.ul-workspace button.ul-annotation-pin{position:absolute;z-index:1;min-width:0;min-height:0;width:23px;height:23px;padding:0;display:grid;place-items:center;border:1.5px solid #fff3bf;border-radius:50% 50% 50% 3px;background:#f5c250;color:#312405;font-size:11px;font-weight:750;line-height:1;box-shadow:0 2px 5px #0009;pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%) scale(var(--annotation-scale));transform-origin:center}
+.ul-workspace button.ul-annotation-pin:hover{background:#ffda80;color:#312405;box-shadow:0 0 0 2px #6d4d12,0 2px 7px #0008}
+.ul-workspace button.ul-annotation-pin:focus-visible{outline-color:#fff3bf}
+.ul-annotation-form{display:grid;gap:10px}
+.ul-annotation-form textarea{padding:10px;resize:vertical;width:100%;min-height:100px}
+.ul-annotation-form label{margin:0}
+.ul-annotation-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.ul-annotation-actions .ul-note-delete{margin-right:auto;color:#f29cae}
+.ul-annotation-actions .ul-primary{width:auto}
+
+/* Outline the actual visible element without tinting or touching its source. */
+.ul-annotation-highlight{position:absolute;outline:calc(2px * var(--annotation-scale)) solid #ffd166;outline-offset:calc(-1px * var(--annotation-scale));box-shadow:0 0 0 calc(1px * var(--annotation-scale)) #432e0c;pointer-events:none;z-index:1}
+.ul-annotation-point{position:absolute;width:18px;height:18px;transform:translate(-50%,-50%) scale(var(--annotation-scale));outline:2px solid #ffd166;border-radius:50%;pointer-events:none}
+.ul-annotation-popover{position:fixed;z-index:25;overflow:auto;overscroll-behavior:contain;min-width:0;padding:12px;border:1px solid var(--ui-chrome-border);border-radius:10px;background:var(--ui-chrome-surface);color:var(--ui-chrome-text);box-shadow:0 12px 35px #0008;pointer-events:auto;user-select:text}
+.ul-annotation-popover-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 8px;margin-bottom:8px;border-bottom:1px solid var(--ui-chrome-border)}
+.ul-annotation-popover-head h2{font-size:14px;font-weight:650;margin:0;color:var(--ui-chrome-text)}
+.ul-workspace .ul-annotation-popover-head button{min-width:28px;width:28px;min-height:28px;padding:3px;flex:none}
+.ul-annotation-popover .ul-annotation-form{gap:8px}
+.ul-annotation-popover .ul-annotation-form textarea{min-height:72px}
+.ul-annotation-target-summary{display:grid;gap:5px;min-width:0;color:var(--ui-chrome-text)}
+.ul-annotation-target-summary>div{display:flex;align-items:baseline;gap:7px;min-width:0}
+.ul-annotation-target-summary code{font:11px/1.4 ui-monospace,Consolas,monospace;color:var(--ui-chrome-muted);flex:none}
+.ul-annotation-target-summary strong{font-size:12px;overflow-wrap:anywhere;min-width:0;line-height:1.35}
+.ul-annotation-target-summary small{color:var(--ui-chrome-muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -67,12 +67,16 @@ test('init creates an empty project-local workspace and always creates or append
   assert.match(managed.toString(),/UILOOM MANAGED BEGIN/);
   assert.match(managed.toString(),/uiloom instructions design/);
   assert.match(managed.toString(),/uiloom instructions handoff/);
+  assert.match(managed.toString(),/guidance v2/);
+  assert.match(managed.toString(),/Canvas notes/);
+  assert.match(managed.toString(),/uiloom validate/);
+  assert.match(managed.toString(),/only when implementation is requested/);
   const mtime=(await stat(agents)).mtimeMs;
   await call('init');
   assert.deepEqual(await readFile(agents),managed);
   assert.equal((await stat(agents)).mtimeMs,mtime);
   // Existing suffix outside managed text, including line endings, survives an upgrade.
-  const withSuffix=Buffer.concat([Buffer.from(managed.toString().replace('guidance v1','guidance v0')),Buffer.from('\r\n# Existing tail\r\n')]);
+  const withSuffix=Buffer.concat([Buffer.from(managed.toString().replace('guidance v2','guidance v1')),Buffer.from('\r\n# Existing tail\r\n')]);
   await writeFile(agents,withSuffix);
   await call('init');
   assert.deepEqual(await readFile(agents),Buffer.concat([managed,Buffer.from('\r\n# Existing tail\r\n')]));

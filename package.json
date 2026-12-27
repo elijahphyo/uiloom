@@ -1,6 +1,6 @@
 {
   "name": "uiloom",
-  "version": "0.1.0-dev.1",
+  "version": "0.2.0-alpha.1",
   "description": "UILoom is a project-local UI design workspace for developers and coding agents, using real HTML and React screens, states, responsive devices, flows, and approved design handoff.",
   "type": "module",
   "engines": {
@@ -11,7 +11,7 @@
     "build:viewer": "node scripts/build-viewer.mjs",
     "serve": "node src/serve.mjs"
   },
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/elijahphyo/uiloom.git"
@@ -21,8 +21,10 @@
   },
   "files": [
     "src/",
+    "scripts/build-viewer.mjs",
     "instructions/",
     "THIRD_PARTY_NOTICES.md",
+    "CHANGELOG.md",
     "assets/"
   ],
   "dependencies": {

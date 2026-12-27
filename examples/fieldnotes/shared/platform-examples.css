@@ -35,6 +35,8 @@
  margin:var(--pf-fixed-top) var(--uiloom-safe-area-right,0px) var(--pf-fixed-bottom) var(--uiloom-safe-area-left,0px);
  scroll-padding-block:var(--uiloom-overlay-clearance-top,0px) var(--uiloom-overlay-clearance-bottom,0px);
 }
+.pf-site:has(.pf-modal-overlay){overflow-y:hidden}
+.pf-site .pf-modal-overlay{position:fixed}
 .pf-web-document[data-uiloom-overlay-managed]{
  padding-block:var(--uiloom-overlay-clearance-top,0px) var(--uiloom-overlay-clearance-bottom,0px);
 }

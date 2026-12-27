@@ -5,9 +5,15 @@ import { defaultWorkspace, fileInfo as info } from './workspace.mjs';
 import { manifestFilename } from './uiloom-model.mjs';
 
 const begin=Buffer.from('<!-- UILOOM MANAGED BEGIN -->'),end=Buffer.from('<!-- UILOOM MANAGED END -->');
-const guidance=workspace=>'UILoom managed guidance v1.\n\n' +
-  "- When the user asks for a standalone UI prototype or design review, read the current instructions with `uiloom instructions design`. Design in the owning project's `"+path.basename(workspace)+"/`; treat the installed viewer/compiler as read-only.\n" +
-  '- For implementing or handing off an explicitly approved UILoom design only, read `uiloom instructions handoff`. A prototype alone is not approval.\n';
+const guidance=workspace=>[
+  'UILoom managed guidance v2.',
+  '',
+  '- For a standalone prototype or work on a UILoom design, including screen and state changes, flows, Canvas notes and review, read `uiloom instructions design` first.',
+  '- To open or reopen the workspace, run `uiloom start` from the owning project and open the printed URL. Opening alone requests no design changes.',
+  "- Keep design edits in `"+path.basename(workspace)+"/` or the explicitly selected workspace. Preserve unrelated IDs, layouts, notes and flows. Leave production code and installed UILoom files unchanged during design.",
+  '- Validate design edits with `uiloom validate` (add `--project <directory>` for an explicit workspace) and verify affected interactions in the viewer.',
+  '- For an explicitly approved UILoom snapshot, handoff or implementation, read `uiloom instructions handoff`. Confirm the approved revision and scope. Change target code only when implementation is requested.',
+].join('\n');
 
 async function updateAgents(root,workspace) {
   const file=path.join(root,'AGENTS.md');

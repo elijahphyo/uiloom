@@ -2,7 +2,42 @@
 
 Node 20+ and the HTTP viewer are required. UILoom includes React 19, React DOM and esbuild. The npm package installs its dependencies automatically. For source development, run `npm ci` at the repository root. A design project does not need its own copy of the workspace frontend or a separate build for each screen.
 
-Default-export React function components in `.jsx` or `.tsx` files under the project workspace. Register each screen in `uiloom.json` with stable ID, renderer, source, device IDs, canonical Default, other actual variant fixtures, and exposed actions. Keep shared modules and styles outside the screen registry; use reusable JSX/TSX in `components/` when meaningful and real reusable images, icons, illustrations, fonts and other assets in `assets/`, with relative references. Tiny prototypes do not need a component library or empty folders. The Explorer inventory is read-only and renders component thumbnails. For components requiring props, context or shared styles, place a sibling `Button.preview.jsx` (or matching TSX extension) beside `Button.jsx`; default-export a representative preview importing the real component and its styles. Otherwise UILoom attempts to render exported components with no props. Preview fixtures are not listed separately. See [manifest schema and examples](manifest.md).
+Default-export React function components in `.jsx` or `.tsx` files under the project workspace. Register each screen in `uiloom.json` with stable ID, renderer, source, device IDs, canonical Default, other actual variant fixtures, and exposed actions. Keep shared modules and styles outside the screen registry; use reusable JSX/TSX in `components/` when meaningful and real reusable images, icons, illustrations, fonts and other assets in `assets/`, with relative references. Tiny prototypes do not need a component library or empty folders. The Explorer inventory is read-only and renders component thumbnails. For components requiring props, context or shared styles, place a sibling `Button.preview.jsx` (or matching TSX extension) beside `Button.jsx`; default-export a representative preview importing the real component and its styles. Otherwise UILoom attempts to render exported components with no props. A fixture with a matching local component is not listed separately. A standalone `.preview.jsx` or `.preview.tsx` default-exporting a real imported component appears as Referenced in Explorer; a local implementation appears as Local. See [manifest schema and examples](manifest.md).
+
+## Assets and visual references
+
+Keep reusable images, fonts, illustrations and icons under `assets/` using meaningful names and relative paths. Preserve provenance and avoid remote hotlinks, repeated binary copies and placeholder assets. Moodboard stores image references in `moodboard.json` and uses the same asset library, normally `assets/references/`. Inspect only images relevant to the brief. Treat reference material as inspiration until approved for use with the necessary rights. Never put secrets or production records in the workspace.
+
+## Reuse existing component libraries (optional)
+
+Do not recreate existing components to populate Explorer. Import the real browser-compatible React component in a screen or standalone `components/Button.preview.tsx`, and provide representative props or synthetic fixture data. For example:
+
+```tsx
+import { Button } from 'my-ui-library';
+export default function Preview() {
+  return <Button>Continue</Button>;
+}
+```
+
+Put shared CSS imports, theme and providers in a workspace-root `component-preview.jsx` or `component-preview.tsx` (one only). Its default export receives `children` and wraps all component previews. Screens can import the same wrapper explicitly if needed. For example:
+
+```jsx
+import 'my-ui-library/styles.css';
+export default function PreviewProvider({children}) {
+  return <div data-theme="light">{children}</div>;
+}
+```
+
+Usually existing dependencies are resolved through normal Node resolution. If the design workspace is in a monorepo and the UI package is installed in a different app, add an optional workspace-root `uiloom.config.json`:
+
+```json
+{
+  "resolveFrom": "../apps/web",
+  "tsconfig": "tsconfig.json"
+}
+```
+
+`resolveFrom` is relative to the design workspace root and adds that selected directory's dependency locations to screen and component import resolution; `tsconfig` is optional, relative to `resolveFrom` (or the workspace root when omitted), and can provide TypeScript aliases. UILoom does not install or scan external projects automatically. Use browser-compatible React 19 components, trusted imports and compiled CSS (e.g. precompiled Tailwind); native-only components or app-specific backend/router context require an appropriate prototype wrapper. Avoid production data or secrets. Local preview edits refresh Explorer; for external library edits not seen by the source watcher, use Reload (R).
 
 ```jsx
 import { Button } from '../components/Button';
@@ -12,13 +47,15 @@ export default function Checkout({ fixture, variant, device, navigate }) {
   const items = fixture?.items ?? [];
   return <main>
     <h1>Checkout</h1>
-    {variant.kind === 'empty' ? <p>Your cart is empty.</p> : <p>{items.length} items</p>}
+    {variant === 'empty' ? <p>Your cart is empty.</p> : <p>{items.length} items</p>}
     <Button onClick={() => navigate('continue')}>Continue</Button>
   </main>;
 }
 ```
 
-The manifest must actually register `continue` and the intended destination, and the fixture should be realistic synthetic data. The graph frame receives `fixture`, `screen`, `variant`, `device`, and `navigate(actionId)`. A plain HTML screen receives context as `window.__UILOOM__` and uses `window.uiloomNavigate(actionId)`. For live Tweaks and device inset metadata, follow the manifest and device appearance references.
+Register `continue` and the intended destination in the manifest. The graph frame receives `fixture`, `screen`, `variant`, `device` and `navigate(actionId)`. The three identifiers are strings. The example assumes a variant whose ID is `empty`. To support several IDs of the same kind, branch on a shared fixture field or the actual data. Keep the fixture consistent with the component's expected data shape. A plain HTML screen receives context as `window.__UILOOM__` and uses `window.uiloomNavigate(actionId)`. For live Tweaks and device inset metadata, follow the manifest and device appearance references.
+
+For a live HTML graph frame, the helper is installed before page scripts. For example, a registered retry action can be triggered with `<button onclick="window.uiloomNavigate('retry')">Retry</button>`. A passive preview can mount before playback. Skip automatic navigation and timers when `new URLSearchParams(location.search).has('__board_preview')`. Nodes Play mounts a fresh live frame on entry. Clean up timers when leaving a state.
 
 - Share ordinary components, imported browser-compatible CSS and local assets. TypeScript is transpiled (not type-checked); bring precompiled CSS for styling toolchains that require a separate compiler.
 - UILoom renders project code in browser frames and watches source/imported shared files. Saving relevant source can rebuild affected preview entries; a failed build preserves the last successful output. Use Reload (R) if a watcher misses a change.

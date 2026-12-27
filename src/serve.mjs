@@ -1,20 +1,26 @@
 import http from 'node:http';
 import { createProject } from './project.mjs';
+import { installAnnotationBridge } from './annotation-bridge.mjs';
 import { readInventory, readInventoryPreview } from './inventory.mjs';
+import { revealAsset } from './reveal-asset.mjs';
+import { installedVersion,checkInstalledUpdate } from './updates.mjs';
+import { unsupportedUpdate } from './update-relaunch.mjs';
+import { createAssetFolder, uploadAsset, maxAssetBytes, readMoodBoard, writeMoodBoard, moodBoardTag, deleteAsset } from './assets.mjs';
 import { defaultWorkspace, workspaceFile } from './workspace.mjs';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdir, readFile, realpath } from 'node:fs/promises';
+import { mkdir, readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { readManifest, manifestFilename, writeManifest, resolveRender, resolveRouteEntry, validTweakValue } from './uiloom-model.mjs';
+import { projectSnapshot, savedTag, readManifest, manifestFilename, writeManifest, resolveRender, resolveRouteEntry, validTweakValue } from './uiloom-model.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const runtimeHash = createHash('sha256');
-for (const file of ['serve.mjs', 'workspace.mjs', 'inventory.mjs', 'uiloom-model.mjs', 'react/client.jsx', 'project.mjs', 'react/compile.mjs', 'viewer/index.html', 'viewer/uiloom.css', 'viewer/app.bundle.js', '../assets/uiloom-icon.svg']) {
+for (const file of ['serve.mjs', 'workspace.mjs', 'inventory.mjs', 'reveal-asset.mjs', 'updates.mjs', 'version-order.mjs', 'update-relaunch.mjs', 'relaunch-helper.mjs', 'assets.mjs', 'uiloom-model.mjs', 'screen-types.mjs', 'annotation-model.mjs', 'annotation-bridge.mjs', 'react/client.jsx', 'project.mjs', 'react/compile.mjs', 'viewer/index.html', 'viewer/uiloom.css', 'viewer/app.bundle.js', '../assets/uiloom-icon.svg']) {
   runtimeHash.update(await readFile(path.join(here, file)));
 }
+runtimeHash.update(await readFile(path.join(here,'..','package.json')).catch(()=>Buffer.alloc(0)));
 const runtime = runtimeHash.digest('hex');
 const workspaceId = (root) => createHash('sha256').update(root).digest('hex');
 const serverPath = '/__uiloom/server';
@@ -378,15 +384,17 @@ function json(response, status, value) {
 
 async function body(request, maximum = 256000) {
   if (request.headers['content-type']?.split(';')[0].trim() !== 'application/json') throw new Error('Expected JSON.');
-  let value = '';
+  const chunks = [];
+  let length = 0;
   for await (const chunk of request) {
-    value += chunk;
-    if (value.length > maximum) throw new Error('Request is too large.');
+    length += chunk.length;
+    if (length > maximum) throw new Error('Request is too large.');
+    chunks.push(chunk);
   }
-  return JSON.parse(value);
+  return JSON.parse(Buffer.concat(chunks,length).toString('utf8'));
 }
 
-export function createServer(directory) {
+export function createServer(directory,{relaunch=null}={}) {
   const root = path.resolve(directory);
   const project = createProject(root);
   let queue = Promise.resolve();
@@ -397,6 +405,51 @@ export function createServer(directory) {
       const allowedHosts = ['127.0.0.1:'+server.address()?.port, 'localhost:'+server.address()?.port];
       if (!allowedHosts.includes(request.headers.host)) return json(response,403,{error:'Loopback host required.'});
       response.setHeader('X-Content-Type-Options','nosniff');
+      if(pathname==='/__uiloom/changelog'){
+        response.setHeader('Cache-Control','no-store');
+        if(request.method!=='GET')return response.writeHead(405).end();
+        if(request.headers.origin&&request.headers.origin!=='http://'+request.headers.host)return json(response,403,{error:'Cross-origin changelog access denied.'});
+        const file=path.join(here,'..','CHANGELOG.md');
+        if((await stat(file)).size>256000)return json(response,413,{error:'Changelog exceeds size limit.'});
+        const bytes=await readFile(file);
+        if(bytes.length>256000)return json(response,413,{error:'Changelog exceeds size limit.'});
+        return json(response,200,{version:(await installedVersion()).installed,markdown:bytes.toString('utf8')});
+      }
+      if(pathname==='/__uiloom/update-status'||pathname==='/__uiloom/update-relaunch'){
+        response.setHeader('Cache-Control','no-store');
+        if(request.headers.origin&&request.headers.origin!=='http://'+request.headers.host||request.headers['sec-fetch-site']&&request.headers['sec-fetch-site']!=='same-origin')return json(response,403,{error:'Same-origin update access required.'});
+        if(pathname==='/__uiloom/update-status'){
+          if(request.method!=='GET')return response.writeHead(405).end();
+          return json(response,200,relaunch?await relaunch.status():{available:false,phase:'idle',reason:unsupportedUpdate});
+        }
+        if(request.method!=='POST')return response.writeHead(405).end();
+        if(request.headers.origin!=='http://'+request.headers.host||request.headers['content-type']?.split(';')[0]!=='application/json')return json(response,403,{error:'Same-origin JSON confirmation required.'});
+        if(!relaunch)return json(response,409,{error:unsupportedUpdate});
+        const input=await body(request,1024);
+        const status=await relaunch.begin(input,{directory:root,port:server.address().port,close:async()=>{
+          // Stop accepting requests; existing edits and responses finish before handing over.
+          await new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
+          await queue.catch(()=>{});
+        },reopen:()=>openServer(root,{relaunch,fresh:true})});
+        return json(response,202,status);
+      }
+      if(pathname==='/__uiloom/version'||pathname==='/__uiloom/check-update'){
+        response.setHeader('Cache-Control','no-store');
+        if(request.headers.origin&&request.headers.origin!=='http://'+request.headers.host)return json(response,403,{error:'Cross-origin version checks are denied.'});
+        if(pathname==='/__uiloom/version'){
+          if(request.method!=='GET')return response.writeHead(405).end();
+          const info=await installedVersion();
+          const status=relaunch?await relaunch.status():null;
+          return json(response,200,status?.phase==='complete'&&status.previousVersion?{...info,previousVersion:status.previousVersion}:info);
+        }
+        if(request.method!=='POST')return response.writeHead(405).end();
+        if(request.headers['sec-fetch-site']&&request.headers['sec-fetch-site']!=='same-origin')return json(response,403,{error:'Cross-origin update checks are denied.'});
+        if(request.headers['content-type']?.split(';')[0]!=='application/json')return json(response,415,{error:'JSON update request required.'});
+        const input=await body(request,1024);
+        if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length)return json(response,400,{error:'Unexpected update parameters.'});
+        const result=await checkInstalledUpdate();
+        return json(response,200,relaunch?await relaunch.authorize(result):result);
+      }
       if (pathname === '/__uiloom/updates' && request.method === 'GET') {
         response.setHeader('Cache-Control', 'no-store');
         return json(response,200,await project.updates(Number(url.searchParams.get('since')) || 0));
@@ -412,12 +465,12 @@ export function createServer(directory) {
         const file=url.searchParams.get('path');
         const component=(await readInventory(root)).components.find(item=>item.path===file);
         if (!component || !await workspaceFile(root,file).catch(()=>null)) return response.writeHead(404).end();
-        const fixture=file.replace(/\.(jsx|tsx)$/i,'.preview.$1');
-        const hasFixture=await workspaceFile(root,fixture).catch(()=>null);
+        const fixture=component.fixture;
+        if(fixture&&!await workspaceFile(root,fixture).catch(()=>null))return response.writeHead(404).end();
         const headers={'Content-Type':types['.html'],'Cache-Control':'no-store','Content-Security-Policy':"sandbox allow-scripts; frame-ancestors 'self'"};
         try {
           const {compileComponentPreview}=await import('./react/compile.mjs');
-          const html=await compileComponentPreview(root,file,hasFixture?fixture:null);
+          const html=await compileComponentPreview(root,file,fixture);
           return response.writeHead(200,headers).end(html);
         } catch {
           return response.writeHead(200,headers).end('<!doctype html><p style="font:13px system-ui;color:#69717c">Preview could not build. Check imports or provide a component preview file.</p>');
@@ -435,17 +488,81 @@ export function createServer(directory) {
         if (request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) return json(response,403,{error:'Cross-origin inventory unavailable.'});
         return json(response,200,await readInventory(root));
       }
+      if (pathname === '/__uiloom/moodboard') {
+        response.setHeader('Cache-Control','no-store');
+        if(request.headers.origin && request.headers.origin !== 'http://'+request.headers.host)return json(response,403,{error:'Cross-origin Moodboard access denied.'});
+        if(request.method==='GET'){
+          await queue.catch(()=>{});const board=await readMoodBoard(root);response.setHeader('ETag',moodBoardTag(board));return json(response,200,board);
+        }
+        if(request.method!=='PUT')return response.writeHead(405).end();
+        const expected=request.headers['if-match'];
+        if(expected===undefined&&request.headers.origin)return json(response,428,{error:'Reload Moodboard to get its current revision.'});
+        if(request.headers['sec-fetch-site']&&request.headers['sec-fetch-site']!=='same-origin')return json(response,403,{error:'Cross-origin Moodboard edit denied.'});
+        if(request.headers['content-type']?.split(';')[0]!=='application/json')return json(response,415,{error:'JSON Moodboard request required.'});
+        const input=await body(request,512000);
+        const operation=queue.catch(()=>{}).then(async()=>{
+          const available=new Set((await readInventory(root)).assets.filter(item=>item.preview).map(item=>item.path));
+          const current=await readMoodBoard(root);
+          if(expected!==undefined&&expected!==moodBoardTag(current)){const error=new Error('Moodboard changed elsewhere. Reload the current references and try again.');error.code='STALE_MOODBOARD';throw error;}
+          const existing=new Set(current.cards.map(card=>card.path));
+          if(!Array.isArray(input?.cards)||input.cards.some(card=>!available.has(card?.path)&&!existing.has(card?.path)))throw new Error('Moodboard images must reference indexed assets.');
+          return writeMoodBoard(root,input,expected);
+        });
+        queue=operation;
+        const board=await operation;response.setHeader('ETag',moodBoardTag(board));return json(response,200,board);
+      }
+      if(pathname==='/__uiloom/reveal-asset'){
+        response.setHeader('Cache-Control','no-store');
+        if(request.method!=='POST')return response.writeHead(405).end();
+        // This is a local OS side effect, not a generic file-opening service.
+        if(request.headers.origin!=='http://'+request.headers.host||
+          request.headers['sec-fetch-site']&&request.headers['sec-fetch-site']!=='same-origin')return json(response,403,{error:'Same-origin asset reveal required.'});
+        if(request.headers['content-type']?.split(';')[0]!=='application/json')return json(response,415,{error:'JSON asset request required.'});
+        const input=await body(request,2048);
+        if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length!==1||typeof input.path!=='string')return json(response,400,{error:'An asset path is required.'});
+        return json(response,200,await revealAsset(root,input.path));
+      }
+      if(pathname==='/__uiloom/delete-asset'){
+        response.setHeader('Cache-Control','no-store');
+        if(request.method!=='POST')return response.writeHead(405).end();
+        if(request.headers.origin!=='http://'+request.headers.host||
+          request.headers['sec-fetch-site']&&request.headers['sec-fetch-site']!=='same-origin')return json(response,403,{error:'Same-origin asset deletion required.'});
+        if(request.headers['content-type']?.split(';')[0]!=='application/json')return json(response,415,{error:'JSON asset request required.'});
+        const input=await body(request,2048);
+        if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length!==2||
+          typeof input.path!=='string'||input.confirm!==true)return json(response,400,{error:'Confirm permanent deletion of one asset.'});
+        const operation=queue.catch(()=>{}).then(()=>deleteAsset(root,input.path));
+        queue=operation;return json(response,200,await operation);
+      }
+      if (pathname === '/__uiloom/assets') {
+        if(request.method!=='POST')return response.writeHead(405).end();
+        if(request.headers.origin && request.headers.origin !== 'http://'+request.headers.host)return json(response,403,{error:'Cross-origin asset edits are not allowed.'});
+        if(request.headers['sec-fetch-site']&&request.headers['sec-fetch-site']!=='same-origin')return json(response,403,{error:'Cross-origin asset edits are not allowed.'});
+        if(request.headers['content-type']?.split(';')[0]!=='application/json')return json(response,415,{error:'JSON asset request required.'});
+        const input=await body(request,Math.ceil(maxAssetBytes/3)*4+4096);
+        const operation=queue.catch(()=>{}).then(async()=>{
+          if(input?.action==='folder')return createAssetFolder(root,input.folder);
+          if(input?.action==='upload')return uploadAsset(root,input);
+          throw new Error('Unknown asset action.');
+        });
+        queue=operation;
+        return json(response,201,await operation);
+      }
       if (pathname === '/__uiloom/project') {
         response.setHeader('Cache-Control', 'no-store');
         if (request.method === 'GET') {
-          const manifest = await readManifest(root);
+          const {manifest,tag} = await projectSnapshot(root);
+          if (tag) response.setHeader('ETag',tag);
           return json(response, manifest ? 200 : 404, manifest ?? { error: 'No UILoom project manifest.' });
         }
         if (request.method !== 'PUT') return response.writeHead(405).end();
         if (request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) return json(response, 403, { error: 'Cross-origin edits are not allowed.' });
+        const expected = request.headers['if-none-match']==='*' ? null : request.headers['if-match'];
+        if (expected === undefined && request.headers.origin) return json(response,428,{error:'Reload UILoom to get the current project revision.'});
         const input = await body(request, 8_000_000);
         const operation = queue.catch(() => {}).then(async () => {
-          const manifest = await writeManifest(root, input);
+          const manifest = await writeManifest(root, input, expected);
+          response.setHeader('ETag',savedTag(manifest));
           await project.refreshManifest();
           return manifest;
         });
@@ -466,17 +583,19 @@ export function createServer(directory) {
         const serialized = JSON.stringify(context).replaceAll('<','\\u003c').replaceAll('\u2028','\\u2028').replaceAll('\u2029','\\u2029');
         const parts = match.source.split('/').slice(0,-1).map(encodeURIComponent);
         const base = '/' + (parts.length ? parts.join('/')+'/' : '');
-        const setup = `<base href="${base}"><script>window.__UILOOM__=${serialized};</script>`;
+        const navigation = match.renderer === 'html' ? "<script>window.uiloomNavigate=action=>window.parent.postMessage({type:'uiloom:navigate',action},location.origin);</script>" : '';
+        const setup = `<base href="${base}"><script>window.__UILOOM__=${serialized};</script>${navigation}`;
         const tweakBridge = match.context.tweaks?.length ? `<script data-uiloom-tweak-bridge>(${installTweakBridge.toString()})(${validTweakValue.toString()});</script>` : '';
         const deviceBridge = !passive ? `<script data-uiloom-device-bridge>(${installDeviceBridge.toString()})();</script>` : '';
         const touchBridge = !passive ? `<script data-uiloom-touch-bridge>(${installTouchSimulation.toString()})();</script>` : '';
         const scrollBridge = !passive && match.context.surface === 'web' ? `<script data-uiloom-scroll-bridge>(${installScrollBridge.toString()})();</script>` : '';
         const statusToneBridge = !passive && match.context.surface === 'web' ? `<script data-uiloom-status-tone-bridge>(${installStatusToneBridge.toString()})();</script>` : '';
         const measureBridge = passive && url.searchParams.has('__board_measure') && match.context.surface === 'web' ? `<script data-uiloom-document-measure>(${installDocumentMeasureBridge.toString()})();</script>` : '';
+        const annotationBridge = passive && !url.searchParams.has('__board_measure') ? `<script data-uiloom-annotation-bridge>(${installAnnotationBridge.toString()})();</script>` : '';
         const freeze = passive ? '<style id="uiloom-preview-freeze">*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}</style>' +
-          '<script data-uiloom-preview-bridge>window.addEventListener("message",event=>{if(window.parent===window||event.source!==window.parent||event.origin!==location.origin||event.data?.type!=="uiloom:preview-active"||typeof event.data.active!=="boolean")return;const style=document.getElementById("uiloom-preview-freeze");if(style)style.media=event.data.active?"not all":"all";});</script>' : '';
+          '<script data-uiloom-preview-bridge>document.addEventListener("contextmenu",event=>event.preventDefault(),{capture:true});window.addEventListener("message",event=>{if(window.parent===window||event.source!==window.parent||event.origin!==location.origin||event.data?.type!=="uiloom:preview-active"||typeof event.data.active!=="boolean")return;const style=document.getElementById("uiloom-preview-freeze");if(style)style.media=event.data.active?"not all":"all";});</script>' : '';
         const html = page.toString('utf8');
-        const content = /<head(?:\s[^>]*)?>/i.test(html) ? html.replace(/<head(?:\s[^>]*)?>/i, tag=>tag+setup+tweakBridge+deviceBridge+touchBridge+scrollBridge+statusToneBridge+freeze+measureBridge) : setup+tweakBridge+deviceBridge+touchBridge+scrollBridge+statusToneBridge+freeze+measureBridge+html;
+        const content = /<head(?:\s[^>]*)?>/i.test(html) ? html.replace(/<head(?:\s[^>]*)?>/i, tag=>tag+setup+tweakBridge+deviceBridge+touchBridge+scrollBridge+statusToneBridge+freeze+measureBridge+annotationBridge) : setup+tweakBridge+deviceBridge+touchBridge+scrollBridge+statusToneBridge+freeze+measureBridge+annotationBridge+html;
         response.writeHead(200, {'Content-Type':types['.html'],'Cache-Control':'no-store','Content-Security-Policy':"sandbox allow-scripts; frame-ancestors 'self'"}).end(content);
         return;
       }
@@ -501,6 +620,7 @@ export function createServer(directory) {
           response.writeHead(403).end();
           return;
         }
+        if(relaunch?.busy)return json(response,409,{error:'UILoom is updating. Wait for it to finish.'});
         await queue.catch(() => {});
         server.close();
         response.writeHead(204, { Connection: 'close' }).end();
@@ -520,6 +640,8 @@ export function createServer(directory) {
       if(!viewerFiles.has(relative)&&['.html','.svg'].includes(extension))headers['Content-Security-Policy']="sandbox allow-scripts; frame-ancestors 'self'";
       response.writeHead(200,headers).end(content);
     } catch (error) {
+      if (error.code === 'STALE_PROJECT') return json(response,412,{error:error.message});
+      if (error.code === 'STALE_MOODBOARD') return json(response,412,{error:error.message});
       if (['POST','PUT'].includes(request.method) || request.url.startsWith('/__uiloom/')) json(response, error.code === 'ENOENT' ? 404 : 400, { error: error.message });
       else response.writeHead(error.code === 'ENOENT' ? 404 : 400).end('Not found');
     }
@@ -536,7 +658,7 @@ export function portFor(directory) {
   return 42000 + hash % 10000;
 }
 
-export async function openServer(directory) {
+export async function openServer(directory,{relaunch=null,fresh=false}={}) {
   await mkdir(directory, { recursive: true });
   directory = await realpath(directory);
   await manifestFilename(directory);
@@ -546,13 +668,13 @@ export async function openServer(directory) {
   const workspace = workspaceId(directory);
   const deadline = Date.now() + 5000;
   while (Date.now() < deadline) {
-    const server = createServer(directory);
+    const server = createServer(directory,{relaunch});
     try {
       server.listen(port, '127.0.0.1');
       await once(server, 'listening');
       return `${origin}/index.html`;
     } catch (error) {
-      if (error.code !== 'EADDRINUSE') throw error;
+      if (error.code !== 'EADDRINUSE'||fresh) throw error;
     }
 
     let status;

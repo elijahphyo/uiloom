@@ -14,7 +14,7 @@ The canonical project manifest is `uiloom.json`. For a regular project it lives 
     {
       "id":"cart", "name":"Cart", "source":"cart.jsx", "renderer":"react",
       "devices":["phone"],
-      "variants":[{"id":"default", "name":"Default", "kind":"default", "status":"implemented", "fixture":{"items":2}}],
+      "variants":[{"id":"default", "name":"Default", "kind":"default", "status":"implemented", "fixture":{"items":["Sketchbook","Pencil"]}}],
       "actions":[{"id":"checkout", "name":"Checkout"}]
     },
     {
@@ -33,23 +33,52 @@ The canonical project manifest is `uiloom.json`. For a regular project it lives 
 }
 ```
 
-`cart.jsx` can use a real callback rather than a hardcoded link to another component:
+Use a registered action in `cart.jsx`.
 
 ```jsx
 export default function Cart({ fixture, navigate }) {
-  return <main><h1>Cart</h1><p>{fixture.items} items</p><button onClick={() => navigate('checkout')}>Checkout</button></main>;
+  return <main><h1>Cart</h1><p>{fixture.items.length} items</p><button onClick={() => navigate('checkout')}>Checkout</button></main>;
 }
 ```
 
-`checkout.jsx` is a separate screen component, not a separate copy of the application. HTML screens use `renderer: "html"` and a relative `.html` source. Their graph preview provides `window.__UILOOM__` with `fixture`, `screen`, `variant`, and `device`; call `window.uiloomNavigate('action-id')` to emit a navigation action. Prototype source runs in a browser frame. No production network or credentials are required to use fixture data.
+The destination `checkout.jsx` can start as a separate screen component.
+
+```jsx
+export default function Checkout() {
+  return <main><h1>Checkout</h1></main>
+}
+```
+
+HTML screens use `renderer: "html"` and a relative `.html` source. Their graph preview provides `window.__UILOOM__` with `fixture`, `screen`, `variant`, and `device`; call `window.uiloomNavigate('action-id')` to emit a navigation action. Prototype source runs in a browser frame. No production network or credentials are required to use fixture data.
 
 ## Manifest rules
 
 - `product`: optional `app`, `website`, or `mixed` (App + Website). The `platform` (`mobile`, `website`, `desktop`) is required; if `product` is omitted, `platform: website` derives Website, otherwise App. Device targets are independent of product type. Device IDs are project-defined with logical `width`/`height` in pixels; a screen's `devices` must refer to project devices.
-- Screen `surface`: `app` or `web`; explicit for every screen in mixed projects. Single-product screens may omit it and inherit the product; incompatible explicit surfaces are rejected. When converting an older workspace to mixed, assign existing screens their previous effective surface. Keep screen IDs and nodes intact when adding device targets; do not discard in-use devices.
-- `screens`: unique IDs; require one canonical variant with ID `default` and kind `default`. Additional named normal states may also use kind `default`, with distinct IDs and case-insensitively unique names. Add variants only as needed. `source` is a relative HTML or JSX/TSX file. Variants can optionally override `source` within the same renderer type. Implemented variants must have a source; a draft screen or variant may be `unhandled` with no source.
-- Semantic variant `kind`: `default`, `loading`, `empty`, `error`, `partial`, `blocked`, `success`, `custom`. `fixture` is optional JSON object passed to the entry component. Dialogs, sheets, offline and specific error or recovery cases can be named according to their actual behavior. `default` is normal content. `success` should mean a completed action, not merely a normally populated screen.
-- `nodes`: unique IDs; reference a screen, its variant, and one allowed device. `x`/`y` are canvas coordinates. Optional `height` is the initial website artboard fallback. The workspace dynamically measures web document height at the selected fixed logical viewport, never below viewport height; automatic measurements remain transient, not saved graph edits. Prototype stays at the logical viewport with scrolling.
+- Screen `surface`: `app` (App screen) or `web` (Web page), the only two screen types; explicit for every screen in mixed projects. Single-product screens may omit it and inherit the product; incompatible explicit surfaces are rejected. When converting an older workspace to mixed, assign existing screens their previous effective surface. Keep screen IDs and nodes intact when adding device targets; do not discard in-use devices.
+- `screens`: unique logical screen IDs; require one canonical variant with ID `default` and kind `default` for the expected ready render of each distinct screen (including named legal, not-found or confirmation screens). Screen roles are names, not enums; device and surface are independent of variant kind. A state is scoped to its screen ID plus variant ID, not to a device or canvas. Reuse that definition across responsive viewports and canvas instances; do not generate another Loading/Empty/etc. state simply for a second device. A distinct state needs different source or state intent, and similarly named states on different screens are independent. Additional named normal states may also use kind `default`, with distinct IDs and case-insensitively unique names. Add variants only as needed. `source` is a relative HTML or JSX/TSX file. Variants can optionally override `source` within the same renderer type. Implemented variants must have a source; a draft screen or variant may be `unhandled` with no source.
+### State kinds
+
+`kind` is one of eight lowercase values. The canonical variant requires both `id: "default"` and `kind: "default"`. Other named variants may share any kind, including `default`. Give each a descriptive name and stable ID, such as `no-matches`. Pick the primary condition and put secondary details in the fixture.
+
+| Kind | Meaning | Examples |
+| --- | --- | --- |
+| `default` | Expected ready interface | Untouched registration form, normal content, dedicated receipt or 404 page |
+| `loading` | Waiting for data or an operation | Initial load, refresh, pending submission |
+| `empty` | A valid collection or query returned nothing | First-use list, no search matches |
+| `error` | Failed operation or screen-level validation requiring feedback or correction | Payment failed in a sheet, failed initial offline request |
+| `partial` | Some usable content or functionality remains during degradation | Cached data while offline, one unavailable section. Ordinary pagination is normal. |
+| `blocked` | Progress requires a known prerequisite | Authentication, permission, consent, verification, plan eligibility |
+| `success` | Explicit feedback that an action completed | Payment confirmed within checkout |
+| `custom` | An independently reviewable interaction or domain state outside the other kinds | Navigation open, editing mode, bulk selection |
+
+A separate Terms page is a screen. Open navigation leading to Terms can be a `custom` variant, with an action for dismissal and one for the destination. Reuse existing states for recovery. Keep routine control behavior local. A modal displaying a declined payment still uses `error`. Avoid adding a kind for its presentation or another variant just for a viewport.
+
+`fixture` is an optional JSON object passed to the entry component. The source reads it or the variant ID to implement the scenario. `kind` classifies the state. `status` describes implementation, with `implemented` and `unhandled` as its only values. Track verification and approval separately.
+
+### Graph entries
+
+- `nodes`: unique graph-instance IDs; reference a screen, its variant, and one allowed device. A node is the placed preview of that definition on a canvas, so multiple responsive previews can refer to the same screen/state without creating duplicate logical definitions. Keep authoring of screens and states in the agent-owned source/manifest; users review those previews and record feedback in Canvas. `x`/`y` are canvas coordinates. Optional `height` is the initial website artboard fallback. The workspace dynamically measures web document height at the selected fixed logical viewport, never below viewport height; automatic measurements remain transient, not saved graph edits. Prototype stays at the logical viewport with scrolling.
+- `annotations`: optional design-note array scoped to the current graph (inside each board, or at the root for a single canvas). Each note has `id`, `node` (the local node ID), normalized `x` and `y` fractions 0–1 from the top-left of the actual artboard content, optional `element` inspection metadata (tag, DOM selector, bounded text, DOM ancestry, optional observed data-component identifier and normalized visible element rectangle), and `text` (1–2000 characters). The node resolves the screen, variant, and device. A note moves with its artboard, not with the canvas camera. Example: `{"id":"feedback-1","node":"phone-cart","x":0.4,"y":0.8,"text":"Make the checkout button more prominent."}`. Treat notes as user feedback. Resolve the node's screen/variant/device and corresponding source entry; use the saved DOM selector/text/ancestry as a targeted locator for the actual rendered element, with normalized coordinates only as fallback. The DOM ancestry is not a React component stack. Inspect only the relevant output and source, instead of scanning unrelated screens or loading a full DOM export. Verify the selector still matches after source/layout changes before revising. Preserve notes unless the user asks to remove them; an explicit layout change may shift the relative content under a pin.
 - `edges`: unique IDs; `from` and `to` are node IDs, `action` is a registered action on the source screen. Connections must stay in the same device lane. Connections can converge, branch from distinct actions, or cycle for retry and recovery. An optional `waypoint: {"x": 500, "y": 230}` stores a user-adjusted bend in absolute canvas coordinates; omit it (or use `null`) for automatic routing. An optional `routing` field (`"freeform"` or `"orthogonal"`) records the visual route style; omit it for default freeform curves. Auto-organize may set orthogonal routes and optional `routePoints`, an ordered list of 1 to 8 finite canvas-coordinate points for persisted corners. `routePoints` is valid only for orthogonal routes. An optional `cornerRadius` (finite 0–48 canvas pixels) rounds orthogonal corners for workflow organization; omission or zero retains sharp corners. It is valid only with orthogonal routing. Routing style and waypoints are layout metadata, not part of action semantics. Agents should preserve existing manual routing metadata but never need to generate it. A given source/action must have one destination in a particular named flow.
 - `flows`: unique IDs; `start` is an existing node ID and `edges` are existing edge IDs. Different flows can reuse a screen, state, or edge. Keep flow membership distinct from semantic conditions; no dedicated palette per flow name.
 
@@ -57,7 +86,7 @@ Use `status: "unhandled"` to explicitly record work still to do. An unhandled so
 
 ## Multiple canvases (versions)
 
-A workspace may contain independent named canvases that share the project screen, variant, device, and tweak registries. In a single-canvas manifest with no `boards` array, the root `nodes`, `edges`, and `flows` are the original canvas, shown as Version 1. Opening it does not change the file.
+A workspace may contain independent named canvases that share the project screen, variant, device, and tweak registries. In a single-canvas manifest with no `boards` array, the root `nodes`, `edges`, and `flows` are the original canvas, shown as Canvas 1 with internal ID `version-1`. Opening it does not change the file.
 
 When explicitly creating a second canvas, move the original graph into the first board unchanged and add the second board. The root graph arrays must then be empty; do not keep two active copies of the original graph. `boards` must be a nonempty array with unique IDs and case-insensitively unique names:
 
@@ -71,7 +100,7 @@ When explicitly creating a second canvas, move the original graph into the first
 ]
 ```
 
-The `...` placeholders stand for existing unchanged graph entries. The first valid explicit migration saves the original file bytes once as `uiloom.before-boards.json` in the project folder; it is a backup, not a second active graph. Board-local node, edge, and flow IDs can repeat across canvases. Every edge source and destination, flow start, and flow edge must resolve inside its containing canvas. The active canvas is a viewer preference; Prototype uses that canvas's graph. Keep unrelated canvases, positions, links, and flow metadata intact when editing one canvas.
+The `...` placeholders stand for existing unchanged graph entries. The first valid migration saved via the viewer or project API backs up the original bytes once as `uiloom.before-boards.json`. Direct file edits skip this backup. Board-local node, edge, and flow IDs can repeat across canvases. Every edge source and destination, flow start, and flow edge must resolve inside its containing canvas. The active canvas is a viewer preference; Prototype uses that canvas's graph. Keep unrelated canvases, positions, links, and flow metadata intact when editing one canvas.
 
 Reusing a screen definition shares its actual component and variants across canvases. If Version 2 changes the implementation while Version 1 must stay distinct, create a separate screen/variant/source definition and reference it only from Version 2. Canvases are not automatic source-code snapshots or a replacement for version control.
 ## Optional live Tweaks
@@ -104,14 +133,18 @@ For example, `padding-top: calc(16px + var(--uiloom-safe-area-top, 0px));`. The 
 The preview exposes `--uiloom-overlay-clearance-top` and `--uiloom-overlay-clearance-bottom` for initial and terminal content spacing. Upper initial clearance may remain stable; bottom clearance follows the current expanded/collapsed chrome (for example 80→41→80px). It exposes current `--uiloom-overlay-obstruction-top/bottom` separately for source-owned fixed/sticky controls. These are independent of `--uiloom-safe-area-*`. Ordinary root documents receive neutral runtime leading/trailing spacers; nested documents using `data-uiloom-document-root` or custom layouts with `data-uiloom-overlay-managed` consume the variables themselves and opt out of automatic spacers. A document already at its scroll end stays aligned to the new end after clearance changes. The actual logical viewport remains the same size. Adaptive status icon tone is an approximate solid CSS-background contrast hint rather than native pixel sampling; gradients or images may require explicit source styling. See [device appearance](device-appearance.md) for simulation details.
 ## Local server endpoints
 
-- `GET /__uiloom/project`: current validated manifest; 404 means no manifest has been created yet.
-- `PUT /__uiloom/project`: complete JSON manifest. Invalid references or ambiguous links are rejected without replacing the existing file.
+- `GET /__uiloom/project` returns the current validated manifest and its `ETag`. HTTP 404 means no manifest exists yet.
+- `PUT /__uiloom/project` accepts a complete manifest. Send `If-Match` with the exact tag from GET or the last successful PUT. Use `If-None-Match: *` for creation. Browser writes require a precondition. A mismatch returns HTTP 412. Read the current project and reconcile changes before retrying. The viewer can download a copy of pending edits on conflict. Direct file authors should reread before writing and preserve independent edits.
 - `GET /__uiloom/updates?since=N`: debounced source revision updates (`revision`, `files`, `sources`, `error`). `sources` identifies the affected rendered entries, including fixture changes; position-only graph edits leave it empty.
 - `POST /__uiloom/reload`: explicit rebuild and source invalidation for manual Reload; preserves the manifest, camera/layout metadata, and last working compiled output if compilation fails.
 - `GET /__uiloom/render?screen=cart&variant=default&device=phone`: resolves source and fixture for the requested screen. Unsupported/unhandled variants return 404. Optional `__board_preview` disables CSS animations and transitions in passive previews.
 
-These are local loopback APIs, not a published remote service. The existing implementation currently compiles source entries together; it does not promise per-file builds, cross-route arbitrary React state persistence, or device-native emulation. Long page height is currently explicit. Test actual rendered user journeys before calling them complete.
+These are local loopback APIs, not a published remote service. The existing implementation currently compiles source entries together; it does not promise per-file builds, cross-route arbitrary React state persistence, or device-native emulation. Web heights are measured dynamically with an optional saved fallback. Test actual rendered user journeys before calling them complete.
 
 ## Explorer inventory
 
-Explorer discovers actual exported React source modules under project-local components and src/components folders; it lists files, not registered component instances. Assets are discovered under assets, src/assets, and public/assets: supported image, font, audio and video files only. Hidden directories, dependencies, tests and symlinks are excluded. Raster images may show a bounded local thumbnail; no source execution, component registration, or manifest fields are needed. Empty folders or projects show an empty list. This inventory is read-only and scoped to the active design project, not its parent application or unrelated local files.
+Explorer discovers actual exported React source modules under project-local components and src/components folders; it lists files, not registered component instances. Assets are discovered under assets, src/assets, and public/assets: supported image, font, audio and video files only. Hidden directories, dependencies, tests and symlinks are excluded. Raster images may show a bounded local thumbnail; no source execution, component registration, or manifest fields are needed. Empty folders or projects show an empty list. Inventory discovery is read-only and scoped to the design workspace. Separate asset controls can import images and create folders under `assets/`. Moodboard positions are stored in `moodboard.json`.
+
+## Validation
+
+`uiloom validate` checks the local manifest and implemented entry files without creating a workspace, updating agent guidance or starting a server. Use `--project <directory>` to check a selected workspace. Errors produce a nonzero exit. Warnings identify duplicate placements, unhandled destinations, ambiguous routes outside named flows and edges unreachable from a flow start. An intentionally unplaced variant is valid. Validation does not compile components or exercise actions.

@@ -1,0 +1,48 @@
+# Changelog
+
+[Back to README](README.md)
+
+Notable changes to UILoom, grouped by release. Entries focus on changes that affect the design, review, and handoff workflow.
+
+## [0.2.0-alpha.1] - 2026-12-27
+
+### Added
+
+- Moodboard, an infinite reference canvas with clipboard paste, image imports, nested asset folders, and direct drag-and-drop from Explorer.
+- Asset previews, copy-path and reveal-in-file-manager actions, plus confirmed permanent deletion that cleans up Moodboard references.
+- Screens and Elements hierarchies with named UI elements, color-coded states, device previews, and element-specific feedback.
+- Settings for projects, preferences, keyboard shortcuts, and software updates.
+- Optional Update & relaunch for supported global npm installations, with a one-time release-notes view after an update.
+- uiloom validate for checking manifest definitions, source paths, and journey warnings without opening the workspace.
+
+### Changed
+
+- Separated the workspace into four focused modes: Moodboard, Canvas, Nodes, and Prototype.
+- Refined Explorer, toolbar layout, context-menu icons, component previews, and selection behavior.
+- Nodes wires and relevant panels are visible by default; explicit panel preferences are remembered.
+- Improved agent guidance for reusable components, meaningful interaction states, conditional screen coverage, and approved design handoff.
+- Adopted AGPL-3.0-only for new releases; earlier MIT releases retain their original license.
+
+### Fixed
+
+- Prevented stale viewer saves from silently overwriting external agent edits.
+- Improved flow connection editing, cross-surface navigation, and loading-state playback.
+- Corrected component preview alignment and browser zoom/context-menu interference.
+
+## [0.1.0-dev.1] - 2026-12-27
+
+### Fixed
+
+- Explorer now renders real component and asset thumbnails, with expanded previews on selection.
+
+## [0.1.0-dev.0] - 2026-12-27
+
+### Added
+
+- Initial public npm development preview, including project initialization and local workspace startup.
+- Canvas, Nodes, and Prototype for real HTML and React screens, responsive previews, states, and flows.
+- Project-local designs, component and asset browsing, and on-demand agent design and handoff instructions.
+
+### Fixed
+
+- Cross-platform viewer bundling and reproducible GitHub Actions build verification.

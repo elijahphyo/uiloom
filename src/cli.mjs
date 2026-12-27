@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Launch from the owning project, independently of any agent or PATH registration.
 import { fork } from 'node:child_process';
+import { once } from 'node:events';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { initWorkspace } from './init.mjs';
+import { installedVersion,checkInstalledUpdate } from './updates.mjs';
 
 const entry = fileURLToPath(import.meta.url);
-const usage = 'Usage: uiloom init\n       uiloom start [--project <design-workspace-directory>]\n       uiloom instructions design|handoff';
+const usage = 'Usage: uiloom init\n       uiloom start [--project <design-workspace-directory>]\n       uiloom validate [--project <design-workspace-directory>]\n       uiloom instructions design|handoff\n       uiloom --version\n       uiloom check-update';
 
 async function init() {
   const {workspace,updated}=await initWorkspace(process.cwd());
@@ -26,10 +28,13 @@ async function instructions(kind) {
   console.log('Instruction file: '+file+'\nResolve relative references from: '+base+'\n\n'+body);
 }
 
-async function worker(directory) {
+async function worker(directory,fresh=false) {
   try {
+    const report=fresh?(await once(process,'message'))[0]?.report:null;
     const { openServer } = await import('./serve.mjs');
-    const url = await openServer(directory);
+    const {createRelaunchController}=await import('./update-relaunch.mjs');
+    const relaunch=createRelaunchController({report});
+    const url = await openServer(directory,{relaunch,fresh});
     process.send({url}, () => process.disconnect());
   } catch (error) {
     process.send({error:error.message}, () => process.disconnect());
@@ -61,11 +66,26 @@ async function start(directory) {
 }
 
 const args=process.argv.slice(2);
-if(args.length===2&&args[0]==='--serve'&&process.send) {
-  await worker(args[1]);
+if((args.length===2||args.length===3&&args[2]==='--relaunch')&&args[0]==='--serve'&&process.send) {
+  await worker(args[1],args[2]==='--relaunch');
 }else{
   try{
     if(args[0]==='start'&&(args.length===1||(args.length===3&&args[1]==='--project'&&args[2])))console.log(await start(args[2]?path.resolve(args[2]):(await initWorkspace(process.cwd())).workspace));
+    else if(args[0]==='validate'&&(args.length===1||(args.length===3&&args[1]==='--project'&&args[2]))){
+      const {validateProject}=await import('./validate.mjs');
+      const {defaultWorkspace}=await import('./workspace.mjs');
+      const result=await validateProject(args[2]?path.resolve(args[2]):await defaultWorkspace());
+      for(const warning of result.warnings)console.warn('Warning: '+warning);
+      console.log(result.name+' — manifest and source paths valid. '+result.warnings.length+' warning(s). Playback not tested.');
+    }
+    else if(['--version','-v'].includes(args[0])&&args.length===1)console.log((await installedVersion()).installed);
+    else if(args[0]==='check-update'&&args.length===1){
+      const result=await checkInstalledUpdate();
+      console.log('Installed: '+result.installed+' ('+result.channel+')');
+      if(result.status==='unavailable')throw new Error(result.error);
+      console.log('Published: '+result.latest+' ('+result.channel+')');
+      console.log(result.status==='update-available'?'Update available. To update globally, run: '+result.command:result.status==='ahead'?'Your installed version is newer than the published channel.':'UILoom is up to date.');
+    }
     else if(args[0]==='init'&&args.length===1)await init();
     else if(args[0]==='instructions'&&args.length===2&&['design','handoff'].includes(args[1]))await instructions(args[1]);
     else throw new Error(usage);

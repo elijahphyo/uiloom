@@ -46,7 +46,7 @@
         },
         {
           "id": "loading",
-          "name": "Loading",
+          "name": "Refreshing activity",
           "kind": "loading",
           "status": "implemented",
           "fixture": {
@@ -56,7 +56,7 @@
         },
         {
           "id": "empty",
-          "name": "Empty",
+          "name": "No activity yet",
           "kind": "empty",
           "status": "implemented",
           "fixture": {
@@ -66,7 +66,7 @@
         },
         {
           "id": "error",
-          "name": "Error",
+          "name": "Refresh failed",
           "kind": "error",
           "status": "implemented",
           "fixture": {
@@ -96,7 +96,7 @@
         },
         {
           "id": "success",
-          "name": "Success",
+          "name": "Refresh complete",
           "kind": "success",
           "status": "implemented",
           "fixture": {
@@ -193,6 +193,15 @@
           "fixture": {}
         },
         {
+          "id": "confirm-reset",
+          "name": "Confirm reset",
+          "kind": "custom",
+          "status": "implemented",
+          "fixture": {
+            "confirmReset": true
+          }
+        },
+        {
           "id": "session-expired",
           "name": "Session expired",
           "kind": "blocked",
@@ -207,6 +216,18 @@
         {
           "id": "back",
           "name": "Back"
+        },
+        {
+          "id": "open-reset",
+          "name": "Reset preferences"
+        },
+        {
+          "id": "cancel-reset",
+          "name": "Cancel"
+        },
+        {
+          "id": "confirm-reset",
+          "name": "Reset"
         }
       ]
     }
@@ -235,6 +256,14 @@
       "device": "phone",
       "x": -2922.6414407610137,
       "y": 345.2347936054251
+    },
+    {
+      "id": "phone-account-confirm-reset",
+      "screen": "account",
+      "variant": "confirm-reset",
+      "device": "phone",
+      "x": -2922.64,
+      "y": 1401.23
     },
     {
       "id": "phone-home-loading",
@@ -309,6 +338,14 @@
       "y": 1945.2347936054248
     },
     {
+      "id": "tablet-p-account-confirm-reset",
+      "screen": "account",
+      "variant": "confirm-reset",
+      "device": "tablet-p",
+      "x": 2265.56,
+      "y": 1945.23
+    },
+    {
       "id": "tablet-p-home-loading",
       "screen": "home",
       "variant": "loading",
@@ -379,6 +416,14 @@
       "device": "tablet-l",
       "x": -3172.8414407610126,
       "y": 6217.234793605425
+    },
+    {
+      "id": "tablet-l-account-confirm-reset",
+      "screen": "account",
+      "variant": "confirm-reset",
+      "device": "tablet-l",
+      "x": -1684.84,
+      "y": 6217.23
     },
     {
       "id": "tablet-l-home-loading",
@@ -1185,6 +1230,24 @@
       "cornerRadius": 18
     },
     {
+      "id": "phone-e30",
+      "from": "phone-account-default",
+      "action": "open-reset",
+      "to": "phone-account-confirm-reset"
+    },
+    {
+      "id": "phone-e31",
+      "from": "phone-account-confirm-reset",
+      "action": "cancel-reset",
+      "to": "phone-account-default"
+    },
+    {
+      "id": "phone-e32",
+      "from": "phone-account-confirm-reset",
+      "action": "confirm-reset",
+      "to": "phone-account-default"
+    },
+    {
       "id": "tablet-p-e1",
       "from": "tablet-p-home-default",
       "action": "settings",
@@ -1939,6 +2002,24 @@
       "cornerRadius": 18
     },
     {
+      "id": "tablet-p-e30",
+      "from": "tablet-p-account-default",
+      "action": "open-reset",
+      "to": "tablet-p-account-confirm-reset"
+    },
+    {
+      "id": "tablet-p-e31",
+      "from": "tablet-p-account-confirm-reset",
+      "action": "cancel-reset",
+      "to": "tablet-p-account-default"
+    },
+    {
+      "id": "tablet-p-e32",
+      "from": "tablet-p-account-confirm-reset",
+      "action": "confirm-reset",
+      "to": "tablet-p-account-default"
+    },
+    {
       "id": "tablet-l-e1",
       "from": "tablet-l-home-default",
       "action": "settings",
@@ -2691,6 +2772,24 @@
         }
       ],
       "cornerRadius": 18
+    },
+    {
+      "id": "tablet-l-e30",
+      "from": "tablet-l-account-default",
+      "action": "open-reset",
+      "to": "tablet-l-account-confirm-reset"
+    },
+    {
+      "id": "tablet-l-e31",
+      "from": "tablet-l-account-confirm-reset",
+      "action": "cancel-reset",
+      "to": "tablet-l-account-default"
+    },
+    {
+      "id": "tablet-l-e32",
+      "from": "tablet-l-account-confirm-reset",
+      "action": "confirm-reset",
+      "to": "tablet-l-account-default"
     }
   ],
   "flows": [
@@ -2727,7 +2826,10 @@
         "phone-e26",
         "phone-e27",
         "phone-e28",
-        "phone-e29"
+        "phone-e29",
+        "phone-e30",
+        "phone-e31",
+        "phone-e32"
       ]
     },
     {
@@ -2763,7 +2865,10 @@
         "tablet-p-e26",
         "tablet-p-e27",
         "tablet-p-e28",
-        "tablet-p-e29"
+        "tablet-p-e29",
+        "tablet-p-e30",
+        "tablet-p-e31",
+        "tablet-p-e32"
       ]
     },
     {
@@ -2799,7 +2904,10 @@
         "tablet-l-e26",
         "tablet-l-e27",
         "tablet-l-e28",
-        "tablet-l-e29"
+        "tablet-l-e29",
+        "tablet-l-e30",
+        "tablet-l-e31",
+        "tablet-l-e32"
       ]
     }
   ],
@@ -2813,6 +2921,34 @@
       "max": 168,
       "step": 0.5,
       "screen": "home"
+    },
+    {
+      "key": "activityResult",
+      "label": "Refresh outcome",
+      "type": "select",
+      "default": "success",
+      "options": [
+        {
+          "value": "success",
+          "label": "Success"
+        },
+        {
+          "value": "empty",
+          "label": "Empty"
+        },
+        {
+          "value": "error",
+          "label": "Error"
+        },
+        {
+          "value": "partial",
+          "label": "Partial"
+        },
+        {
+          "value": "blocked",
+          "label": "Blocked"
+        }
+      ]
     }
   ]
 }

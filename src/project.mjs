@@ -5,7 +5,7 @@ import { workspaceFile } from './workspace.mjs';
 import { readManifest, manifestFilename, MANIFEST, BOARD_BACKUP, renderSources, surfaceFor } from './uiloom-model.mjs';
 
 export const isReact = file => /\.[jt]sx$/.test(file);
-const eligible = file => !/(^|\/)(node_modules|\.git|\.cache)(\/|$)/.test(file) && ![BOARD_BACKUP].includes(file) && /\.(html|[jt]sx?|mjs|css|json|svg|webp|png|jpe?g|gif|woff2?)$/i.test(file);
+const eligible = file => !/(^|\/)(node_modules|\.git|\.cache)(\/|$)/.test(file) && ![BOARD_BACKUP,'moodboard.json'].includes(file) && /\.(html|[jt]sx?|mjs|css|json|svg|webp|png|jpe?g|gif|woff2?)$/i.test(file);
 const fileKey = file => process.platform === 'win32' ? file.toLowerCase() : file;
 const relative = (root,file) => path.relative(root,file).split(path.sep).join('/');
 
@@ -93,7 +93,7 @@ export function createProject(root) {
         for(const file of files)if(!await workspaceFile(root,file))throw new Error('React entry must be a regular project-local file: '+file);
         next = await runtime.compile(root, files, prefix);
       }
-      const changed = new Set([...retry].filter(file => !isReact(file)));
+      const changed = new Set([...retry].filter(file => !isReact(file)||/^(?:src\/)?components\//.test(file)||/^component-preview\.[jt]sx$/.test(file)));
       const changedSources = new Set();
       const nextContexts=renderSignatures(manifest);
       for(const [file,signature] of nextContexts){if(contextSignatures.get(file)!==signature)changedSources.add(file);}

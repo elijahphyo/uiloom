@@ -1,0 +1,17 @@
+.ul-workspace .ul-modal section:has(.ul-settings){width:min(720px,calc(100vw - 26px));height:min(708px,calc(100vh - 32px));max-height:calc(100vh - 32px);padding:20px;display:flex;flex-direction:column;overflow:hidden}
+.ul-workspace .ul-modal section:has(.ul-settings)>header{margin-bottom:16px;flex:none}
+.ul-settings{display:grid;flex:1;align-content:start;grid-template-columns:146px minmax(0,1fr);min-height:0;overflow:auto;min-width:0;gap:20px}
+.ul-settings-nav{display:flex;flex-direction:column;align-self:start;gap:4px;border-right:1px solid var(--ui-chrome-border);padding-right:12px;position:sticky;top:0}
+.ul-workspace .ul-modal .ul-settings-nav button{justify-content:flex-start;min-height:36px;border:0;padding:8px 10px;font-size:13px}
+.ul-workspace .ul-settings-nav button[aria-selected=true]{background:var(--ui-chrome-active,#334b70);color:var(--ui-chrome-text,#e8edf4)}
+.ul-settings-content{min-width:0;padding-bottom:8px}
+.ul-settings-content>[hidden]{display:none}
+.ul-settings-content>div>h3{margin:3px 0 4px;font-size:17px;font-weight:650}
+.ul-settings .ul-settings-intro{font-size:12px;color:var(--ul-muted);line-height:1.55;margin:0 0 16px}
+.ul-settings .ul-setup-form{margin-top:12px;padding-top:12px}
+.ul-workspace .ul-settings-preference{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0;padding:14px 0;border-bottom:1px solid var(--ui-chrome-border);cursor:pointer}
+.ul-settings-preference span{display:grid;gap:5px}
+.ul-settings-preference strong{color:var(--ui-chrome-text);font-size:13px;font-weight:600}
+.ul-settings-preference small{color:var(--ul-muted);line-height:1.5;font-size:12px}
+.ul-workspace .ul-modal .ul-settings-preference input[type=checkbox]{accent-color:#82aef5;flex:none;width:16px;height:16px;min-height:0;max-width:16px;margin:0;padding:0}
+@media(max-width:520px){.ul-workspace .ul-modal section:has(.ul-settings){padding:14px}.ul-settings{grid-template-columns:1fr;gap:13px}.ul-settings-nav{position:static;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ui-chrome-border);padding:0 0 6px}.ul-workspace .ul-modal .ul-settings-nav button{min-width:max-content;padding:7px 8px;font-size:12px}}

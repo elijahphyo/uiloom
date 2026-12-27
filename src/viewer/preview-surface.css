@@ -1,0 +1,22 @@
+/* Match the workspace canvas behind transparent component and asset content.
+   The underlying source remains free to paint its own backgrounds. */
+.ul-workspace {
+  --ul-preview-background:var(--ui-canvas-background,#181c22);
+  --ul-preview-dots:radial-gradient(#68717e55 .7px,transparent .9px);
+}
+.ul-workspace .ul-component-preview,
+.ul-workspace .ul-inventory-image,
+.ul-workspace .ul-inventory-image-large,
+.ul-workspace .ul-inventory--components .ul-component-preview,
+.ul-workspace .ul-asset-entry .ul-asset-thumb {
+  background-color:var(--ul-preview-background);
+  background-image:var(--ul-preview-dots);
+  background-size:16px 16px;
+  background-position:center;
+  box-sizing:border-box;
+}
+.ul-workspace .ul-component-preview iframe {background:transparent;display:block;border:0}
+.ul-workspace .ul-inventory-image,
+.ul-workspace .ul-inventory-image-large {object-fit:contain;object-position:center;padding:10px}
+.ul-workspace .ul-inventory-image-large {border:1px solid var(--ui-chrome-border)}
+.ul-workspace .ul-asset-entry .ul-asset-thumb img {background:transparent;box-sizing:border-box;padding:3px;object-fit:contain;object-position:center}

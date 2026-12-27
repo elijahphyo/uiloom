@@ -21,6 +21,6 @@ const paths={
  chart:'M4 3v18h17M8 16v-5m5 5V7m5 9V4'
 };
 export function Icon({name,size=20}){const key=({refresh:'reset',error:'alert'})[name]??name;return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[key]??paths.file}/></svg>}
-export function Brand(){return <span className="fn-brand pf-brand"><img className="fn-brand-mark" src={mark} alt="" width="34" height="34"/>Fieldnotes<span className="fn-brand-dot">.</span></span>}
-export function Avatar({name,className=''}){const initials=(name||'Guest').trim().split(/\s+/).slice(0,2).map(word=>word[0]?.toUpperCase()).join('')||'G';return <span className={className} aria-hidden="true">{initials}</span>}
-export function JournalIllustration({color}){const art={sage:rituals,peach:space,lavender:review}[color]??rituals;return <div className={'pf-journal-art pf-'+color} aria-hidden="true"><img src={art} alt="" loading="eager"/></div>}
+export function Brand(){return <span className="fn-brand pf-brand" data-component="Brand" data-ui="fieldnotes-brand"><img className="fn-brand-mark" src={mark} alt="" width="34" height="34"/>Fieldnotes<span className="fn-brand-dot">.</span></span>}
+export function Avatar({name,className=''}){const initials=(name||'Guest').trim().split(/\s+/).slice(0,2).map(word=>word[0]?.toUpperCase()).join('')||'G';return <span className={className} data-component="Avatar" aria-hidden="true">{initials}</span>}
+export function JournalIllustration({color}){const art={sage:rituals,peach:space,lavender:review}[color]??rituals;return <div className={'pf-journal-art pf-'+color} data-component="JournalIllustration" aria-hidden="true"><img src={art} alt="" loading="eager"/></div>}

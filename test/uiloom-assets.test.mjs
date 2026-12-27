@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, symlink, readFile, readdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createServer } from '../src/serve.mjs';
+
+const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ0kAAAAASUVORK5CYII=';
+test('Asset folders, image imports and one persistent mood board share confined asset files',async context=>{
+  const root=await mkdtemp(path.join(tmpdir(),'uiloom-assets-'));
+  const other=await mkdtemp(path.join(tmpdir(),'uiloom-assets-outside-'));
+  await mkdir(path.join(root,'assets'));
+  await symlink(other,path.join(root,'assets','linked'),'junction');
+  const server=createServer(root);
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  context.after(()=>new Promise(resolve=>server.close(resolve)));
+  const origin='http://127.0.0.1:'+server.address().port;
+  const request=(endpoint,method,input,headers={})=>fetch(origin+'/__uiloom/'+endpoint,{method,headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(input)});
+  const folder=await request('assets','POST',{action:'folder',folder:'assets/references/Onboarding'});
+  assert.equal(folder.status,201);
+  let inventory=await (await fetch(origin+'/__uiloom/inventory')).json();
+  assert.ok(inventory.assetFolders.some(f=>f.path==='assets/references/Onboarding'));
+  const image={action:'upload',folder:'assets/references/Onboarding',name:'example.png',type:'image/png',data:png};
+  const imported=await request('assets','POST',image);
+  assert.equal(imported.status,201,await imported.clone().text());
+  const imagePath=(await imported.json()).path;
+  assert.equal(imagePath,'assets/references/Onboarding/example.png');
+  assert.deepEqual(await readFile(path.join(root,imagePath)),Buffer.from(png,'base64'));
+  inventory=await (await fetch(origin+'/__uiloom/inventory')).json();
+  const item=inventory.assets.find(f=>f.path===imagePath);
+  assert.ok(item.preview);
+  assert.equal((await fetch(origin+item.preview)).status,200);
+  const empty=await (await fetch(origin+'/__uiloom/moodboard')).json();
+  assert.deepEqual(empty,{cards:[]});
+  const board={cards:[{path:imagePath,x:75.4,y:-220.7}]};
+  const saved=await request('moodboard','PUT',board);
+  assert.equal(saved.status,200,await saved.clone().text());
+  assert.deepEqual(await (await fetch(origin+'/__uiloom/moodboard')).json(),{cards:[{path:imagePath,x:75,y:-221}]});
+  assert.deepEqual(JSON.parse(await readFile(path.join(root,'moodboard.json'),'utf8')),{cards:[{path:imagePath,x:75,y:-221}]});
+  assert.equal((await request('moodboard','PUT',{cards:[{path:'assets/unknown.png',x:0,y:0}]})).status,400);
+  assert.equal((await request('moodboard','PUT',{cards:[{path:imagePath,x:1000001,y:0}]})).status,400);
+  assert.equal((await request('moodboard','PUT',{cards:[...board.cards,...board.cards]})).status,400);
+  assert.equal((await request('moodboard','PUT',{cards:[]},{Origin:'https://foreign.example'})).status,403);
+  assert.equal((await request('moodboard','PUT',{cards:[]})).status,200);
+  assert.deepEqual(await readFile(path.join(root,imagePath)),Buffer.from(png,'base64'));
+  const duplicate=await (await request('assets','POST',image)).json();
+  assert.equal(duplicate.path,'assets/references/Onboarding/example-1.png');
+  for(const bad of ['../escaped','assets/../escaped','assets/.hidden','assets/linked','assets/con','assets/node_modules','assets\\\\escape']){
+    assert.notEqual((await request('assets','POST',{...image,folder:bad})).status,201,bad);
+  }
+  assert.equal((await request('assets','POST',{...image,type:'image/svg+xml'})).status,400);
+  assert.equal((await request('assets','POST',{...image,data:Buffer.from('<script/>').toString('base64')})).status,400);
+  assert.equal((await request('assets','POST',image,{Origin:'https://foreign.example'})).status,403);
+  assert.equal((await request('assets','POST',image,{'Sec-Fetch-Site':'cross-site'})).status,403);
+  assert.deepEqual(await readdir(other),[]);
+});
