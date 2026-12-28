@@ -56,3 +56,38 @@
 .pf-profile .pf-avatar{border-radius:19px}.pf-desktop-profile .pf-avatar{border-radius:10px}
 
 .pf-field input[readonly]{background:#f0f4ee;color:#68796a}
+
+
+/* Dark theme uses a calm forest palette, preserving illustrations as authored. */
+:root[data-uiloom-theme=dark] .pf-surface{color-scheme:dark;--pf-ink:#e7efe5;--pf-muted:#aabaae;--pf-green:#b4d9bc;--pf-line:#34463a;--pf-bg:#1a2720;background:#151e19}
+:root[data-uiloom-theme=dark] :is(.pf-web-document,.pf-feature-grid article,.pf-journal-grid article,.pf-desktop){background:#151e19;color:#e7efe5}
+:root[data-uiloom-theme=dark] :is(.pf-web-panel,.pf-desktop-panel,.pf-desktop-grid article,.pf-file-table,.pf-modal,.pf-activity-strip){background:#223129;border-color:#34463a;color:#e7efe5}
+:root[data-uiloom-theme=dark] :is(.pf-web-journal,.pf-web-footer,.pf-desktop-side,.pf-window,.pf-file-head){background:#1c2922;color:#afc0b0;border-color:#34463a}
+:root[data-uiloom-theme=dark] :is(.pf-web-header,.pf-web-footer,.pf-setting,.pf-file-row){border-color:#34463a}
+:root[data-uiloom-theme=dark] :is(.pf-kicker,.pf-web-hero p,.pf-journal-grid small,.pf-desktop-side button,.pf-desktop-side .pf-kicker,.pf-collection,.pf-file-row svg,.pf-window b){color:#afc0b0}
+:root[data-uiloom-theme=dark] .pf-desktop-intro h1{color:#e7efe5}
+:root[data-uiloom-theme=dark] :is(.pf-secondary,.pf-web-header nav button[aria-current=page],.pf-desktop-side button[aria-current=page],.pf-feature-grid article>span,.pf-avatar,.pf-status-icon){background:#2c4032;color:#b9d9bd;border-color:#34463a}
+:root[data-uiloom-theme=dark] .pf-primary{background:#b4d9bc;color:#183125}
+:root[data-uiloom-theme=dark] .pf-field input{background:#1b2921;color:#e7efe5;border-color:#3b5141}
+:root[data-uiloom-theme=dark] .pf-field input[readonly]{background:#2a3a30;color:#b0c0b1}
+:root[data-uiloom-theme=dark] .pf-setting input[type=checkbox]{background:#52665a}
+:root[data-uiloom-theme=dark] .pf-setting input[type=checkbox]:checked{background:#6c9c77}
+:root[data-uiloom-theme=dark] .pf-form .pf-danger{background:#422a2c;color:#ffc4c6;border-color:#6b4143}
+:root[data-uiloom-theme=dark] .pf-modal-overlay{background:#080e0bc4}
+:root[data-uiloom-theme=dark] .pf-modal-symbol{background:#3e3026;color:#f0cda0}
+:root[data-uiloom-theme=dark] .pf-activity-strip.pf-error{background:#422a2c;border-color:#6b4143}
+:root[data-uiloom-theme=dark] .pf-error .pf-status-icon{background:#5b373c;color:#ffc4c6}
+:root[data-uiloom-theme=dark] .pf-activity-strip.pf-empty{background:#2b3430;border-color:#44544a}
+:root[data-uiloom-theme=dark] .pf-empty .pf-status-icon{background:#3b4942;color:#c1d0c5}
+:root[data-uiloom-theme=dark] .pf-activity-strip.pf-loading{background:#223841;border-color:#395665}
+:root[data-uiloom-theme=dark] .pf-loading .pf-status-icon{background:#304c57;color:#a5d8e5}
+:root[data-uiloom-theme=dark] .pf-activity-strip.pf-success{background:#263d2a;border-color:#3b5e40}
+:root[data-uiloom-theme=dark] .pf-success .pf-status-icon{background:#36533a;color:#c1e6bd}
+:root[data-uiloom-theme=dark] .pf-activity-strip.pf-partial{background:#403626;border-color:#6d5737}
+:root[data-uiloom-theme=dark] .pf-partial .pf-status-icon{background:#57482e;color:#f4d39b}
+:root[data-uiloom-theme=dark] .pf-activity-strip.pf-blocked{background:#3e3026;border-color:#674b35}
+:root[data-uiloom-theme=dark] .pf-blocked .pf-status-icon{background:#503b2b;color:#f0cda0}
+:root[data-uiloom-theme=dark] .pf-skeleton span{background:linear-gradient(115deg,#304037 35%,#3c5142 45%,#304037 55%)}
+:root[data-uiloom-theme=dark] .pf-hero-art{background:#304335}
+:root[data-uiloom-theme=dark] .pf-paper{background:#e6ede0;color:#26382c}
+:root[data-uiloom-theme=dark] .pf-surface :is(button,input):focus-visible{outline-color:#b4d9bc}

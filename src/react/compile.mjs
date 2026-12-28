@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { fileInfo, workspaceFile } from '../workspace.mjs';
+import { tailwindPlugin } from './tailwind.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -11,7 +12,7 @@ const react = path.dirname(require.resolve('react/package.json'));
 const reactDom = path.dirname(require.resolve('react-dom/package.json'));
 const modules = [...new Set([path.dirname(react), path.dirname(reactDom)])];
 
-async function previewSettings(root) {
+async function previewSettings(root,dependencies=new Set()) {
   const configName='uiloom.config.json';
   const info=await fileInfo(path.join(root,configName));
   let config={};
@@ -40,7 +41,8 @@ async function previewSettings(root) {
     tsconfig=await realpath(path.resolve(resolutionRoot,relativePath(config.tsconfig,'tsconfig')));
     if(path.extname(tsconfig).toLowerCase()!=='.json'||!(await stat(tsconfig)).isFile())throw new Error('tsconfig must identify a JSON file.');
   }
-  return {nodePaths:[...new Set([...nodePaths,...modules])],...(tsconfig&&{tsconfig})};
+  if(config.tailwind!==undefined&&typeof config.tailwind!=='boolean')throw new Error('tailwind must be true or false.');
+  return {nodePaths:[...new Set([...nodePaths,...modules])],...(tsconfig&&{tsconfig}),...(config.tailwind&&{plugins:[tailwindPlugin(root,resolutionRoot,dependencies)]})};
 }
 
 async function sharedPreview(root){
@@ -56,7 +58,7 @@ async function sharedPreview(root){
 }
 
 export async function compile(root, files, prefix) {
-  const settings=await previewSettings(root);
+  const cssDependencies=new Set(),settings=await previewSettings(root,cssDependencies);
   const entries = { client: path.join(here, 'client.jsx') };
   files.forEach((file, i) => { entries['screen' + i] = path.join(root, file); });
   const result = await build({
@@ -87,7 +89,7 @@ export async function compile(root, files, prefix) {
       '<script type="module" src="' + outputs.get('client').js + '"></script></body></html>';
     return [file, html];
   }));
-  const dependencies = new Set(Object.keys(result.metafile.inputs).map(file => path.resolve(root,file)).filter(file => {
+  const dependencies = new Set([...Object.keys(result.metafile.inputs).map(file => path.resolve(root,file)),...cssDependencies].filter(file => {
     const rel = path.relative(here,file);
     const runtime = rel === '' || (!rel.startsWith('..'+path.sep) && rel !== '..' && !path.isAbsolute(rel));
     return !runtime && !/(^|[\\/])node_modules([\\/]|$)/.test(file);

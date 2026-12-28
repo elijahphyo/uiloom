@@ -16,7 +16,7 @@ function renderSignatures(manifest) {
     for(const variant of screen.variants.filter(v=>v.status==='implemented')){
       const source=variant.source??screen.source;
       if(!entries.has(source))entries.set(source,[]);
-      entries.get(source).push(JSON.stringify({screen:screen.id,variant:variant.id,fixture:variant.fixture??{},renderer:screen.renderer,liveVariants:screen.liveVariants??(screen.renderer==='react'),surface:surfaceFor(manifest,screen),
+      entries.get(source).push(JSON.stringify({screen:screen.id,variant:variant.id,fixture:variant.fixture??{},renderer:screen.renderer,liveVariants:screen.liveVariants??(screen.renderer==='react'),themes:screen.themes??[],surface:surfaceFor(manifest,screen),
         devices:manifest.devices.filter(d=>screen.devices.includes(d.id)).map(d=>({id:d.id,width:d.width,height:d.height})).sort((a,b)=>a.id.localeCompare(b.id)),
         tweaks:manifest.tweaks??[]}));
     }

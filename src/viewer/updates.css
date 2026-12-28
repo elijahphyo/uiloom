@@ -14,3 +14,6 @@
 .ul-update-notice strong{font-size:14px}.ul-update-notice p{font-size:12px;color:var(--ui-chrome-muted);margin:4px 0 0}.ul-update-notice>button{justify-self:end}
 
 .ul-workspace .ul-modal .ul-update-preference input[type=checkbox]{appearance:auto;width:16px;height:16px;min-width:16px;max-width:16px;min-height:16px;max-height:16px;padding:0;margin:2px 0 0;flex:none;align-self:flex-start;accent-color:#82aef5}
+
+.ul-update-actions{display:flex;align-items:stretch;flex-wrap:wrap;gap:8px;min-width:0}.ul-update-actions .ul-update-check{white-space:nowrap;min-height:36px;flex:0 0 auto}
+.ul-theme-controls button{min-width:68px}

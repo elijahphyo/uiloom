@@ -1,1 +1,597 @@
-{"version":1,"name":"Fieldnotes · Desktop app","platform":"desktop","devices":[{"id":"desktop","name":"Desktop","width":1440,"height":900}],"screens":[{"id":"home","name":"Home","source":"home.jsx","renderer":"react","devices":["desktop"],"variants":[{"id":"default","name":"Default","kind":"default","status":"implemented","fixture":{"activityStatus":"ready","activityResult":"success"}},{"id":"loading","name":"Refreshing activity","kind":"loading","status":"implemented","fixture":{"activityStatus":"loading","activityResult":"success"}},{"id":"empty","name":"No activity yet","kind":"empty","status":"implemented","fixture":{"activityStatus":"empty","activityResult":"success"}},{"id":"error","name":"Refresh failed","kind":"error","status":"implemented","fixture":{"activityStatus":"error","activityResult":"success"}},{"id":"partial","name":"Partial results","kind":"partial","status":"implemented","fixture":{"activityStatus":"partial","activityResult":"success"}},{"id":"blocked","name":"Access restricted","kind":"blocked","status":"implemented","fixture":{"activityStatus":"blocked","activityResult":"success"}},{"id":"success","name":"Refresh complete","kind":"success","status":"implemented","fixture":{"activityStatus":"success","activityResult":"success"}}],"actions":[{"id":"settings","name":"Open Settings"},{"id":"account","name":"Open Account"},{"id":"refresh","name":"Refresh / Retry"},{"id":"activity-success","name":"Activity success"},{"id":"activity-empty","name":"Activity empty"},{"id":"activity-error","name":"Activity error"},{"id":"activity-partial","name":"Activity partial"},{"id":"activity-blocked","name":"Activity blocked"}]},{"id":"settings","name":"Settings","source":"settings.jsx","renderer":"react","devices":["desktop"],"variants":[{"id":"default","name":"Default","kind":"default","status":"implemented","fixture":{}}],"actions":[{"id":"account","name":"Your account"},{"id":"home","name":"Back to Home"},{"id":"back","name":"Back"}]},{"id":"account","name":"Account","source":"account.jsx","renderer":"react","devices":["desktop"],"variants":[{"id":"default","name":"Default","kind":"default","status":"implemented","fixture":{}},{"id":"confirm-reset","name":"Confirm reset","kind":"custom","status":"implemented","fixture":{"confirmReset":true}},{"id":"session-expired","name":"Session expired","kind":"blocked","status":"unhandled"}],"actions":[{"id":"home","name":"Done"},{"id":"back","name":"Back"},{"id":"open-reset","name":"Reset preferences"},{"id":"cancel-reset","name":"Cancel"},{"id":"confirm-reset","name":"Reset"},{"id":"settings","name":"Open Settings"}]}],"nodes":[{"id":"desktop-home-default","screen":"home","variant":"default","device":"desktop","x":80,"y":72},{"id":"desktop-settings-default","screen":"settings","variant":"default","device":"desktop","x":1660,"y":72},{"id":"desktop-account-default","screen":"account","variant":"default","device":"desktop","x":3240,"y":72},{"id":"desktop-account-confirm-reset","screen":"account","variant":"confirm-reset","device":"desktop","x":4820,"y":72},{"id":"desktop-home-loading","screen":"home","variant":"loading","device":"desktop","x":80,"y":1132},{"id":"desktop-home-empty","screen":"home","variant":"empty","device":"desktop","x":1660,"y":1132},{"id":"desktop-home-error","screen":"home","variant":"error","device":"desktop","x":3240,"y":1132},{"id":"desktop-home-partial","screen":"home","variant":"partial","device":"desktop","x":80,"y":2192},{"id":"desktop-home-blocked","screen":"home","variant":"blocked","device":"desktop","x":1660,"y":2192},{"id":"desktop-home-success","screen":"home","variant":"success","device":"desktop","x":3240,"y":2192}],"edges":[{"id":"desktop-e1","from":"desktop-home-default","action":"settings","to":"desktop-settings-default"},{"id":"desktop-e2","from":"desktop-home-default","action":"account","to":"desktop-account-default"},{"id":"desktop-e3","from":"desktop-home-default","action":"refresh","to":"desktop-home-loading"},{"id":"desktop-e4","from":"desktop-home-loading","action":"settings","to":"desktop-settings-default"},{"id":"desktop-e5","from":"desktop-home-loading","action":"account","to":"desktop-account-default"},{"id":"desktop-e6","from":"desktop-home-empty","action":"settings","to":"desktop-settings-default"},{"id":"desktop-e7","from":"desktop-home-empty","action":"account","to":"desktop-account-default"},{"id":"desktop-e8","from":"desktop-home-empty","action":"refresh","to":"desktop-home-loading"},{"id":"desktop-e9","from":"desktop-home-error","action":"settings","to":"desktop-settings-default"},{"id":"desktop-e10","from":"desktop-home-error","action":"account","to":"desktop-account-default"},{"id":"desktop-e11","from":"desktop-home-error","action":"refresh","to":"desktop-home-loading"},{"id":"desktop-e12","from":"desktop-home-partial","action":"settings","to":"desktop-settings-default"},{"id":"desktop-e13","from":"desktop-home-partial","action":"account","to":"desktop-account-default"},{"id":"desktop-e14","from":"desktop-home-partial","action":"refresh","to":"desktop-home-loading"},{"id":"desktop-e15","from":"desktop-home-blocked","action":"settings","to":"desktop-settings-default"},{"id":"desktop-e16","from":"desktop-home-blocked","action":"account","to":"desktop-account-default"},{"id":"desktop-e17","from":"desktop-home-success","action":"settings","to":"desktop-settings-default"},{"id":"desktop-e18","from":"desktop-home-success","action":"account","to":"desktop-account-default"},{"id":"desktop-e19","from":"desktop-home-success","action":"refresh","to":"desktop-home-loading"},{"id":"desktop-e20","from":"desktop-home-loading","action":"activity-success","to":"desktop-home-success"},{"id":"desktop-e21","from":"desktop-home-loading","action":"activity-empty","to":"desktop-home-empty"},{"id":"desktop-e22","from":"desktop-home-loading","action":"activity-error","to":"desktop-home-error"},{"id":"desktop-e23","from":"desktop-home-loading","action":"activity-partial","to":"desktop-home-partial"},{"id":"desktop-e24","from":"desktop-home-loading","action":"activity-blocked","to":"desktop-home-blocked"},{"id":"desktop-e25","from":"desktop-settings-default","action":"account","to":"desktop-account-default"},{"id":"desktop-e26","from":"desktop-settings-default","action":"home","to":"desktop-home-default"},{"id":"desktop-e27","from":"desktop-settings-default","action":"back","to":"desktop-home-default"},{"id":"desktop-e28","from":"desktop-account-default","action":"home","to":"desktop-home-default"},{"id":"desktop-e29","from":"desktop-account-default","action":"back","to":"desktop-settings-default"},{"id":"desktop-e30","from":"desktop-account-default","action":"open-reset","to":"desktop-account-confirm-reset"},{"id":"desktop-e31","from":"desktop-account-confirm-reset","action":"cancel-reset","to":"desktop-account-default"},{"id":"desktop-e32","from":"desktop-account-confirm-reset","action":"confirm-reset","to":"desktop-account-default"},{"id":"desktop-e33","from":"desktop-account-default","action":"settings","to":"desktop-settings-default"}],"flows":[{"id":"fieldnotes-desktop","name":"Fieldnotes · Desktop","start":"desktop-home-default","edges":["desktop-e1","desktop-e2","desktop-e3","desktop-e4","desktop-e5","desktop-e6","desktop-e7","desktop-e8","desktop-e9","desktop-e10","desktop-e11","desktop-e12","desktop-e13","desktop-e14","desktop-e15","desktop-e16","desktop-e17","desktop-e18","desktop-e19","desktop-e20","desktop-e21","desktop-e22","desktop-e23","desktop-e24","desktop-e25","desktop-e26","desktop-e27","desktop-e28","desktop-e29","desktop-e30","desktop-e31","desktop-e32","desktop-e33"]}],"tweaks":[{"key":"weeklyHours","label":"Weekly hours","type":"number","default":12.5,"min":0,"max":168,"step":0.5,"screen":"home"},{"key":"activityResult","label":"Refresh outcome","type":"select","default":"success","options":[{"value":"success","label":"Success"},{"value":"empty","label":"Empty"},{"value":"error","label":"Error"},{"value":"partial","label":"Partial"},{"value":"blocked","label":"Blocked"}]}]}
+{
+  "version": 1,
+  "name": "Fieldnotes · Desktop app",
+  "platform": "desktop",
+  "devices": [
+    {
+      "id": "desktop",
+      "name": "Desktop",
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "screens": [
+    {
+      "id": "home",
+      "name": "Home",
+      "source": "home.jsx",
+      "renderer": "react",
+      "devices": [
+        "desktop"
+      ],
+      "variants": [
+        {
+          "id": "default",
+          "name": "Default",
+          "kind": "default",
+          "status": "implemented",
+          "fixture": {
+            "activityStatus": "ready",
+            "activityResult": "success"
+          }
+        },
+        {
+          "id": "loading",
+          "name": "Refreshing activity",
+          "kind": "loading",
+          "status": "implemented",
+          "fixture": {
+            "activityStatus": "loading",
+            "activityResult": "success"
+          }
+        },
+        {
+          "id": "empty",
+          "name": "No activity yet",
+          "kind": "empty",
+          "status": "implemented",
+          "fixture": {
+            "activityStatus": "empty",
+            "activityResult": "success"
+          }
+        },
+        {
+          "id": "error",
+          "name": "Refresh failed",
+          "kind": "error",
+          "status": "implemented",
+          "fixture": {
+            "activityStatus": "error",
+            "activityResult": "success"
+          }
+        },
+        {
+          "id": "partial",
+          "name": "Partial results",
+          "kind": "partial",
+          "status": "implemented",
+          "fixture": {
+            "activityStatus": "partial",
+            "activityResult": "success"
+          }
+        },
+        {
+          "id": "blocked",
+          "name": "Access restricted",
+          "kind": "blocked",
+          "status": "implemented",
+          "fixture": {
+            "activityStatus": "blocked",
+            "activityResult": "success"
+          }
+        },
+        {
+          "id": "success",
+          "name": "Refresh complete",
+          "kind": "success",
+          "status": "implemented",
+          "fixture": {
+            "activityStatus": "success",
+            "activityResult": "success"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "settings",
+          "name": "Open Settings"
+        },
+        {
+          "id": "account",
+          "name": "Open Account"
+        },
+        {
+          "id": "refresh",
+          "name": "Refresh / Retry"
+        },
+        {
+          "id": "activity-success",
+          "name": "Activity success"
+        },
+        {
+          "id": "activity-empty",
+          "name": "Activity empty"
+        },
+        {
+          "id": "activity-error",
+          "name": "Activity error"
+        },
+        {
+          "id": "activity-partial",
+          "name": "Activity partial"
+        },
+        {
+          "id": "activity-blocked",
+          "name": "Activity blocked"
+        }
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "source": "settings.jsx",
+      "renderer": "react",
+      "devices": [
+        "desktop"
+      ],
+      "variants": [
+        {
+          "id": "default",
+          "name": "Default",
+          "kind": "default",
+          "status": "implemented",
+          "fixture": {}
+        }
+      ],
+      "actions": [
+        {
+          "id": "account",
+          "name": "Your account"
+        },
+        {
+          "id": "home",
+          "name": "Back to Home"
+        },
+        {
+          "id": "back",
+          "name": "Back"
+        }
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    {
+      "id": "account",
+      "name": "Account",
+      "source": "account.jsx",
+      "renderer": "react",
+      "devices": [
+        "desktop"
+      ],
+      "variants": [
+        {
+          "id": "default",
+          "name": "Default",
+          "kind": "default",
+          "status": "implemented",
+          "fixture": {}
+        },
+        {
+          "id": "confirm-reset",
+          "name": "Confirm reset",
+          "kind": "custom",
+          "status": "implemented",
+          "fixture": {
+            "confirmReset": true
+          }
+        },
+        {
+          "id": "session-expired",
+          "name": "Session expired",
+          "kind": "blocked",
+          "status": "unhandled"
+        }
+      ],
+      "actions": [
+        {
+          "id": "home",
+          "name": "Done"
+        },
+        {
+          "id": "back",
+          "name": "Back"
+        },
+        {
+          "id": "open-reset",
+          "name": "Reset preferences"
+        },
+        {
+          "id": "cancel-reset",
+          "name": "Cancel"
+        },
+        {
+          "id": "confirm-reset",
+          "name": "Reset"
+        },
+        {
+          "id": "settings",
+          "name": "Open Settings"
+        }
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "desktop-home-default",
+      "screen": "home",
+      "variant": "default",
+      "device": "desktop",
+      "x": 80,
+      "y": 72
+    },
+    {
+      "id": "desktop-settings-default",
+      "screen": "settings",
+      "variant": "default",
+      "device": "desktop",
+      "x": 1660,
+      "y": 72
+    },
+    {
+      "id": "desktop-account-default",
+      "screen": "account",
+      "variant": "default",
+      "device": "desktop",
+      "x": 3240,
+      "y": 72
+    },
+    {
+      "id": "desktop-account-confirm-reset",
+      "screen": "account",
+      "variant": "confirm-reset",
+      "device": "desktop",
+      "x": 4820,
+      "y": 72
+    },
+    {
+      "id": "desktop-home-loading",
+      "screen": "home",
+      "variant": "loading",
+      "device": "desktop",
+      "x": 80,
+      "y": 1132
+    },
+    {
+      "id": "desktop-home-empty",
+      "screen": "home",
+      "variant": "empty",
+      "device": "desktop",
+      "x": 1660,
+      "y": 1132
+    },
+    {
+      "id": "desktop-home-error",
+      "screen": "home",
+      "variant": "error",
+      "device": "desktop",
+      "x": 3240,
+      "y": 1132
+    },
+    {
+      "id": "desktop-home-partial",
+      "screen": "home",
+      "variant": "partial",
+      "device": "desktop",
+      "x": 80,
+      "y": 2192
+    },
+    {
+      "id": "desktop-home-blocked",
+      "screen": "home",
+      "variant": "blocked",
+      "device": "desktop",
+      "x": 1660,
+      "y": 2192
+    },
+    {
+      "id": "desktop-home-success",
+      "screen": "home",
+      "variant": "success",
+      "device": "desktop",
+      "x": 3240,
+      "y": 2192
+    }
+  ],
+  "edges": [
+    {
+      "id": "desktop-e1",
+      "from": "desktop-home-default",
+      "action": "settings",
+      "to": "desktop-settings-default"
+    },
+    {
+      "id": "desktop-e2",
+      "from": "desktop-home-default",
+      "action": "account",
+      "to": "desktop-account-default"
+    },
+    {
+      "id": "desktop-e3",
+      "from": "desktop-home-default",
+      "action": "refresh",
+      "to": "desktop-home-loading"
+    },
+    {
+      "id": "desktop-e4",
+      "from": "desktop-home-loading",
+      "action": "settings",
+      "to": "desktop-settings-default"
+    },
+    {
+      "id": "desktop-e5",
+      "from": "desktop-home-loading",
+      "action": "account",
+      "to": "desktop-account-default"
+    },
+    {
+      "id": "desktop-e6",
+      "from": "desktop-home-empty",
+      "action": "settings",
+      "to": "desktop-settings-default"
+    },
+    {
+      "id": "desktop-e7",
+      "from": "desktop-home-empty",
+      "action": "account",
+      "to": "desktop-account-default"
+    },
+    {
+      "id": "desktop-e8",
+      "from": "desktop-home-empty",
+      "action": "refresh",
+      "to": "desktop-home-loading"
+    },
+    {
+      "id": "desktop-e9",
+      "from": "desktop-home-error",
+      "action": "settings",
+      "to": "desktop-settings-default"
+    },
+    {
+      "id": "desktop-e10",
+      "from": "desktop-home-error",
+      "action": "account",
+      "to": "desktop-account-default"
+    },
+    {
+      "id": "desktop-e11",
+      "from": "desktop-home-error",
+      "action": "refresh",
+      "to": "desktop-home-loading"
+    },
+    {
+      "id": "desktop-e12",
+      "from": "desktop-home-partial",
+      "action": "settings",
+      "to": "desktop-settings-default"
+    },
+    {
+      "id": "desktop-e13",
+      "from": "desktop-home-partial",
+      "action": "account",
+      "to": "desktop-account-default"
+    },
+    {
+      "id": "desktop-e14",
+      "from": "desktop-home-partial",
+      "action": "refresh",
+      "to": "desktop-home-loading"
+    },
+    {
+      "id": "desktop-e15",
+      "from": "desktop-home-blocked",
+      "action": "settings",
+      "to": "desktop-settings-default"
+    },
+    {
+      "id": "desktop-e16",
+      "from": "desktop-home-blocked",
+      "action": "account",
+      "to": "desktop-account-default"
+    },
+    {
+      "id": "desktop-e17",
+      "from": "desktop-home-success",
+      "action": "settings",
+      "to": "desktop-settings-default"
+    },
+    {
+      "id": "desktop-e18",
+      "from": "desktop-home-success",
+      "action": "account",
+      "to": "desktop-account-default"
+    },
+    {
+      "id": "desktop-e19",
+      "from": "desktop-home-success",
+      "action": "refresh",
+      "to": "desktop-home-loading"
+    },
+    {
+      "id": "desktop-e20",
+      "from": "desktop-home-loading",
+      "action": "activity-success",
+      "to": "desktop-home-success"
+    },
+    {
+      "id": "desktop-e21",
+      "from": "desktop-home-loading",
+      "action": "activity-empty",
+      "to": "desktop-home-empty"
+    },
+    {
+      "id": "desktop-e22",
+      "from": "desktop-home-loading",
+      "action": "activity-error",
+      "to": "desktop-home-error"
+    },
+    {
+      "id": "desktop-e23",
+      "from": "desktop-home-loading",
+      "action": "activity-partial",
+      "to": "desktop-home-partial"
+    },
+    {
+      "id": "desktop-e24",
+      "from": "desktop-home-loading",
+      "action": "activity-blocked",
+      "to": "desktop-home-blocked"
+    },
+    {
+      "id": "desktop-e25",
+      "from": "desktop-settings-default",
+      "action": "account",
+      "to": "desktop-account-default"
+    },
+    {
+      "id": "desktop-e26",
+      "from": "desktop-settings-default",
+      "action": "home",
+      "to": "desktop-home-default"
+    },
+    {
+      "id": "desktop-e27",
+      "from": "desktop-settings-default",
+      "action": "back",
+      "to": "desktop-home-default"
+    },
+    {
+      "id": "desktop-e28",
+      "from": "desktop-account-default",
+      "action": "home",
+      "to": "desktop-home-default"
+    },
+    {
+      "id": "desktop-e29",
+      "from": "desktop-account-default",
+      "action": "back",
+      "to": "desktop-settings-default"
+    },
+    {
+      "id": "desktop-e30",
+      "from": "desktop-account-default",
+      "action": "open-reset",
+      "to": "desktop-account-confirm-reset"
+    },
+    {
+      "id": "desktop-e31",
+      "from": "desktop-account-confirm-reset",
+      "action": "cancel-reset",
+      "to": "desktop-account-default"
+    },
+    {
+      "id": "desktop-e32",
+      "from": "desktop-account-confirm-reset",
+      "action": "confirm-reset",
+      "to": "desktop-account-default"
+    },
+    {
+      "id": "desktop-e33",
+      "from": "desktop-account-default",
+      "action": "settings",
+      "to": "desktop-settings-default"
+    }
+  ],
+  "flows": [
+    {
+      "id": "fieldnotes-desktop",
+      "name": "Fieldnotes · Desktop",
+      "start": "desktop-home-default",
+      "edges": [
+        "desktop-e1",
+        "desktop-e2",
+        "desktop-e3",
+        "desktop-e4",
+        "desktop-e5",
+        "desktop-e6",
+        "desktop-e7",
+        "desktop-e8",
+        "desktop-e9",
+        "desktop-e10",
+        "desktop-e11",
+        "desktop-e12",
+        "desktop-e13",
+        "desktop-e14",
+        "desktop-e15",
+        "desktop-e16",
+        "desktop-e17",
+        "desktop-e18",
+        "desktop-e19",
+        "desktop-e20",
+        "desktop-e21",
+        "desktop-e22",
+        "desktop-e23",
+        "desktop-e24",
+        "desktop-e25",
+        "desktop-e26",
+        "desktop-e27",
+        "desktop-e28",
+        "desktop-e29",
+        "desktop-e30",
+        "desktop-e31",
+        "desktop-e32",
+        "desktop-e33"
+      ]
+    }
+  ],
+  "tweaks": [
+    {
+      "key": "weeklyHours",
+      "label": "Weekly hours",
+      "type": "number",
+      "default": 12.5,
+      "min": 0,
+      "max": 168,
+      "step": 0.5,
+      "screen": "home"
+    },
+    {
+      "key": "activityResult",
+      "label": "Refresh outcome",
+      "type": "select",
+      "default": "success",
+      "options": [
+        {
+          "value": "success",
+          "label": "Success"
+        },
+        {
+          "value": "empty",
+          "label": "Empty"
+        },
+        {
+          "value": "error",
+          "label": "Error"
+        },
+        {
+          "value": "partial",
+          "label": "Partial"
+        },
+        {
+          "value": "blocked",
+          "label": "Blocked"
+        }
+      ]
+    }
+  ]
+}

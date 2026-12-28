@@ -523,3 +523,5 @@ kbd { display: inline-block; padding: 1px 5px; border: 1px solid var(--line); bo
 .ul-inventory-image-large{display:block;width:100%;height:min(460px,56vh);object-fit:contain;background:white;border-radius:8px}
 .ul-workspace .ul-modal section:has(.ul-inventory-dialog){width:min(580px,92vw);max-width:none}
 .ul-project-conflict{width:max-content;flex-wrap:wrap;justify-content:center}.ul-project-conflict span{white-space:normal}.ul-project-conflict button{padding:4px 8px;border:1px solid currentColor;border-radius:6px;color:inherit;background:transparent;cursor:pointer}
+
+.ul-device-status.ul-status-tone-light{color:#fff}.ul-device-status.ul-status-tone-dark{color:#11151b}.ul-home-indicator.ul-home-indicator-light{background:#e8eee9}

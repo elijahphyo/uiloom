@@ -18,11 +18,12 @@ import { projectSnapshot, savedTag, readManifest, manifestFilename, writeManifes
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const runtimeHash = createHash('sha256');
-for (const file of ['serve.mjs', 'workspace.mjs', 'inventory.mjs', 'reveal-asset.mjs', 'updates.mjs', 'version-order.mjs', 'update-relaunch.mjs', 'relaunch-helper.mjs', 'assets.mjs', 'uiloom-model.mjs', 'screen-types.mjs', 'annotation-model.mjs', 'annotation-bridge.mjs', 'variant-bridge.mjs', 'react/client.jsx', 'project.mjs', 'react/compile.mjs', 'viewer/index.html', 'viewer/uiloom.css', 'viewer/app.bundle.js', '../assets/uiloom-icon.svg']) {
+for (const file of ['serve.mjs', 'workspace.mjs', 'inventory.mjs', 'reveal-asset.mjs', 'updates.mjs', 'version-order.mjs', 'update-relaunch.mjs', 'relaunch-helper.mjs', 'assets.mjs', 'uiloom-model.mjs', 'screen-types.mjs', 'annotation-model.mjs', 'annotation-bridge.mjs', 'variant-bridge.mjs', 'react/client.jsx', 'project.mjs', 'react/compile.mjs', 'react/tailwind.mjs', 'viewer/index.html', 'viewer/uiloom.css', 'viewer/app.bundle.js', '../assets/uiloom-icon.svg']) {
   runtimeHash.update(await readFile(path.join(here, file)));
 }
 runtimeHash.update(await readFile(path.join(here,'..','package.json')).catch(()=>Buffer.alloc(0)));
 const runtime = runtimeHash.digest('hex');
+import { identity,projects,register,portFor } from './project-registry.mjs';
 const workspaceId = (root) => createHash('sha256').update(root).digest('hex');
 const serverPath = '/__uiloom/server';
 const types = {
@@ -286,8 +287,8 @@ function installScrollBridge(){
 // Read-only representative CSS background contrast hint for workspace-drawn status icons.
 function installStatusToneBridge(){
   const context=window.__UILOOM__;
-  if(context?.surface!=='web'||window.parent===window)return;
-  let pending=false,lastTone=null,lastVariant=null;
+  if((context?.surface!=='web'&&!context?.theme)||window.parent===window)return;
+  let pending=false,lastTone=null,lastVariant=null,lastTheme=null;
   function color(value){
     if(value==='transparent')return [0,0,0,0];
     const match=/^rgba?\((.*)\)$/i.exec(value??'');if(!match)return null;
@@ -316,14 +317,14 @@ function installStatusToneBridge(){
     const device=window.__UILOOM_DEVICE__,top=device?.safeArea?.top??0;
     // Fixed browser chrome reserves content space; sample just inside that visible page instead of its empty margin.
     // A translucent overlay samples the actual page behind the status icons.
-    const sampleY=device?.overlayObstructionTop>0?Math.max(8,Math.min(28,top/2||24)):top>0?top+12:24;
+    const sampleY=context.surface==='app'?Math.max(8,top/2||24):device?.overlayObstructionTop>0?Math.max(8,Math.min(28,top/2||24)):top>0?top+12:24;
     const y=Math.max(0,Math.min(window.innerHeight-1,sampleY));
     const linear=v=>{const c=v/255;return c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4;};
     const luminance=rgb=>0.2126*linear(rgb[0])+0.7152*linear(rgb[1])+0.0722*linear(rgb[2]);
     const samples=[.12,.25,.75,.88].map(f=>luminance(background(Math.max(0,Math.min(window.innerWidth-1,window.innerWidth*f)),y)));
     const tone=samples.reduce((a,b)=>a+b,0)/samples.length>0.179?'dark':'light';
-    const activeVariant=window.__UILOOM__?.variant??context.variant;
-    if(tone!==lastTone||activeVariant!==lastVariant){lastTone=tone;lastVariant=activeVariant;(window.__UILOOM_POST__??((data,origin)=>window.parent.postMessage(data,origin)))({type:'uiloom:status-tone',tone,screen:context.screen,variant:activeVariant,device:context.device},location.origin);}
+    const activeVariant=window.__UILOOM__?.variant??context.variant,activeTheme=window.__UILOOM__?.theme;
+    if(tone!==lastTone||activeVariant!==lastVariant||activeTheme!==lastTheme){lastTone=tone;lastVariant=activeVariant;lastTheme=activeTheme;(window.__UILOOM_POST__??((data,origin)=>window.parent.postMessage(data,origin)))({type:'uiloom:status-tone',tone,screen:context.screen,variant:activeVariant,device:context.device,...(activeTheme&&{theme:activeTheme})},location.origin);}
   }
   function schedule(){if(!pending){pending=true;requestAnimationFrame(sample);}}
   function start(){
@@ -357,7 +358,7 @@ function installDocumentMeasureBridge() {
     const measured=Math.min(100000,Math.max(height,Math.ceil(contentHeight)));
     if(measured===lastHeight)return;
     lastHeight=measured;
-    (window.__UILOOM_POST__??((data,origin)=>window.parent.postMessage(data,origin)))({type:'uiloom:document-size',screen:context.screen,variant:context.variant,device:context.device,width,height:measured},location.origin);
+    (window.__UILOOM_POST__??((data,origin)=>window.parent.postMessage(data,origin)))({type:'uiloom:document-size',screen:context.screen,variant:context.variant,device:context.device,...(context.theme&&{theme:context.theme}),width,height:measured},location.origin);
   }
   function schedule(){if(timer===null)timer=setTimeout(measure,90);}
   function syncTargets(){
@@ -426,12 +427,12 @@ export function createServer(directory,{relaunch=null}={}) {
         if(request.method!=='POST')return response.writeHead(405).end();
         if(request.headers.origin!=='http://'+request.headers.host||request.headers['content-type']?.split(';')[0]!=='application/json')return json(response,403,{error:'Same-origin JSON confirmation required.'});
         if(!relaunch)return json(response,409,{error:unsupportedUpdate});
-        const input=await body(request,1024);
-        const status=await relaunch.begin(input,{directory:root,port:server.address().port,close:async()=>{
+        const input=await body(request,1024),listenPort=server.address().port;
+        const status=await relaunch.begin(input,{directory:root,port:listenPort,close:async()=>{
           // Stop accepting requests; existing edits and responses finish before handing over.
           await new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
           await queue.catch(()=>{});
-        },reopen:()=>openServer(root,{relaunch,fresh:true})});
+        },reopen:()=>openServer(root,{relaunch,fresh:true,requestedPort:listenPort})});
         return json(response,202,status);
       }
       if(pathname==='/__uiloom/version'||pathname==='/__uiloom/check-update'){
@@ -549,6 +550,9 @@ export function createServer(directory,{relaunch=null}={}) {
         queue=operation;
         return json(response,201,await operation);
       }
+      if(pathname==='/__uiloom/identity'&&request.method==='GET'){
+        const info=await identity(root);return json(response,200,info?{...info,location:path.dirname(root)}:null);
+      }
       if (pathname === '/__uiloom/project') {
         response.setHeader('Cache-Control', 'no-store');
         if (request.method === 'GET') {
@@ -562,7 +566,10 @@ export function createServer(directory,{relaunch=null}={}) {
         if (expected === undefined && request.headers.origin) return json(response,428,{error:'Reload UILoom to get the current project revision.'});
         const input = await body(request, 8_000_000);
         const operation = queue.catch(() => {}).then(async () => {
+          const info=await identity(root);
+          if(info&&typeof input.name==='string'&&input.name.trim()!==info.name&&(await projects()).some(p=>p.id!==info.id&&p.name.toLowerCase()===input.name.trim().toLowerCase()))throw new Error('Project name already exists. Choose a unique name.');
           const manifest = await writeManifest(root, input, expected);
+          if(info&&manifest.name!==info.name)await register(root,manifest.name,{explicit:true});
           response.setHeader('ETag',savedTag(manifest));
           await project.refreshManifest();
           return manifest;
@@ -572,7 +579,7 @@ export function createServer(directory,{relaunch=null}={}) {
       }
       if (pathname === '/__uiloom/render' && request.method === 'GET') {
         const manifest = await readManifest(root);
-        const match = resolveRender(manifest, url.searchParams.get('screen'), url.searchParams.get('variant'), url.searchParams.get('device'));
+        const match = resolveRender(manifest, url.searchParams.get('screen'), url.searchParams.get('variant'), url.searchParams.get('device'), url.searchParams.get('theme'));
         if (!match) return json(response, 404, {error:'This screen variant is not implemented for that device.'});
         const sourceFile = await workspaceFile(root,match.source);
         if (!sourceFile) return response.writeHead(403).end('Forbidden');
@@ -580,18 +587,19 @@ export function createServer(directory,{relaunch=null}={}) {
         if (!page) return json(response,404,{error:'Preview source is missing.'});
         const passive = url.searchParams.has('__board_preview');
         const entry = !passive ? resolveRouteEntry(manifest,match.context,url.searchParams) : null;
-        const context={...match.context,...(!passive&&match.liveVariants&&{allowedVariants:match.allowedVariants}),...(entry&&{entry})};
+        const context={...match.context,...(!passive&&(match.liveVariants||match.context.theme)&&{allowedVariants:match.allowedVariants}),...(!passive&&match.allowedThemes&&{allowedThemes:match.allowedThemes}),...(entry&&{entry})};
         const serialized = JSON.stringify(context).replaceAll('<','\\u003c').replaceAll('\u2028','\\u2028').replaceAll('\u2029','\\u2029');
         const parts = match.source.split('/').slice(0,-1).map(encodeURIComponent);
         const base = '/' + (parts.length ? parts.join('/')+'/' : '');
         const navigation = match.renderer === 'html' ? "<script>window.uiloomNavigate=action=>window.parent.postMessage({type:'uiloom:navigate',action},location.origin);</script>" : '';
-        const variantBridge=!passive&&match.renderer==='html'&&match.liveVariants?`<script data-uiloom-variant-bridge>(${installVariantBridge.toString()})((next,ack)=>{if(typeof window.uiloomApplyVariant!=='function')return false;const {allowedVariants:_,...context}=next;if(window.uiloomApplyVariant(context)===false)return false;ack();});</script>`:'';
-        const setup = `<base href="${base}"><script>window.__UILOOM__=${serialized};</script>${navigation}${variantBridge}`;
+        const variantBridge=!passive&&match.renderer==='html'&&(match.liveVariants||match.context.theme)?`<script data-uiloom-variant-bridge>(${installVariantBridge.toString()})((next,ack,previous)=>{if(typeof window.uiloomApplyVariant==='function'){const {allowedVariants:_,allowedThemes:__,...context}=next;if(window.uiloomApplyVariant(context)===false)return false;}else if(next.variant!==previous.variant)return false;ack();});</script>`:'';
+        const themeSetup=match.context.theme?`document.documentElement.dataset.uiloomTheme=${JSON.stringify(match.context.theme)};document.documentElement.style.colorScheme=${JSON.stringify(match.context.theme)};`:'';
+        const setup = `<base href="${base}"><script>window.__UILOOM__=${serialized};</script>${themeSetup?`<script>${themeSetup}</script>`:''}${navigation}${variantBridge}`;
         const tweakBridge = match.context.tweaks?.length ? `<script data-uiloom-tweak-bridge>(${installTweakBridge.toString()})(${validTweakValue.toString()});</script>` : '';
         const deviceBridge = !passive ? `<script data-uiloom-device-bridge>(${installDeviceBridge.toString()})();</script>` : '';
         const touchBridge = !passive ? `<script data-uiloom-touch-bridge>(${installTouchSimulation.toString()})();</script>` : '';
         const scrollBridge = !passive && match.context.surface === 'web' ? `<script data-uiloom-scroll-bridge>(${installScrollBridge.toString()})();</script>` : '';
-        const statusToneBridge = !passive && match.context.surface === 'web' ? `<script data-uiloom-status-tone-bridge>(${installStatusToneBridge.toString()})();</script>` : '';
+        const statusToneBridge = !passive && (match.context.surface === 'web'||match.context.theme) ? `<script data-uiloom-status-tone-bridge>(${installStatusToneBridge.toString()})();</script>` : '';
         const measureBridge = passive && url.searchParams.has('__board_measure') && match.context.surface === 'web' ? `<script data-uiloom-document-measure>(${installDocumentMeasureBridge.toString()})();</script>` : '';
         const annotationBridge = passive && !url.searchParams.has('__board_measure') ? `<script data-uiloom-annotation-bridge>(${installAnnotationBridge.toString()})();</script>` : '';
         const freeze = passive ? '<style id="uiloom-preview-freeze">*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}</style>' +
@@ -653,18 +661,13 @@ export function createServer(directory,{relaunch=null}={}) {
   return server;
 }
 
-export function portFor(directory) {
-  const value = path.resolve(directory);
-  let hash = 0;
-  for (let index = 0; index < value.length; index++) hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
-  return 42000 + hash % 10000;
-}
+export { portFor };
 
-export async function openServer(directory,{relaunch=null,fresh=false}={}) {
+export async function openServer(directory,{relaunch=null,fresh=false,requestedPort=null,autoPort=false}={}) {
   await mkdir(directory, { recursive: true });
   directory = await realpath(directory);
   await manifestFilename(directory);
-  const port = portFor(directory);
+  const port = requestedPort??portFor(directory);
   const origin = `http://127.0.0.1:${port}`;
   const serverUrl = origin + serverPath;
   const workspace = workspaceId(directory);
@@ -674,9 +677,10 @@ export async function openServer(directory,{relaunch=null,fresh=false}={}) {
     try {
       server.listen(port, '127.0.0.1');
       await once(server, 'listening');
-      return `${origin}/index.html`;
+      return `http://127.0.0.1:${server.address().port}/index.html`;
     } catch (error) {
-      if (error.code !== 'EADDRINUSE'||fresh) throw error;
+      if (error.code !== 'EADDRINUSE') throw error;
+      if(fresh)throw new Error('Port '+port+' is busy; choose another with --port.');
     }
 
     let status;
@@ -688,9 +692,11 @@ export async function openServer(directory,{relaunch=null,fresh=false}={}) {
         await delay(50);
         continue;
       }
-      throw error;
+      if(autoPort)return openServer(directory,{relaunch,requestedPort:0,autoPort:false});
+      throw new Error('Port '+port+' is busy; choose another with --port.');
     }
     if (status?.workspace !== workspace || typeof status.runtime !== 'string') {
+      if(autoPort)return openServer(directory,{relaunch,requestedPort:0,autoPort:false});
       throw new Error(`Port ${port} is occupied by an older or unrelated server. Stop the previous UILoom task if it owns that port, then reopen the workspace.`);
     }
     if (status.runtime === runtime) return `${origin}/index.html`;

@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "name": "Fieldnotes — Theme preview",
+  "platform": "mobile",
+  "devices": [
+    {
+      "id": "phone",
+      "name": "Phone",
+      "width": 393,
+      "height": 852
+    }
+  ],
+  "screens": [
+    {
+      "id": "home",
+      "name": "Daily focus",
+      "renderer": "react",
+      "source": "home.jsx",
+      "devices": [
+        "phone"
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "variants": [
+        {
+          "id": "default",
+          "name": "Default",
+          "kind": "default",
+          "status": "implemented"
+        },
+        {
+          "id": "details",
+          "name": "Details open",
+          "kind": "custom",
+          "status": "implemented"
+        }
+      ],
+      "actions": [
+        {
+          "id": "details",
+          "name": "View details"
+        },
+        {
+          "id": "close",
+          "name": "Close details"
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "home",
+      "screen": "home",
+      "variant": "default",
+      "device": "phone",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "details",
+      "screen": "home",
+      "variant": "details",
+      "device": "phone",
+      "x": 560,
+      "y": 0
+    }
+  ],
+  "edges": [
+    {
+      "id": "open-details",
+      "from": "home",
+      "to": "details",
+      "action": "details"
+    },
+    {
+      "id": "close-details",
+      "from": "details",
+      "to": "home",
+      "action": "close"
+    }
+  ],
+  "flows": [
+    {
+      "id": "review",
+      "name": "Review daily focus",
+      "start": "home",
+      "edges": [
+        "open-details",
+        "close-details"
+      ]
+    }
+  ]
+}

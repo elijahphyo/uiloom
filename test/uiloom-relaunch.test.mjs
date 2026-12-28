@@ -24,7 +24,7 @@ test('developer server explicitly disables relaunch and rejects missing origin a
 test('relaunch uses only a server-issued one-use confirmation and verified release; failure leaves retry possible',async()=>{
   const verified={installed:'0.1.0-dev.1',latest:'0.1.0-dev.2',status:'update-available'};
   let failure,received,closed=false;
-  const controller=createRelaunchController({detect:async()=>({globalRoot:'trusted',installed:'trusted/uiloom',npm:'trusted/npm-cli.js',version:verified.installed}),check:async()=>verified,launch:(config,close,fail)=>{received=config;failure=fail;}});
+  const controller=createRelaunchController({guard:async()=>{},detect:async()=>({globalRoot:'trusted',installed:'trusted/uiloom',npm:'trusted/npm-cli.js',version:verified.installed}),check:async()=>verified,launch:(config,close,fail)=>{received=config;failure=fail;}});
   const result=await controller.authorize(verified);
   assert.match(result.relaunchToken,/^[a-f0-9]{64}$/);
   const context={directory:'project',port:49999,close:()=>{closed=true}};
@@ -42,10 +42,10 @@ test('relaunch uses only a server-issued one-use confirmation and verified relea
   assert.equal(controller.busy,false);
 });
 
-async function fixture(){
+async function fixture(initialized=false){
   const temp=await mkdtemp(path.join(tmpdir(),'uiloom-relaunch-fixture-'));
-  const globalRoot=await realpath(temp),installed=path.join(globalRoot,'uiloom'),stage=path.join(globalRoot,'stage'),candidate=path.join(stage,'candidate'),directory=path.join(globalRoot,'project');
-  await mkdir(installed);await mkdir(candidate,{recursive:true});await mkdir(directory);
+  const globalRoot=await realpath(temp),installed=path.join(globalRoot,'uiloom'),stage=path.join(globalRoot,'stage'),candidate=path.join(stage,'candidate'),directory=initialized?path.join(globalRoot,'project','.uiloom'):path.join(globalRoot,'project');
+  await mkdir(installed);await mkdir(candidate,{recursive:true});await mkdir(directory,{recursive:true});
   const metadata={name:'uiloom',type:'module',version:'0.1.0-dev.1',bin:{uiloom:'src/cli.mjs'}};
   for(const [dest,version] of [[installed,'0.1.0-dev.1'],[candidate,'0.1.0-dev.2']]){
     await cp('src',path.join(dest,'src'),{recursive:true});
@@ -64,7 +64,9 @@ async function cleanup(config){
 }
 
 test('isolated replacement launches real worker at same port and reports previous version',async t=>{
-  const config=await fixture();t.after(()=>cleanup(config));
+  const config=await fixture();
+  const temporary=createServer(config.directory);temporary.listen(0,'127.0.0.1');await once(temporary,'listening');config.port=temporary.address().port;await new Promise(resolve=>temporary.close(resolve));
+  t.after(()=>cleanup(config));
   assert.deepEqual(await replaceAndRelaunch(config,config.stage,config.candidate),{ok:true});
   const origin='http://127.0.0.1:'+config.port;
   const info=await(await fetch(origin+'/__uiloom/version')).json();
@@ -72,6 +74,17 @@ test('isolated replacement launches real worker at same port and reports previou
   assert.equal((await(await fetch(origin+'/__uiloom/update-status')).json()).phase,'complete');
   assert.equal(await readFile(config.file,'utf8'),'unchanged project');
   assert.equal((await fetch(origin+'/index.html')).status,200);
+});
+
+test('successful relaunch refreshes only initialized project guidance after server opens',async t=>{
+  const config=await fixture(true);t.after(()=>cleanup(config));
+  const agents=path.join(config.directory,'..','AGENTS.md');
+  const original='User-owned instructions\r\n';await writeFile(agents,original);
+  assert.deepEqual(await replaceAndRelaunch(config,config.stage,config.candidate),{ok:true});
+  const result=await(await fetch('http://127.0.0.1:'+config.port+'/__uiloom/update-status')).json();
+  assert.equal(result.phase,'complete');assert.equal(result.projectGuidance,'updated');
+  const guidance=await readFile(agents,'utf8');assert.ok(guidance.startsWith(original));assert.match(guidance,/managed guidance v3/);
+  assert.equal(await readFile(config.file,'utf8'),'unchanged project');
 });
 
 test('failed replacement worker restores prior package and relaunches same workspace',async t=>{
@@ -90,7 +103,7 @@ test('HTTP update request authorizes only same-origin confirmed tokens and forwa
   const directory=await mkdtemp(path.join(tmpdir(),'uiloom-relaunch-http-'));
   let received;
   const verified={...(await import('../src/updates.mjs').then(m=>m.installedVersion())),latest:'999.0.0',status:'update-available'};
-  const controller=createRelaunchController({detect:async()=>({globalRoot:'trusted',installed:'trusted/uiloom',npm:'trusted/npm-cli.js',version:verified.installed}),check:async()=>verified,launch:config=>{received=config}});
+  const controller=createRelaunchController({guard:async()=>{},detect:async()=>({globalRoot:'trusted',installed:'trusted/uiloom',npm:'trusted/npm-cli.js',version:verified.installed}),check:async()=>verified,launch:config=>{received=config}});
   const token=(await controller.authorize(verified)).relaunchToken;
   const server=createServer(directory,{relaunch:controller});server.listen(0,'127.0.0.1');await once(server,'listening');
   t.after(async()=>{await new Promise(resolve=>server.close(resolve));await rm(directory,{recursive:true,force:true})});

@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useState,useEffect} from 'react';
 import {WorkspaceSetupForm} from './WorkspaceSetup.jsx';
 import {UpdatesPanel} from './Updates.jsx';
 import settingsStyles from './settings.css';
@@ -11,6 +11,8 @@ function Preference({title,description,value,onChange}){
 }
 
 export function WorkspaceSettings({initialSection,manifest,snap,setSnap,dock,setDock,shortcuts,onSubmit}){
+ const [identity,setIdentity]=useState(null),[copied,setCopied]=useState(false);
+ useEffect(()=>{fetch('/__uiloom/identity').then(r=>r.ok?r.json():null).then(setIdentity).catch(()=>{})},[]);
  const [section,setSection]=useState(sections.some(([id])=>id===initialSection)?initialSection:'project');
  function navigate(e,i){
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
@@ -23,6 +25,7 @@ export function WorkspaceSettings({initialSection,manifest,snap,setSnap,dock,set
   <div className="ul-settings-content">
    <div id="settings-panel-project" role="tabpanel" aria-labelledby="settings-tab-project" hidden={section!=='project'}>
     <h3>Project</h3><p className="ul-settings-intro">Manage the shared project identity, product type and supported viewports.</p>
+    {identity&&<div className="ul-settings-intro"><p>Project ID <code>{identity.id}</code> <button type="button" onClick={()=>navigator.clipboard.writeText(identity.id).then(()=>setCopied(true)).catch(()=>{})}>{copied?'Copied':'Copy'}</button></p><p>Location: {identity.location}</p></div>}
     <WorkspaceSetupForm initial={manifest} onSubmit={onSubmit}/>
    </div>
    <div id="settings-panel-preferences" role="tabpanel" aria-labelledby="settings-tab-preferences" hidden={section!=='preferences'}>

@@ -111,3 +111,39 @@ button:focus-visible,input:focus-visible{outline-color:#3e7a58}
  .profile{margin:32px 0}.profile h1{font-size:32px}.avatar{width:86px;height:86px;font-size:32px}
  .account-content{display:flex;flex-direction:column;min-height:100%}.account-content>*{flex-shrink:0}.account-content .primary{margin-top:auto}.account-content .reset-preferences{margin-bottom:22px}
 }
+
+
+/* Authored dark Fieldnotes palette — use the preview's theme, never invert light pixels. */
+:root[data-uiloom-theme=dark]{color-scheme:dark;--fn-ink:#e7efe5;--fn-muted:#aabaae;--fn-bg:#151e19;--fn-line:#34463a;--fn-green:#b4d9bc;--fn-sage:#26382d}
+:root[data-uiloom-theme=dark] body{color-scheme:dark}
+:root[data-uiloom-theme=dark] :is(.round,.row-icon,.avatar,.dialog-cancel,.state-tip){background:#2a3b30;color:#b9d9bd}
+:root[data-uiloom-theme=dark] :is(.list,.actions button,.field input,.confirmation-dialog){background:#223129;border-color:#34463a;color:#e7efe5}
+:root[data-uiloom-theme=dark] :is(.greeting small,.page-intro small,.screen-note,.row-text span,.row-action,.actions button>svg:last-child,.field,.confirmation-dialog p,.activity-summary small){color:#afc0b0}
+:root[data-uiloom-theme=dark] :is(.actions strong,.row-text strong,.state-tip strong,.confirmation-dialog h2){color:#e7efe5}
+:root[data-uiloom-theme=dark] .state-tip p{color:#b4c8b4}
+:root[data-uiloom-theme=dark] .row-link:hover{background:#2d4034}
+:root[data-uiloom-theme=dark] .screen-nav button{color:#a0b2a3}
+:root[data-uiloom-theme=dark] .screen-nav button.active-tab{color:#b4d9bc}
+:root[data-uiloom-theme=dark] .switch{background:#52665a}
+:root[data-uiloom-theme=dark] .switch.on{background:#6c9c77}
+:root[data-uiloom-theme=dark] :is(.primary,.dialog-confirm){background:#b4d9bc;color:#183125}
+:root[data-uiloom-theme=dark] .primary:hover{background:#c6e4cd}
+:root[data-uiloom-theme=dark] .field input[readonly]{background:#2a3a30;color:#b0c0b1}
+:root[data-uiloom-theme=dark] :is(.reset-preferences,.dialog-icon){background:#3b3024;color:#f0cda0}
+:root[data-uiloom-theme=dark] .dialog-backdrop{background:#080e0bc4}
+:root[data-uiloom-theme=dark] .activity-summary{background:#26382d;color:#cce1cd}
+:root[data-uiloom-theme=dark] :is(.activity-icon,.activity-refresh){background:#344b3c;color:#b9d9bd}
+:root[data-uiloom-theme=dark] .activity-loading{background:#223841;color:#b9e0e9}
+:root[data-uiloom-theme=dark] .activity-loading .activity-icon{background:#304c57;color:#a5d8e5}
+:root[data-uiloom-theme=dark] .activity-empty{background:#2b3430;color:#bdc9c0}
+:root[data-uiloom-theme=dark] :is(.activity-empty .activity-icon,.activity-empty .activity-refresh){background:#3b4942;color:#c1d0c5}
+:root[data-uiloom-theme=dark] .activity-error{background:#422a2c;color:#ffc4c6}
+:root[data-uiloom-theme=dark] :is(.activity-error .activity-icon,.activity-error .activity-refresh){background:#5b373c;color:#ffc4c6}
+:root[data-uiloom-theme=dark] .activity-partial{background:#403626;color:#f4d39b}
+:root[data-uiloom-theme=dark] :is(.activity-partial .activity-icon,.activity-partial .activity-refresh){background:#57482e;color:#f4d39b}
+:root[data-uiloom-theme=dark] .activity-blocked{background:#3e3026;color:#f0cda0}
+:root[data-uiloom-theme=dark] .activity-blocked .activity-icon{background:#503b2b;color:#f0cda0}
+:root[data-uiloom-theme=dark] .activity-success{background:#263d2a;color:#c1e6bd}
+:root[data-uiloom-theme=dark] :is(.activity-success .activity-icon,.activity-success .activity-refresh){background:#36533a;color:#c1e6bd}
+:root[data-uiloom-theme=dark] .fn-brand-dot{color:#b4d9bc}
+:root[data-uiloom-theme=dark] :is(button,input):focus-visible{outline-color:#b4d9bc}

@@ -33,6 +33,8 @@ The canonical project manifest is `uiloom.json`. For a regular project it lives 
 }
 ```
 
+Optional screen field `"themes": ["light", "dark"]` declares source-supported preview themes. Register the screen and every state once. The active theme is a viewer preference, independent of device, state, graph and source. A screen may explicitly declare only one theme; unsupported selections use its first declared theme. Legacy screens without this field keep their authored presentation. Do not introduce multi-theme support unless requested by the user; preserve existing authored themes. Do not declare a theme until the actual source implements it. Single-theme projects need no theme metadata, setup prompt or switcher.
+
 Optional screen field `"liveVariants": true` enables same-source, same-screen live state transitions for HTML; React defaults to live variants. An opted-in HTML source supplies the callback described in [renderer authoring](react.md). It is not a new state kind or animation preset.
 
 Use a registered action in `cart.jsx`.

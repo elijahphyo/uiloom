@@ -147,7 +147,11 @@
           "name": "Activity blocked"
         }
       ],
-      "surface": "app"
+      "surface": "app",
+      "themes": [
+        "light",
+        "dark"
+      ]
     },
     {
       "id": "app-settings",
@@ -183,7 +187,11 @@
           "name": "Back"
         }
       ],
-      "surface": "app"
+      "surface": "app",
+      "themes": [
+        "light",
+        "dark"
+      ]
     },
     {
       "id": "app-account",
@@ -246,7 +254,11 @@
           "name": "Open Settings"
         }
       ],
-      "surface": "app"
+      "surface": "app",
+      "themes": [
+        "light",
+        "dark"
+      ]
     },
     {
       "id": "site-home",
@@ -365,7 +377,11 @@
           "name": "Activity blocked"
         }
       ],
-      "surface": "web"
+      "surface": "web",
+      "themes": [
+        "light",
+        "dark"
+      ]
     },
     {
       "id": "site-settings",
@@ -401,7 +417,11 @@
           "name": "Back"
         }
       ],
-      "surface": "web"
+      "surface": "web",
+      "themes": [
+        "light",
+        "dark"
+      ]
     },
     {
       "id": "site-account",
@@ -464,7 +484,11 @@
           "name": "Open Settings"
         }
       ],
-      "surface": "web"
+      "surface": "web",
+      "themes": [
+        "light",
+        "dark"
+      ]
     }
   ],
   "nodes": [],

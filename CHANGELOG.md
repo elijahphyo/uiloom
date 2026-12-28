@@ -4,6 +4,18 @@
 
 Notable changes to UILoom, grouped by release. Entries focus on changes that affect the design, review, and handoff workflow.
 
+## [0.2.0-alpha.3] - 2026-12-28
+
+### Added
+
+- Optional Tailwind v4 compilation for real project-owned React component libraries, including shadcn/ui. Screens and component previews share the same CSS compilation path.
+- Light and Dark as source-supported preview themes, with an optional one-click top-toolbar switcher across Canvas, Nodes and Prototype. One screen and state graph serves both themes without duplicating previews. Fieldnotes includes real Light and Dark palettes; single-theme projects are unchanged.
+
+- Streamlined CLI with named projects, persistent IDs, project discovery, safe start/stop, configurable ports and graceful error messages.
+- `uiloom update` updates the global CLI and all registered projects’ managed instructions without touching designs. Startup offers available updates; explicit Remove and Uninstall separate project deletion from client removal.
+- Terminal updates reuse verified staging and rollback; existing design files and user-authored instructions are preserved.
+- Aligned Check for updates, Update & relaunch, and What’s new; successful in-app relaunches also refresh initialized project guidance.
+
 ## [0.2.0-alpha.2] - 2026-12-28
 
 ### Added

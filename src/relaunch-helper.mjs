@@ -45,7 +45,7 @@ async function relaunch(config,version,report){
       const finish=(error,value)=>{clearTimeout(timer);error?reject(error):resolve(value)};
       child.once('error',finish);child.once('exit',()=>finish(new Error('Workspace worker exited.')));
       child.on('message',message=>message?.url?finish(null,message.url):finish(new Error('Workspace worker failed.')));
-      child.send({report});
+      child.send({report,port:config.port});
     });
     if(url!=='http://127.0.0.1:'+config.port+'/index.html')throw new Error('Workspace reopened at an unexpected address.');
     const result=await (await fetch(new URL('/__uiloom/version',url),{signal:AbortSignal.timeout(5000)})).json();

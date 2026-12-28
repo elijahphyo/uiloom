@@ -12,7 +12,7 @@ let context=initialContext,request=null,Screen=null;
 const navigate=action=>window.parent.postMessage.bind(window.parent)({type:'uiloom:navigate',action},'*');
 
 function LiveScreen({component:Component,screenContext,variantRequest}){
-  const {allowedVariants:_,...props}=screenContext;
+  const {allowedVariants:_,allowedThemes:__,...props}=screenContext;
   useLayoutEffect(()=>{
     variantRequest?.ack();
   },[variantRequest]);

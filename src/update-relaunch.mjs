@@ -5,6 +5,7 @@ import { tmpdir, homedir } from 'node:os';
 import { execFile, fork } from 'node:child_process';
 import { promisify } from 'node:util';
 import { randomBytes } from 'node:crypto';
+import { assertNoOtherServers } from './project-registry.mjs';
 import { checkInstalledUpdate } from './updates.mjs';
 
 const run=promisify(execFile);
@@ -29,7 +30,7 @@ export async function detectGlobalInstall(){
   }catch{return null}
 }
 
-export function createRelaunchController({detect=detectGlobalInstall,check=checkInstalledUpdate,launch=launchHelper,report=null}={}){
+export function createRelaunchController({detect=detectGlobalInstall,check=checkInstalledUpdate,launch=launchHelper,report=null,guard=assertNoOtherServers}={}){
   let capability, token=null, authorizedVersion=null, tokenExpires=0, running=false, state=report??{phase:'idle'};
   const install=()=>capability??=detect();
   return {
@@ -52,9 +53,10 @@ export function createRelaunchController({detect=detectGlobalInstall,check=check
       try{
         const current=await check();
         if(current.status!=='update-available'||current.latest!==authorizedVersion||current.installed!==installInfo.version)throw new Error('The available release changed. Check again before updating.');
+        await guard(context.directory);
         state={phase:'installing',target:current.latest,previousVersion:current.installed};
         launch({...installInfo,target:current.latest,directory:context.directory,port:context.port,parentPid:process.pid},
-          ()=>{state={...state,phase:'relaunching'};return context.close()},
+          async()=>{await guard(context.directory);state={...state,phase:'relaunching'};return context.close()},
           message=>{running=false;state={...state,phase:'failed',message}},context.reopen);
         return state;
       }catch(error){running=false;throw error}

@@ -476,3 +476,19 @@ test('selected artboard element tree is bounded and rejects invalid ancestry or 
     const invalid=structuredClone(tree);mutate(invalid);assert.equal(normalizeElementTree(invalid),null);
   }
 });
+
+
+test('preview theme is a validated screen capability, not a state or device dimension',()=>{
+  const raw=fixture();raw.screens[0].themes=['light','dark'];
+  const m=validateManifest(raw);
+  assert.deepEqual(m.screens[0].themes,['light','dark']);
+  assert.equal(resolveRender(m,'home','default','desktop').context.theme,'light');
+  const dark=resolveRender(m,'home','default','desktop','dark');
+  assert.equal(dark.context.theme,'dark');assert.equal(dark.source,'screens/home.html');
+  assert.deepEqual(dark.allowedVariants.map(v=>v.id),['default']);
+  assert.deepEqual(dark.allowedThemes,['light','dark']);
+  assert.equal(resolveRender(m,'home','default','desktop','purple'),null);
+  assert.equal(resolveRender(validateManifest(fixture()),'home','default','desktop','dark').context.theme,undefined);
+  raw.screens[0].themes=['light'];assert.equal(resolveRender(validateManifest(raw),'home','default','desktop','dark').context.theme,'light');
+  for(const themes of [[],['light','light'],['purple']]){raw.screens[0].themes=themes;assert.throws(()=>validateManifest(raw),/theme/i)}
+});

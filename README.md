@@ -38,7 +38,7 @@ npm install -g uiloom@next
 In your project directory:
 
 ```bash
-uiloom init
+uiloom init "My Project"
 uiloom start
 ```
 
@@ -104,19 +104,37 @@ Explicitly approve the design, then ask your agent to implement it in your targe
 
 | Command | Purpose |
 | :--- | :--- |
-| `uiloom init` | Prepare the current project and install its agent guidance. |
-| `uiloom start` | Open or reopen the local design workspace. |
+| `uiloom init "My Project"` | Initialize a uniquely named project. |
+| `uiloom` / `uiloom help` | Show command guide, version and update status. |
+| `uiloom list` | List registered projects and running status. |
+| `uiloom start [name]` | Select a project, check updates, then open the workspace. Optional: `--port <number>`. |
+| `uiloom stop [name]` | Stop the selected workspace server. |
+| `uiloom remove [name]` | Confirm deletion of that project’s UILoom workspace. |
+| `uiloom uninstall` | Remove the global CLI only; preserve projects. |
 | `uiloom validate` | Check the manifest, implemented source paths and journey warnings without opening the workspace. |
 | `uiloom instructions design` | Read the design authoring guidance. |
 | `uiloom instructions handoff` | Read the approved-design implementation guidance. |
 | `uiloom --version` | Show the installed version. |
 | `uiloom check-update` | Check the current npm release channel. |
+| `uiloom update` | Update the global CLI and refresh managed guidance across registered projects. |
+
+**Component libraries:** Reuse real React components from an existing library or project. Optional Tailwind v4 compilation supports shadcn/ui and other Tailwind-based libraries without bundling them or forcing Tailwind on plain CSS projects. See [component authoring and styling](instructions/references/react.md#reuse-existing-component-libraries-optional).
+
+For theme-aware projects, a single top-toolbar button switches between Light and Dark without duplicating screens or workflow states. Try the [Fieldnotes theme example](examples/fieldnotes/themes) with `uiloom start --project examples/fieldnotes/themes` from a cloned repository. The actual prototype source owns both themes; single-theme projects need no additional setup or theme control.
 
 Use `uiloom validate --project <directory>` to check an explicit design workspace. Verify interactions in the viewer after validation. The [state guide](instructions/references/manifest.md#state-kinds) explains when to choose a screen, named variant or local interaction.
 
 The short `AGENTS.md` block directs agents to the relevant instruction command only when needed. Full instructions are bundled in the npm package and are not copied into each project.
 
-To update, open **Settings → About &amp; updates**. After an explicit confirmation, supported global npm installations can update and relaunch the same workspace. Otherwise, copy the npm command shown there.
+### CLI lifecycle
+
+- **Project selection:** Inside a project, Start, Stop and Remove select it automatically. Elsewhere, choose a registered project or specify its unique name. If a folder moves, open its new location to reconnect its persistent ID. Missing projects stay unavailable; copies need a new name and ID.
+- **Server ports:** Start picks a free port automatically. Use `--port <number>` for a preferred port; a busy explicit port produces a clear message. An already running project reuses its existing URL. Use `--project <path>` to open an explicit design workspace.
+- **Updates:** Start checks for a new release and prompts before installing it. Declining or being offline does not prevent launch. `uiloom update` updates the global CLI and refreshes registered projects' managed guidance without launching servers. Stop running workspaces before a terminal update.
+- **In the workspace:** Open **Settings > About & updates**, then **Update & relaunch**. After confirmation, UILoom replaces the current server on the same port. Stop other running workspaces first.
+- **Project safety:** Updates replace only the versioned, UILoom-managed AGENTS.md block. Designs, assets, notes, custom skills and user instructions remain intact. Remove deletes the selected .uiloom directory only after confirmation; Uninstall removes the global CLI and preserves projects.
+
+For a project-local installation, use its package manager to update the CLI before refreshing guidance.
 
 ## Your project
 

@@ -1,6 +1,6 @@
 {
   "name": "uiloom",
-  "version": "0.2.0-alpha.2",
+  "version": "0.2.0-alpha.3",
   "description": "UILoom is a project-local UI design workspace for developers and coding agents, using real HTML and React screens, states, responsive devices, flows, and approved design handoff.",
   "type": "module",
   "engines": {
@@ -36,5 +36,10 @@
     "registry": "https://registry.npmjs.org/",
     "access": "public",
     "tag": "next"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5"
   }
 }

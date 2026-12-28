@@ -130,6 +130,8 @@ export function validateManifest(input) {
     const s = obj(value, 'screen');
     const renderer = choice(s.renderer, ['html', 'react'], 'renderer');
     if(s.liveVariants!==undefined&&typeof s.liveVariants!=='boolean')bad('liveVariants must be boolean.');
+    const themes=s.themes==null?null:list(s.themes,'screen themes').map(t=>choice(t,['light','dark'],'theme'));
+    if(themes&&(!themes.length||new Set(themes).size!==themes.length))bad('Screen themes must be unique and nonempty.');
     const surface = s.surface == null ? null : choice(s.surface,SURFACES,'screen surface');
     if (effectiveProduct === 'mixed' && !surface) bad('Mixed projects require an explicit surface for each screen.');
     if (surface && effectiveProduct !== 'mixed' && surface !== (effectiveProduct === 'website' ? 'web' : 'app')) bad('Screen surface is incompatible with the project product.');
@@ -152,7 +154,7 @@ export function validateManifest(input) {
     }
     const actions = list(s.actions ?? [], 'actions').map(value => { const a = obj(value, 'action'); return { id:id(a.id, 'action'), name:str(a.name, 'action name') }; });
     unique(actions, 'action');
-    return { id:id(s.id, 'screen'), name:str(s.name, 'screen name'), source, renderer, devices:supported, variants, actions,...(surface&&{surface}),...(s.liveVariants!==undefined&&{liveVariants:s.liveVariants}) };
+    return { id:id(s.id, 'screen'), name:str(s.name, 'screen name'), source, renderer, devices:supported, variants, actions,...(surface&&{surface}),...(s.liveVariants!==undefined&&{liveVariants:s.liveVariants}),...(themes&&{themes}) };
   });
   const screenMap = unique(screens, 'screen');
   const graph = validateGraph(raw,screenMap);
@@ -226,13 +228,15 @@ export function renderSources(manifest) {
   if (!manifest) return [];
   return [...new Set(manifest.screens.flatMap(s => s.variants.filter(v=>v.status==='implemented').map(v => v.source ?? s.source)))];
 }
-export function resolveRender(manifest, screenId, variantId, deviceId) {
+export function resolveRender(manifest, screenId, variantId, deviceId, requestedTheme) {
   const screen = manifest?.screens.find(s=>s.id===screenId), variant = screen?.variants.find(v=>v.id===variantId), device = manifest?.devices.find(d=>d.id===deviceId);
   if (!screen || !variant || !device || variant.status!=='implemented' || !screen.devices.includes(deviceId)) return null;
   const source=variant.source??screen.source;
   const liveVariants=screen.liveVariants??(screen.renderer==='react');
-  const allowedVariants=liveVariants?screen.variants.filter(v=>v.status==='implemented'&&(v.source??screen.source)===source).map(v=>({id:v.id,fixture:v.fixture??{}})):[];
-  return {source,renderer:screen.renderer,liveVariants,allowedVariants,context:{screen:screen.id,variant:variant.id,device:deviceId,viewport:{width:device.width,height:device.height},surface:surfaceFor(manifest,screen),fixture:variant.fixture ?? {},...(manifest.tweaks?.length && {tweaks:manifest.tweaks})}};
+  if(requestedTheme!=null&&!['light','dark'].includes(requestedTheme))return null;
+  const theme=screen.themes?.includes(requestedTheme)?requestedTheme:screen.themes?.[0];
+  const allowedVariants=liveVariants?screen.variants.filter(v=>v.status==='implemented'&&(v.source??screen.source)===source).map(v=>({id:v.id,fixture:v.fixture??{}})):theme?[{id:variant.id,fixture:variant.fixture??{}}]:[];
+  return {source,renderer:screen.renderer,liveVariants,allowedVariants,allowedThemes:screen.themes,context:{screen:screen.id,variant:variant.id,device:deviceId,viewport:{width:device.width,height:device.height},surface:surfaceFor(manifest,screen),...(theme&&{theme}),fixture:variant.fixture ?? {},...(manifest.tweaks?.length && {tweaks:manifest.tweaks})}};
 }
 
 // A route-entry hint is transient and only resolves a declared cross-screen edge in the selected board.

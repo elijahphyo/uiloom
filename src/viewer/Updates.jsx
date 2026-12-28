@@ -99,18 +99,22 @@ export function UpdatesPanel(){
   const updating=['installing','relaunching'].includes(relaunch?.phase);
   function confirmRelaunch(){
     if(!result?.relaunchToken||updating)return;
-    if(window.confirm('Install UILoom '+latest+' and relaunch this workspace? Save your work and close other UILoom workspaces first.'))updateAndRelaunch(result.relaunchToken,latest);
+    if(window.confirm('Install UILoom '+latest+' and relaunch this workspace? Managed project guidance will be refreshed when applicable. Save your work and close other UILoom workspaces first.'))updateAndRelaunch(result.relaunchToken,latest);
   }
   return <div className="ul-updates-panel" role="region" aria-label="Software updates">
     <div className="ul-update-version"><div><span>Installed version</span><strong>{info?.installed??'Loading...'}</strong></div></div>
     {latest&&<div className="ul-update-latest"><span>Published version</span><strong>{latest}</strong></div>}
     <div className={'ul-update-status'+(result?.status==='update-available'?' available':'')} role="status">{updating?(relaunch.phase==='installing'?'Preparing the verified update. Keep this window open.':'Relaunching the same workspace...'):busy?'Checking npm...':statusText(result)}{result?.checkedAt&&<small>Checked {new Date(result.checkedAt).toLocaleString()}</small>}</div>
     {(error||relaunch?.phase==='failed')&&<p className="ul-update-error" role="alert">{error||relaunch.message}</p>}
+    <div className="ul-update-actions" role="group" aria-label="Update actions">
     <button type="button" className="ul-update-check" onClick={checkNow} disabled={busy||updating||!info}>{busy?'Checking...':'Check for updates'}</button>
     <button type="button" className="ul-update-check" onClick={confirmRelaunch} disabled={!relaunch?.available||result?.status!=='update-available'||!result.relaunchToken||updating||busy||relaunch?.phase==='failed'}>{updating?'Updating...':'Update & relaunch'}</button>
-    {relaunch?.reason?<p>{relaunch.reason}</p>:result?.status==='update-available'&&<p>Installs the checked release and reopens this workspace. Save your work before updating.</p>}
+      <button type="button" className="ul-update-check" onClick={openReleaseNotes}>What's new</button>
+    </div>
+    {relaunch?.projectGuidance==='updated'&&<p role="status">Project guidance refreshed. Your design files were preserved.</p>}
+    {relaunch?.projectGuidance==='failed'&&<p role="alert">UILoom updated, but project guidance needs attention. Run <code>uiloom update</code> from the project.</p>}
+    {relaunch?.reason?<p>{relaunch.reason}</p>:result?.status==='update-available'&&<p>Installs the checked release, reopens this workspace and refreshes managed guidance for an initialized project. Save your work before updating.</p>}
     {result?.status==='update-available'&&<CopyCommand command={result.command}/>}
-    <button type="button" className="ul-update-check" onClick={openReleaseNotes}>What's new</button>
     <label className="ul-update-preference"><input type="checkbox" checked={onOpen} onChange={e=>changePreference(e.target.checked)}/><span><strong>Check when this workspace opens</strong><small>Optional: make one request to npm on startup. UILoom never installs updates automatically.</small></span></label>
   </div>;
 }

@@ -344,7 +344,7 @@ def check_fieldnotes_reset(browser, folder):
 
 def check_live_html_transition(browser, folder):
     (folder / 'sheet.html').write_text('''<!doctype html><html><head><style>
-        #sheet{transform:translateY(110px);transition:transform 200ms;width:240px;padding:20px;background:#ddd}
+        html[data-uiloom-theme='dark']{background:#18222a;color:white}#sheet{transform:translateY(110px);transition:transform 200ms;width:240px;padding:20px;background:#ddd}
         #sheet[data-open="true"]{transform:translateY(0)}
         </style></head><body><label>Local note <input id="note"></label>
         <button id="open" onclick="uiloomNavigate('open')">Open sheet</button>
@@ -358,7 +358,7 @@ def check_live_html_transition(browser, folder):
         window.uiloomApplyVariant=apply;
         </script></body></html>''', encoding='utf8')
     manifest=dict(version=1,name='Live HTML',platform='mobile',devices=[dict(id='phone',name='Phone',width=393,height=852)],
-                  screens=[dict(id='home',name='Home',renderer='html',source='sheet.html',devices=['phone'],liveVariants=True,
+                  screens=[dict(id='home',name='Home',renderer='html',source='sheet.html',devices=['phone'],liveVariants=True,themes=['light','dark'],
                                 actions=[dict(id='open',name='Open'),dict(id='close',name='Close')],
                                 variants=[dict(id='default',name='Default',kind='default',status='implemented',fixture=dict(open=False)),
                                           dict(id='open',name='Sheet open',kind='custom',status='implemented',fixture=dict(open=True))])],
@@ -380,16 +380,96 @@ def check_live_html_transition(browser, folder):
         assert active.locator('body').evaluate('()=>window.transitionCount')>0
         assert active.locator('body').evaluate('()=>window.__UILOOM__.variant')=='open'
         expect(note).to_have_value('keep this local value')
+        button(page,'Switch to Dark theme').click()
+        expect(active.locator('html')).to_have_attribute('data-uiloom-theme','dark')
+        expect(active.locator('#sheet')).to_have_attribute('data-open','true')
+        expect(note).to_have_value('keep this local value')
         click_preview(page,frame,button(active,'Close sheet'))
         expect(active.locator('#sheet')).to_have_attribute('data-open','false')
         expect(note).to_have_value('keep this local value')
         assert active.locator('body').evaluate('()=>window.__UILOOM__.variant')=='default'
 
+
+
+def check_preview_themes(browser, folder):
+    shutil.copytree(ROOT / 'examples/fieldnotes/themes',folder / 'theme')
+    (folder / 'theme' / '.project.json').write_text(json.dumps(dict(id='f2102bdf-c323-4eb8-8bf5-2d90d893dfbd',name='Theme Preview')),encoding='utf8')
+    with viewer(browser,folder / 'theme') as page:
+        button(page,'Workspace settings').click()
+        expect(page.get_by_text('f2102bdf-c323-4eb8-8bf5-2d90d893dfbd', exact=True)).to_be_visible()
+        expect(button(page,'Copy')).to_be_visible()
+        page.keyboard.press('Escape')
+        expect(button(page,'Switch to Dark theme')).to_contain_text('Light')
+        expect(page.locator('.ul-world iframe')).to_have_count(2)
+        button(page,'Switch to Dark theme').click()
+        expect(button(page,'Switch to Light theme')).to_contain_text('Dark')
+        for item in page.locator('.ul-world iframe').all():
+            assert 'theme=dark' in item.get_attribute('src')
+        button(page,'Prototype').click()
+        frame=page.locator('.ul-prototype-device iframe').first
+        active=page.frame_locator('.ul-prototype-device iframe').first
+        expect(active.locator('html')).to_have_attribute('data-uiloom-theme','dark')
+        expect(active.locator('main')).to_have_attribute('data-theme','dark')
+        note=active.get_by_role('textbox',name='Your next task')
+        note.fill('preserved while switching themes')
+        active.locator('main').evaluate('(el)=>window.__themeTest=17')
+        button(page,'Switch to Light theme').click()
+        expect(active.locator('main')).to_have_attribute('data-theme','light')
+        expect(active.locator('html')).to_have_attribute('data-uiloom-theme','light')
+        expect(note).to_have_value('preserved while switching themes')
+        assert active.locator('main').evaluate('()=>window.__themeTest')==17
+        click_preview(page,frame,button(active,'View details'))
+        expect(active.get_by_role('heading',name='Make it manageable')).to_be_visible()
+        button(page,'Switch to Dark theme').click()
+        expect(active.locator('main')).to_have_attribute('data-theme','dark')
+        expect(active.get_by_role('heading',name='Make it manageable')).to_be_visible()
+        expect(note).to_have_value('preserved while switching themes')
+        assert active.locator('main').evaluate('()=>window.__themeTest')==17
+        page.reload();expect(button(page,'Switch to Light theme')).to_contain_text('Dark')
+        expect(page.frame_locator('.ul-prototype-device iframe').first.locator('html')).to_have_attribute('data-uiloom-theme','dark')
+
+def check_html_theme_only(browser, folder):
+    (folder/'index.html').write_text('<!doctype html><html><head><style>html[data-uiloom-theme="dark"]{background:#172920;color:white}</style></head><body><label>Draft <input></label></body></html>',encoding='utf8')
+    manifest=dict(version=1,name='HTML theme',platform='mobile',devices=[dict(id='phone',name='Phone',width=393,height=852)],
+                  screens=[dict(id='home',name='Home',renderer='html',source='index.html',themes=['light','dark'],devices=['phone'],variants=[dict(id='default',name='Default',kind='default',status='implemented')],actions=[])],
+                  nodes=[dict(id='home',screen='home',variant='default',device='phone',x=0,y=0)],edges=[],flows=[])
+    (folder/'uiloom.json').write_text(json.dumps(manifest),encoding='utf8')
+    with viewer(browser,folder) as page:
+        button(page,'Prototype').click()
+        active=page.frame_locator('.ul-prototype-device iframe').first
+        note=active.get_by_role('textbox',name='Draft')
+        note.fill('preserve HTML input')
+        button(page,'Switch to Dark theme').click()
+        expect(active.locator('html')).to_have_attribute('data-uiloom-theme','dark')
+        expect(note).to_have_value('preserve HTML input')
+        button(page,'Canvas').click()
+        button(page,'Workspace settings').click()
+        page.get_by_role('tab',name='About & updates').click()
+        group=page.get_by_role('group',name='Update actions')
+        expect(group.get_by_role('button')).to_have_count(3)
+        positions=[b.bounding_box() for b in group.get_by_role('button').all()]
+        assert max(p['y'] for p in positions)-min(p['y'] for p in positions)<2,positions
+
+def check_single_theme(browser, folder):
+    shutil.copytree(ROOT / 'examples/fieldnotes/themes',folder / 'theme')
+    manifest_path=folder / 'theme' / 'uiloom.json'
+    manifest=json.loads(manifest_path.read_text(encoding='utf8'))
+    for screen in manifest['screens']:
+        screen['themes']=['light']
+    manifest_path.write_text(json.dumps(manifest),encoding='utf8')
+    with viewer(browser,folder / 'theme') as page:
+        for mode in ['Canvas','Nodes','Prototype']:
+            button(page,mode).click()
+            expect(page.get_by_role('button',name='Switch to Dark theme')).to_have_count(0)
+            expect(page.get_by_role('button',name='Switch to Light theme')).to_have_count(0)
+            expect(page.get_by_role('dialog')).to_have_count(0)
+
+
 if __name__ == '__main__':
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch(headless=True, executable_path=os.environ.get('UILOOM_CHROMIUM'))
         try:
-            for check in [check_review, check_flows, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition]:
+            for check in [check_review, check_flows, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition, check_preview_themes, check_html_theme_only, check_single_theme]:
                 with tempfile.TemporaryDirectory(prefix='uiloom-browser-') as directory:
                     check(chromium, Path(directory))
                 print(check.__name__, 'passed')

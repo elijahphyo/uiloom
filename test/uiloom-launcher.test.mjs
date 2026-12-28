@@ -12,6 +12,7 @@ const source=fileURLToPath(new URL('../src',import.meta.url));
 const instructions=fileURLToPath(new URL('../instructions',import.meta.url));
 const cli=path.join(source,'cli.mjs');
 const serverPath='/__uiloom/server';
+process.env.UILOOM_HOME=await mkdtemp(path.join(tmpdir(),'uiloom-test-registry-'));
 const runCli=async(script,cwd,...args)=>(await run(process.execPath,[script,'start',...args],{cwd,timeout:20000})).stdout.trim();
 
 test('standalone launcher starts fresh design workspaces and reuses canonical roots across package locations',async context=>{
@@ -28,7 +29,9 @@ test('standalone launcher starts fresh design workspaces and reuses canonical ro
       if(status?.workspace)await fetch(endpoint,{method:'POST',headers:{'x-uiloom-restart':status.workspace}}).catch(()=>{});
     }
   });
-  // Neither project has a workspace initially; startup creates the design directory and required guidance.
+  await cp(path.resolve(source,'..','package.json'),path.resolve(localPackage,'..','package.json'));
+  await run(process.execPath,[cli,'init','Project A'],{cwd:a});
+  await run(process.execPath,[cli,'init','Project B'],{cwd:b});
   const first=await runCli(cli,a);urls.add(first);
   const second=await runCli(path.join(localPackage,'cli.mjs'),b);urls.add(second);
   assert.notEqual(first,second);
@@ -47,40 +50,40 @@ test('standalone launcher starts fresh design workspaces and reuses canonical ro
   await symlink(path.join(a,'.uiloom'),alias,'junction');
   assert.equal(await runCli(cli,temp,'--project',alias),first);
   assert.equal(await runCli(cli,temp,'--project',path.join(b,'.uiloom')),second);
-  await assert.rejects(run(process.execPath,[cli,'unknown'],{cwd:temp}),/Usage: uiloom init/);
+  await assert.rejects(run(process.execPath,[cli,'unknown'],{cwd:temp}),/Run uiloom help/);
 });
 
 test('init creates an empty project-local workspace and always creates or appends AGENTS guidance',async()=>{
   const root=await mkdtemp(path.join(tmpdir(),'uiloom-init-'));
   const agents=path.join(root,'AGENTS.md');
   const call=(...args)=>run(process.execPath,[cli,...args],{cwd:root});
-  const first=await call('init');
+  const first=await call('init','Test Project');
   assert.match(first.stdout,/Added or updated managed AGENTS.md guidance/);
   assert.deepEqual((await readdir(root)).sort(),['.uiloom','AGENTS.md']);
   assert.match(await readFile(agents,'utf8'),/uiloom instructions design/);
-  assert.deepEqual(await readdir(path.join(root,'.uiloom')),[]);
+  assert.deepEqual(await readdir(path.join(root,'.uiloom')),['.project.json']);
   const previous=Buffer.from([0xef,0xbb,0xbf,...Buffer.from('# Existing instructions\r\nDo not touch production.\r\n')]);
   await writeFile(agents,previous);
-  await call('init');
+  await call('init','Test Project');
   const managed=await readFile(agents);
   assert.deepEqual(managed.subarray(0,previous.length),previous);
   assert.match(managed.toString(),/UILOOM MANAGED BEGIN/);
   assert.match(managed.toString(),/uiloom instructions design/);
   assert.match(managed.toString(),/uiloom instructions handoff/);
-  assert.match(managed.toString(),/guidance v2/);
+  assert.match(managed.toString(),/guidance v3/);
   assert.match(managed.toString(),/Canvas notes/);
   assert.match(managed.toString(),/uiloom validate/);
   assert.match(managed.toString(),/only when implementation is requested/);
   const mtime=(await stat(agents)).mtimeMs;
-  await call('init');
+  await call('init','Test Project');
   assert.deepEqual(await readFile(agents),managed);
   assert.equal((await stat(agents)).mtimeMs,mtime);
   // Existing suffix outside managed text, including line endings, survives an upgrade.
   const withSuffix=Buffer.concat([Buffer.from(managed.toString().replace('guidance v2','guidance v1')),Buffer.from('\r\n# Existing tail\r\n')]);
   await writeFile(agents,withSuffix);
-  await call('init');
+  await call('init','Test Project');
   assert.deepEqual(await readFile(agents),Buffer.concat([managed,Buffer.from('\r\n# Existing tail\r\n')]));
-  await call('init');
+  await call('init','Test Project');
   assert.deepEqual(await readFile(agents),Buffer.concat([managed,Buffer.from('\r\n# Existing tail\r\n')]));
   assert.deepEqual((await readdir(root)).sort(),['.uiloom','AGENTS.md']);
 });
@@ -91,13 +94,13 @@ test('init refuses linked workspace and malformed or linked instruction targets'
   const a=path.join(root,'a'),b=path.join(root,'b'),c=path.join(root,'c');
   for(const dir of [a,b,c])await mkdir(dir);
   await symlink(outside,path.join(a,'.uiloom'),'junction');
-  await assert.rejects(run(process.execPath,[cli,'init'],{cwd:a}),/real project-local directory/);
+  await assert.rejects(run(process.execPath,[cli,'init','Linked A'],{cwd:a}),/real project-local directory/);
   assert.deepEqual(await readdir(outside),[]);
   await writeFile(path.join(b,'AGENTS.md'),'<!-- UILOOM MANAGED BEGIN -->\nUser text');
-  await assert.rejects(run(process.execPath,[cli,'init'],{cwd:b}),/incomplete or duplicate/);
+  await assert.rejects(run(process.execPath,[cli,'init','Linked B'],{cwd:b}),/incomplete or duplicate/);
   assert.equal(await readFile(path.join(b,'AGENTS.md'),'utf8'),'<!-- UILOOM MANAGED BEGIN -->\nUser text');
   await symlink(outside,path.join(c,'AGENTS.md'),'junction');
-  await assert.rejects(run(process.execPath,[cli,'init'],{cwd:c}),/not a regular file/);
+  await assert.rejects(run(process.execPath,[cli,'init','Linked C'],{cwd:c}),/not a regular file/);
   assert.deepEqual(await readdir(outside),[]);
 });
 
