@@ -1,9 +1,12 @@
 import { readFile, writeFile, rename, unlink } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import path from 'node:path';
 import { fileInfo } from './workspace.mjs';
+import {COMMENT_WORD_LIMIT,countCommentWords,proposalFor,SINGLE_CANVAS} from './review-model.mjs';
 import { normalizeAnnotationTarget } from './annotation-model.mjs';
 import {KINDS, SURFACES, productFor, surfaceFor} from './screen-types.mjs';
+import {presetById,presetFor} from './device-presets.mjs';
 
 export const MANIFEST = 'uiloom.json';
 export const BOARD_BACKUP = 'uiloom.before-boards.json';
@@ -11,6 +14,18 @@ export {KINDS, productFor, surfaceFor};
 const platforms = ['mobile', 'website', 'desktop'];
 const products = ['app','website','mixed'];
 const bad = message => { throw new Error(message); };
+function aliased(record,key,legacy) {
+  if (Object.hasOwn(record,key) && Object.hasOwn(record,legacy) && !isDeepStrictEqual(record[key],record[legacy])) {
+    bad(`Conflicting ${key} and ${legacy} on ${record.id??record.key??record.screen??'record'}. Keep only ${key}.`);
+  }
+  return record[key]??record[legacy];
+}
+
+// A saved decision covers one proposal. The CLI token additionally covers the
+// exact comment and decision, even if a file author reused the revision ID.
+const digest = values => createHash('sha256').update(JSON.stringify(values)).digest('hex');
+const proposalScope = p => digest([p.screen,p.state,p.proposal??'']);
+export const reviewRevision = p => digest([proposalScope(p),p.revision??'',p.decision,p.note??'']);
 const str = (value, name, max = 200) => typeof value === 'string' && value.trim() && value.length <= max ? value.trim() : bad(`Invalid ${name}.`);
 const id = (value, name) => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}$/.test(value) ? value : bad(`Invalid ${name} ID.`);
 const list = (value, name) => Array.isArray(value) && value.length <= 10000 ? value : bad(`Invalid ${name} list.`);
@@ -52,9 +67,15 @@ function validateTweaks(input, screenMap) {
     const key = id(t.key, 'tweak');
     if (keys.has(key) || key === 'prototype' || Object.hasOwn(Object.prototype,key)) bad(`Invalid or duplicate tweak key: ${key}.`);
     keys.add(key);
-    const type = choice(t.type, ['number','string','boolean','select'], 'tweak type');
-    const definition = {key,label:str(t.label,'tweak label'),type,default:t.default};
+    const type = choice(t.type, ['number','string','boolean','select','event'], 'tweak type');
+    const definition = {key,label:str(t.label,'tweak label'),type,...(type!=='event'&&{default:t.default})};
+    if(t.category!=null)definition.category=choice(t.category,['data','environment','events'],'tweak category');
+    if(type==='event'&&(t.default!==undefined||definition.category&&definition.category!=='events'))bad('Event tweaks are actions, not saved values.');
+    if(type!=='event'&&definition.category==='events')bad('Events require event tweak type.');
     if (t.screen != null) definition.screen = reference(screenMap,t.screen,'tweak screen');
+    if(t.screens!=null){if(t.screen!=null)bad('Use either screen or screens for tweak scope.');definition.screens=references(t.screens,screenMap,'tweak screens');if(!definition.screens.length)bad('Tweak screens cannot be empty.');}
+    const states=aliased(t,'states','variants');
+    if(states!=null){const scoped=definition.screens??(definition.screen?[definition.screen]:[]);if(!scoped.length)bad('State scopes require a screen scope.');const variants=list(states,'tweak states').map(v=>id(v,'tweak state'));if(!variants.length||new Set(variants).size!==variants.length||scoped.some(screen=>variants.some(variant=>!screenMap.get(screen).variants.some(v=>v.id===variant))))bad('Tweak states must exist on every scoped screen.');definition.variants=variants;}
     if (type === 'number') {
       for (const field of ['min','max','step']) if (t[field] != null) definition[field]=number(t[field],`tweak ${field}`,field==='step');
       if (definition.min !== undefined && definition.max !== undefined && definition.min > definition.max) bad('Tweak minimum must not exceed its maximum.');
@@ -70,16 +91,51 @@ function validateTweaks(input, screenMap) {
         return {value:option.value,label:str(option.label,'tweak option label')};
       });
     } else if (t.options != null) bad('Tweak options require select type.');
-    if (!validTweakValue(definition,t.default)) bad(`Invalid default for tweak ${key}.`);
+    if (type!=='event'&&!validTweakValue(definition,t.default)) bad(`Invalid default for tweak ${key}.`);
     return definition;
   });
+}
+function anchor(a){
+  const unit=(v,name)=>Number.isFinite(v)&&v>=0&&v<=1?v:bad('Invalid annotation '+name+': expected a fraction from 0 to 1.');
+  const element=a.element==null?null:normalizeAnnotationTarget(a.element);
+  if(a.element!=null&&!element)bad('Invalid annotation element metadata.');
+  const target={x:unit(a.x,'x'),y:unit(a.y,'y'),...(element&&{element})};
+  if(a.context!=null){
+    const c=obj(a.context,'annotation context');
+    target.context={theme:choice(c.theme,['light','dark','default'],'annotation theme'),width:number(c.width,'viewport width',true),height:number(c.height,'viewport height',true),
+      screen:id(c.screen,'screen'),state:id(c.state,'state'),device:id(c.device,'device'),source:str(c.source,'annotation source',512)};
+  }
+  return target;
+}
+function feedbackFields(a){
+  const fields=anchor(a);
+  if(a.scope!=null)fields.scope=choice(a.scope,['preview','devices','component'],'annotation scope');
+  if(fields.scope==='component'&&!fields.element?.component)bad('Shared scope requires an identified component.');
+  if(a.previousTargets!=null)fields.previousTargets=list(a.previousTargets,'previous targets').map(t=>anchor(obj(t,'previous target')));
+  if(a.thread!=null){
+    fields.thread=list(a.thread,'annotation thread').map(item=>{
+      const e=obj(item,'thread event'),author=choice(e.author,['user','agent'],'event author');
+      const kind=choice(e.kind,author==='agent'?['reply','question','blocked','verified','resolve','reopen','link']:['reply','edit','resolve','reopen','reattach','link'],'event kind');
+      if(typeof e.at!=='string'||e.at.length>40||!Number.isFinite(Date.parse(e.at)))bad('Invalid event time.');
+      return {id:id(e.id,'event'),author,kind,text:str(e.text,'event text',2000),at:e.at};
+    });
+    unique(fields.thread,'thread event');
+  }
+  if(a.links!=null)fields.links=list(a.links,'proposal links').map(l=>({screen:id(l?.screen,'linked screen'),state:id(l?.state,'linked state')}));
+  return fields;
+}
+function decisionRecord(p){
+  const record={decision:choice(p.decision,['pending','approved','rejected'],'previous decision')};
+  for(const key of ['proposal','note'])if(p[key]!=null)record[key]=str(p[key],key,2000);
+  if(p.revision!=null)record.revision=id(p.revision,'previous revision');
+  return record;
 }
 function validateGraph(raw,screenMap) {
   const nodes = entries(raw.nodes, 'nodes', value => {
     const n = obj(value, 'node'); const screen = screenMap.get(reference(screenMap, n.screen, 'node screen'));
-    reference(new Map(screen.variants.map(v => [v.id, v])), n.variant, 'node variant');
+    const state=reference(new Map(screen.variants.map(v => [v.id, v])), aliased(n,'state','variant'), 'node state');
     if (!screen.devices.includes(n.device)) bad(`Unsupported device for node ${n.id}.`);
-    return { id:id(n.id,'node'), screen:n.screen, variant:n.variant, device:n.device, x:number(n.x,'node x'), y:number(n.y,'node y'), ...(n.height != null && {height:number(n.height,'node height',true)}) };
+    return { id:id(n.id,'node'), screen:n.screen, variant:state, device:n.device, x:number(n.x,'node x'), y:number(n.y,'node y'), ...(n.height != null && {height:number(n.height,'node height',true)}) };
   });
   const nodeMap = unique(nodes, 'node');
   const edges = entries(raw.edges, 'edges', value => {
@@ -108,10 +164,7 @@ function validateGraph(raw,screenMap) {
   unique(flows,'flow');
   const annotations=raw.annotations==null?null:list(raw.annotations,'annotations').map(value=>{
     const a=obj(value,'annotation');
-    const unit=(v,name)=>Number.isFinite(v)&&v>=0&&v<=1?v:bad(`Invalid annotation ${name}: expected a fraction from 0 to 1.`);
-    const element=a.element==null?null:normalizeAnnotationTarget(a.element);
-    if(a.element!=null&&!element)bad('Invalid annotation element metadata.');
-    return {id:id(a.id,'annotation'),node:reference(nodeMap,a.node,'annotation node'),x:unit(a.x,'x'),y:unit(a.y,'y'),text:str(a.text,'annotation text',2000),...(element&&{element})};
+    return {id:id(a.id,'annotation'),node:reference(nodeMap,a.node,'annotation node'),...feedbackFields(a),text:str(a.text,'annotation text',2000),...(a.status!=null&&{status:choice(a.status,['open','resolved'],'annotation status')})};
   });
   if(annotations)unique(annotations,'annotation');
   return {nodes,edges,flows,...(annotations&&{annotations})};
@@ -123,13 +176,14 @@ export function validateManifest(input) {
   const platform = choice(raw.platform, platforms, 'platform');
   const product = raw.product == null ? null : choice(raw.product,products,'product');
   const effectiveProduct = productFor({platform,...(product&&{product})});
-  const devices = list(raw.devices, 'devices').map(value => { const d = obj(value, 'device'); return { id: id(d.id, 'device'), name: str(d.name, 'device name'), width: number(d.width, 'device width', true), height: number(d.height, 'device height', true) }; });
+  const devices = list(raw.devices, 'devices').map(value => { const d = obj(value, 'device'); const profile=d.profile===undefined?null:presetById(d.profile);if(d.profile!==undefined&&(!profile||profile.width!==d.width||profile.height!==d.height))bad('Device profile must match its logical viewport.');return { id: id(d.id, 'device'), name: str(d.name, 'device name'), width: number(d.width, 'device width', true), height: number(d.height, 'device height', true), ...(profile&&{profile:profile.id}) }; });
   const deviceMap = unique(devices, 'device');
   if (!devices.length) bad('Choose at least one device.');
+  const legacyProposals=[];
   const screens = entries(raw.screens, 'screens', value => {
     const s = obj(value, 'screen');
     const renderer = choice(s.renderer, ['html', 'react'], 'renderer');
-    if(s.liveVariants!==undefined&&typeof s.liveVariants!=='boolean')bad('liveVariants must be boolean.');
+    const liveStates=aliased(s,'liveStates','liveVariants');if(liveStates!==undefined&&typeof liveStates!=='boolean')bad('liveStates must be boolean.');
     const themes=s.themes==null?null:list(s.themes,'screen themes').map(t=>choice(t,['light','dark'],'theme'));
     if(themes&&(!themes.length||new Set(themes).size!==themes.length))bad('Screen themes must be unique and nonempty.');
     const surface = s.surface == null ? null : choice(s.surface,SURFACES,'screen surface');
@@ -138,40 +192,87 @@ export function validateManifest(input) {
     const source = sourcePath(s.source, renderer);
     const supported = references(s.devices, deviceMap, 'screen device');
     if (!supported.length) bad('Screen requires at least one supported device.');
-    const variants = entries(s.variants, 'variants', value => {
-      const v = obj(value, 'variant'); const kind = choice(v.kind, KINDS, 'variant kind, expected '+KINDS.join(', ')); const status = choice(v.status, ['implemented', 'unhandled'], 'variant status');
+    const variants = entries(aliased(s,'states','variants'), 'states', value => {
+      const v = obj(value, 'variant'); const kind = choice(v.kind, KINDS, 'state kind, expected '+KINDS.join(', ')); const status = choice(v.status, ['implemented', 'unhandled'], 'state status');
       const override = sourcePath(v.source, renderer);
-      if (status === 'implemented' && !(override || source)) bad('Implemented variant requires a source.');
-      return { id: id(v.id, 'variant'), name: str(v.name, 'variant name'), kind, status, ...(v.fixture !== undefined && { fixture: obj(v.fixture, 'fixture') }), ...(override && {source:override}) };
+      if (status === 'implemented' && !(override || source)) bad('Implemented state requires a source.');
+      if(v.suggestion!=null)legacyProposals.push({...v.suggestion,screen:s.id,state:v.id});
+      return { id: id(v.id, 'variant'), name: str(v.name, 'state name'), kind, status, ...(v.fixture !== undefined && { fixture: obj(v.fixture, 'fixture') }), ...(override && {source:override}) };
     });
     unique(variants, 'variant');
-    if (!variants.some(v => v.id === 'default' && v.kind === 'default')) bad('Screen requires the canonical default variant (id and kind default).');
+    if (!variants.some(v => v.id === 'default' && v.kind === 'default')) bad('Screen requires the canonical default state (id and kind default).');
     const variantNames = new Set();
     for (const v of variants) {
       const key = v.name.toLowerCase();
-      if (variantNames.has(key)) bad(`Duplicate variant name: ${v.name}.`);
+      if (variantNames.has(key)) bad(`Duplicate state name: ${v.name}.`);
       variantNames.add(key);
     }
     const actions = list(s.actions ?? [], 'actions').map(value => { const a = obj(value, 'action'); return { id:id(a.id, 'action'), name:str(a.name, 'action name') }; });
     unique(actions, 'action');
-    return { id:id(s.id, 'screen'), name:str(s.name, 'screen name'), source, renderer, devices:supported, variants, actions,...(surface&&{surface}),...(s.liveVariants!==undefined&&{liveVariants:s.liveVariants}),...(themes&&{themes}) };
+    return { id:id(s.id, 'screen'), name:str(s.name, 'screen name'), source, renderer, devices:supported, variants, actions,...(surface&&{surface}),...(liveStates!==undefined&&{liveVariants:liveStates}),...(themes&&{themes}) };
   });
   const screenMap = unique(screens, 'screen');
+  const proposalKeys=new Set(),proposals=[];
+  for(const input of [...list(raw.proposals??[],'proposals'),...legacyProposals]){
+    const p=obj(input,'proposal'),screen=reference(screenMap,p.screen,'proposal screen'),state=id(aliased(p,'state','variant'),'proposal state');
+    if(!screenMap.get(screen).variants.some(v=>v.id===state))bad('Unknown proposal state: '+state);
+    const key=screen+'/'+state;if(proposalKeys.has(key))bad('Duplicate proposal for '+key);proposalKeys.add(key);
+    const proposal={screen,state,decision:choice(p.decision??'pending',['pending','approved','rejected'],'proposal decision')};
+    if(p.acknowledged!=null){if(typeof p.acknowledged!=='boolean')bad('Invalid proposal acknowledgment.');proposal.acknowledged=p.acknowledged;}
+    if(p.revision!=null)proposal.revision=id(p.revision,'proposal revision');
+    for(const field of ['proposal','note'])if(p[field]!=null)proposal[field]=str(p[field],'proposal '+field,2000);
+    if(proposal.note&&countCommentWords(proposal.note)>COMMENT_WORD_LIMIT)bad('Proposal comment exceeds '+COMMENT_WORD_LIMIT+' words.');
+    if(proposal.decision!=='pending'){
+      const scope=proposalScope(proposal);
+      if(p.reviewedScope!=null && p.reviewedScope!==scope){
+        proposal.decision='pending';
+        proposal.acknowledged=false;
+      }else if(proposal.proposal)proposal.reviewedScope=scope;
+    }
+    // Keep a copy of the last reviewed wording so direct file edits also retain history.
+    const history=list(p.history??[],'decision history').map(item=>decisionRecord(obj(item,'prior review')));
+    const last=p.lastDecision&&decisionRecord(obj(p.lastDecision,'last review'));
+    const current=decisionRecord(proposal);
+    if(last&&!isDeepStrictEqual(last,current))history.push(last);
+    if(history.length)proposal.history=history;
+    if(proposal.decision!=='pending'||proposal.note)proposal.lastDecision=current;
+    if(p.deferred!=null&&typeof p.deferred!=='boolean')bad('Invalid proposal deferral.');
+    if(proposal.acknowledged){
+      const token=reviewRevision(proposal);
+      const unfinished=proposal.decision==='approved'&&screenMap.get(screen).variants.find(v=>v.id===state).status==='unhandled';
+      const changed=p.acknowledgedRevision!=null&&p.acknowledgedRevision!==token||last&&!isDeepStrictEqual(last,current);
+      if(proposal.decision==='pending'||changed||unfinished!==!!p.deferred)proposal.acknowledged=false;
+      else{
+        proposal.acknowledgedRevision=token;
+        if(p.deferred===true)proposal.deferred=true;
+      }
+    }
+    proposals.push(proposal);
+  }
   const graph = validateGraph(raw,screenMap);
   let boards=null;
   if(raw.boards!=null){
     if(graph.nodes.length||graph.edges.length||graph.flows.length||graph.annotations?.length)bad('Board workspaces must leave root graph arrays empty.');
     boards=entries(raw.boards, 'boards', value =>{
-      const board=obj(value,'board');
-      return {id:id(board.id,'board'),name:str(board.name,'board name'),...validateGraph(board,screenMap)};
+      const board=obj(value,'board'),scope=board.devices==null?null:references(board.devices,deviceMap,'canvas devices'),graph=validateGraph(board,screenMap);
+      if(scope&&(!scope.length||graph.nodes.some(n=>!scope.includes(n.device))))bad('Canvas devices must include every placed preview device.');
+      return {id:id(board.id,'board'),name:str(board.name,'board name'),...(scope&&{devices:scope}),...graph};
     });
     if(!boards.length)bad('Choose at least one board.');
     unique(boards,'board');
     const names=new Set();
     for(const board of boards){const name=board.name.toLowerCase();if(names.has(name))bad(`Duplicate board name: ${board.name}.`);names.add(name);}
   }
+  for(const board of boards??[graph])for(const a of board.annotations??[]){
+    const seen=new Set();
+    for(const l of a.links??[]){
+      const key=l.screen+'/'+l.state;
+      if(!proposalKeys.has(key)||seen.has(key))bad('Missing or duplicate proposal link '+key);
+      seen.add(key);
+    }
+  }
   const tweaks = raw.tweaks == null ? null : validateTweaks(raw.tweaks,screenMap);
-  return {version:1,name:str(raw.name,'project name'),platform,...(product&&{product}),devices,screens,...graph,...(boards && {boards}),...(tweaks && {tweaks})};
+  return {version:1,name:str(raw.name,'project name'),platform,...(product&&{product}),devices,screens,...(proposals.length&&{proposals}),...graph,...(boards && {boards}),...(tweaks && {tweaks})};
 }
 
 export async function manifestFilename(root) {
@@ -193,11 +294,26 @@ export async function projectSnapshot(root) {
   const bytes = await manifestBytes(root);
   return {manifest:parseManifest(bytes),tag:contentTag(bytes)};
 }
-const serialize = manifest => JSON.stringify(manifest,null,2)+'\n';
+const storedNodes=nodes=>nodes.map(({variant,...node})=>({...node,state:variant}));
+const serialize = manifest => JSON.stringify({...manifest,
+  screens:manifest.screens.map(({variants,liveVariants,...screen})=>({...screen,states:variants,...(liveVariants!==undefined&&{liveStates:liveVariants})})),
+  nodes:storedNodes(manifest.nodes),
+  ...(manifest.boards&&{boards:manifest.boards.map(board=>({...board,nodes:storedNodes(board.nodes)}))}),
+  ...(manifest.tweaks&&{tweaks:manifest.tweaks.map(({variants,...tweak})=>({...tweak,...(variants&&{states:variants})}))})
+},null,2)+'\n';
 export const savedTag = manifest => contentTag(serialize(manifest));
 
 export async function writeManifest(root, input, expectedTag) {
   const manifest = validateManifest(input);
+  // Keep existing legacy approvals readable without creating new blank approvals.
+  const blank=manifest.proposals?.filter(p=>p.decision==='approved'&&!p.proposal);
+  if(blank?.length){
+    const previous=await readManifest(root);
+    for(const p of blank){
+      const prior=proposalFor(previous,p.screen,p.state);
+      if(prior?.decision!=='approved'||prior.proposal)bad('Approval requires a proposal description.');
+    }
+  }
   const filename=await manifestFilename(root);
   const file = path.join(root,filename), tmp = `${file}.${randomUUID()}.tmp`;
   const check = bytes => {
@@ -236,7 +352,7 @@ export function resolveRender(manifest, screenId, variantId, deviceId, requested
   if(requestedTheme!=null&&!['light','dark'].includes(requestedTheme))return null;
   const theme=screen.themes?.includes(requestedTheme)?requestedTheme:screen.themes?.[0];
   const allowedVariants=liveVariants?screen.variants.filter(v=>v.status==='implemented'&&(v.source??screen.source)===source).map(v=>({id:v.id,fixture:v.fixture??{}})):theme?[{id:variant.id,fixture:variant.fixture??{}}]:[];
-  return {source,renderer:screen.renderer,liveVariants,allowedVariants,allowedThemes:screen.themes,context:{screen:screen.id,variant:variant.id,device:deviceId,viewport:{width:device.width,height:device.height},surface:surfaceFor(manifest,screen),...(theme&&{theme}),fixture:variant.fixture ?? {},...(manifest.tweaks?.length && {tweaks:manifest.tweaks})}};
+  return {source,renderer:screen.renderer,liveVariants,allowedVariants,allowedThemes:screen.themes,context:{screen:screen.id,variant:variant.id,device:deviceId,viewport:{width:device.width,height:device.height},...(presetFor(device)&&{deviceProfile:presetFor(device)}),surface:surfaceFor(manifest,screen),...(theme&&{theme}),fixture:variant.fixture ?? {},...(manifest.tweaks?.length && {tweaks:manifest.tweaks})}};
 }
 
 // A route-entry hint is transient and only resolves a declared cross-screen edge in the selected board.
@@ -244,7 +360,7 @@ export function resolveRouteEntry(manifest, context, query) {
   if(!manifest||!context)return null;
   const boardId=query.get('entryBoard'),fromNodeId=query.get('entryFromNode'),toNodeId=query.get('entryToNode'),fromScreen=query.get('entryFrom'),action=query.get('entryAction');
   if(!boardId||!fromNodeId||!toNodeId||!fromScreen||!action)return null;
-  const board=manifest.boards?manifest.boards.find(b=>b.id===boardId):boardId==='version-1'?manifest:null;
+  const board=manifest.boards?manifest.boards.find(b=>b.id===boardId):boardId===SINGLE_CANVAS.id?manifest:null;
   if(!board)return null;
   const from=board.nodes.find(n=>n.id===fromNodeId),to=board.nodes.find(n=>n.id===toNodeId);
   if(!from||!to||from.screen!==fromScreen||from.screen===to.screen||from.device!==context.device||to.screen!==context.screen||to.variant!==context.variant||to.device!==context.device)return null;

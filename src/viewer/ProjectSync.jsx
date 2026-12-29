@@ -22,8 +22,13 @@ export function useProjectSync(initialTag, onExternal, busy) {
   const queue = useRef(Promise.resolve());
   const draft = useRef(null);
   const refreshNeeded = useRef(false);
+  const [stale, setStale] = useState(false);
   const [conflict, setConflict] = useState(null);
   const [saving, setSaving] = useState(false);
+  // The watch loop is long-lived. Resume the current thread after a clean
+  // external refresh, even if it was opened after the loop started.
+  const external=useRef(onExternal);
+  external.current=onExternal;
   const isBusy = useRef();
   isBusy.current = busy;
 
@@ -52,20 +57,29 @@ export function useProjectSync(initialTag, onExternal, busy) {
 
   async function refresh(changed) {
     if (changed) refreshNeeded.current = true;
-    if (!refreshNeeded.current || writes.current || draft.current || isBusy.current()) return;
+    if (!refreshNeeded.current || writes.current || draft.current || (!changed && isBusy.current())) return;
     const base = tag.current;
     const response = await fetch(endpoint, {cache:'no-store'});
     if (!response.ok) return;
     const incoming = response.headers.get('ETag');
+    // A new revision can arrive mid-comment. Notify the open editor without
+    // replacing its input or advancing the tag used by conditional writes.
+    if (base !== tag.current || writes.current || draft.current) return;
+    setStale(incoming !== base);
+    if (isBusy.current()) return;
     const project = incoming !== base ? await response.json() : null;
     if (base !== tag.current || writes.current || draft.current || isBusy.current()) return;
     refreshNeeded.current = false;
-    if (project) onExternal(project,incoming);
+    if (project) external.current(project,incoming);
   }
-  return {persist, refresh, saving, conflict};
+  return {persist, refresh, saving, conflict, stale, tag};
 }
 
-export function ProjectConflict({draft}) {
+export function ProjectConflict({draft,inline=false}) {
+  const panel=useRef(null);
+  React.useLayoutEffect(()=>{
+    if(inline)panel.current?.scrollIntoView({block:'nearest'});
+  },[inline]);
   function download() {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)+'\n'],{type:'application/json'}));
@@ -73,7 +87,7 @@ export function ProjectConflict({draft}) {
     link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),1000);
   }
-  return <div className="ul-watch-error ul-project-conflict" role="alert">
+  return <div ref={panel} className={inline?"ul-review-conflict":"ul-watch-error ul-project-conflict"} role="alert">
     <b>Project changed on disk</b>
     <span>Saving paused. Download your unsaved edits before discarding them.</span>
     <button type="button" onClick={download}>Download edits</button>

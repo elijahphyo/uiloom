@@ -85,9 +85,33 @@ export function installAnnotationBridge(){
     }
     return {rows,truncated:limited||stack.length>0};
   }
+  function locate(saved){
+    try{
+      if(!saved||typeof saved.selector!=='string'||saved.selector.length>512)return null;
+      const matches=document.querySelectorAll(saved.selector);
+      if(matches.length!==1)return null;
+      const el=matches[0],current=identify(el);
+      if(!current.rect||current.tag!==saved.tag||current.component!==saved.component||current.text!==saved.text)return null;
+      // A row number cannot distinguish two identical controls after a reorder.
+      if(!stable(el)&&saved.selector.includes(':nth-of-type')){
+        if(!saved.text)return null;
+        let count=0;
+        for(const candidate of document.getElementsByTagName(saved.tag)){
+          const peer=identify(candidate);
+          if(peer.text===saved.text&&peer.component===saved.component&&++count>1)return null;
+        }
+      }
+      return current;
+    }catch{return null}
+  }
   window.addEventListener('message',event=>{
     const data=event.data;
     if(event.source!==window.parent||event.origin!==location.origin||typeof data?.requestId!=='string'||data.requestId.length>80)return;
+    if(data.type==='uiloom:locate-elements'){
+      if(Array.isArray(data.targets)&&data.targets.length<=64)
+        window.parent.postMessage({type:'uiloom:elements-located',requestId:data.requestId,targets:data.targets.map(locate)},event.origin);
+      return;
+    }
     if(data.type==='uiloom:inspect-elements'){
       let tree={rows:[],truncated:false};
       try{tree=collectHierarchy()}catch{}
@@ -97,8 +121,15 @@ export function installAnnotationBridge(){
     if(![data.x,data.y].every(v=>Number.isFinite(v)&&v>=0&&v<=1))return;
     const x=Math.min(innerWidth-1,Math.max(0,data.x*innerWidth)),y=Math.min(innerHeight-1,Math.max(0,data.y*innerHeight));
     const element=document.elementFromPoint(x,y);
-    let target=null;
-    try{if(element)target=identify(element)}catch{}
-    window.parent.postMessage({type:'uiloom:element-inspected',requestId:data.requestId,target},event.origin);
+    const choices=[];
+    try{
+      const control=element?.closest('button,a[href],input,select,textarea,label,summary,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="switch"]');
+      for(const el of new Set([control,element,(control??element)?.parentElement])){
+        if(!el||el===document.body||el===document.documentElement||el.matches('div:is(#root,#app,#__next,#app-root)'))continue;
+        const target=identify(el);
+        if(target.rect)choices.push(target);
+      }
+    }catch{}
+    window.parent.postMessage({type:'uiloom:element-inspected',requestId:data.requestId,target:choices[0]??null,choices},event.origin);
   });
 }

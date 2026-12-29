@@ -24,9 +24,9 @@ export function WorkspaceSettings({initialSection,manifest,snap,setSnap,dock,set
   <div className="ul-settings-nav" role="tablist" aria-label="Settings sections">{sections.map(([id,label],i)=><button key={id} id={'settings-tab-'+id} type="button" role="tab" aria-controls={'settings-panel-'+id} aria-selected={section===id} tabIndex={section===id?0:-1} onClick={()=>setSection(id)} onKeyDown={e=>navigate(e,i)}>{label}</button>)}</div>
   <div className="ul-settings-content">
    <div id="settings-panel-project" role="tabpanel" aria-labelledby="settings-tab-project" hidden={section!=='project'}>
-    <h3>Project</h3><p className="ul-settings-intro">Manage the shared project identity, product type and supported viewports.</p>
+    <h3>Project</h3><p className="ul-settings-intro">Manage the shared project identity and product type. Device support is managed in Canvas settings.</p>
     {identity&&<div className="ul-settings-intro"><p>Project ID <code>{identity.id}</code> <button type="button" onClick={()=>navigator.clipboard.writeText(identity.id).then(()=>setCopied(true)).catch(()=>{})}>{copied?'Copied':'Copy'}</button></p><p>Location: {identity.location}</p></div>}
-    <WorkspaceSetupForm initial={manifest} onSubmit={onSubmit}/>
+    <WorkspaceSetupForm initial={manifest} scope="project" onSubmit={onSubmit}/>
    </div>
    <div id="settings-panel-preferences" role="tabpanel" aria-labelledby="settings-tab-preferences" hidden={section!=='preferences'}>
     <h3>Preferences</h3><p className="ul-settings-intro">Changes are saved in this browser and apply immediately.</p>

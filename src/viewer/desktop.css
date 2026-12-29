@@ -1,0 +1,243 @@
+/* Desktop app controls. Keep device mockups and the graph in their own coordinate systems. */
+.ul-workspace {
+  --ui-chrome-text:#eef2f8;
+  --ui-chrome-muted:#b4bfce;
+  --ui-chrome-surface:#222831;
+  --ui-chrome-nested:#191f28;
+  --ui-chrome-hover:#343e4c;
+  --ui-chrome-border:#404a59;
+  --ui-chrome-field:#768599;
+  --ui-chrome-active:#324c72;
+  --ui-chrome-action:#3264ae;
+  --ui-chrome-focus:#9acbff;
+  --ul-active:var(--ui-chrome-active);
+  --ul-glass-surface:rgb(34 40 49 / 96%);
+  --ul-glass-raised:#262e39;
+  --left-sheet-width:clamp(268px,21vw,320px);
+  --right-sheet-width:clamp(284px,22vw,344px);
+  --left-dock:var(--space-4);
+  --right-dock:var(--space-4);
+  font:400 var(--type-label)/var(--leading-ui) var(--font-ui);
+  color:var(--ui-chrome-text);
+  font-synthesis:none;
+}
+.ul-workspace.ul-left-open{--left-dock:calc(var(--left-sheet-width) + var(--space-4))}
+.ul-workspace.ul-right-open{--right-dock:calc(var(--right-sheet-width) + var(--space-4))}
+.ul-workspace :is(.ul-sheet,.ul-modal section,.ul-chrome-select,.ul-feedback,.ul-annotation-popover,.ul-update-notice){font-family:var(--font-ui)}
+.ul-workspace :is(.ul-modal section,.ul-settings,.ul-sheet,.ul-tree,.ul-feedback-list,.ul-assets-list,.ul-elements-scroll,.ul-annotation-popover) {
+  scroll-padding-block:var(--space-3);
+  overscroll-behavior:contain;
+}
+.ul-workspace :is(.ul-modal,.ul-sheet,.ul-feedback,.ul-annotation-popover,.ul-update-notice,.ul-release-notes) :is(p,small,h2,h3,label,strong) {
+  overflow-wrap:anywhere;
+}
+.ul-workspace :is(.ul-modal,.ul-feedback,.ul-annotation-popover,.ul-update-notice) p { line-height:var(--leading-copy) }
+.ul-workspace :is(.ul-feedback,.ul-annotation-popover,.ul-modal,.ul-sheet,.ul-docks,.ul-top) button {
+  font-weight:500;
+}
+.ul-workspace :is(.ul-feedback,.ul-annotation-popover,.ul-modal,.ul-sheet,.ul-docks,.ul-top) button:is([aria-pressed=true],[aria-selected=true],.ul-primary){
+  font-weight:600;
+}
+.ul-workspace :is(.ul-sheet,.ul-feedback,.ul-annotation-popover,.ul-modal,.ul-mood-tools,.ul-update-notice) button {
+  min-inline-size:var(--target-dense);
+  min-block-size:var(--target-dense);
+}
+.ul-workspace :is(.ul-feedback,.ul-annotation-popover,.ul-modal,.ul-tweaks,.ul-settings,.ul-setup-form,.ul-update-notice) :is(input:not([type=range],[type=checkbox],[type=hidden],[type=radio],[type=color]),textarea,select,.ul-chrome-select) {
+  font:400 var(--type-ui)/var(--leading-ui) var(--font-ui);
+  min-block-size:var(--target-tool);
+  border:1px solid var(--ui-chrome-field);
+  border-radius:var(--radius-control);
+  background-color:var(--ui-chrome-nested);
+  color:var(--ui-chrome-text);
+  min-inline-size:0;
+  max-inline-size:100%;
+}
+.ul-workspace :is(input,textarea)::placeholder{color:var(--ui-chrome-muted);opacity:1}
+.ul-workspace .ul-modal section>header h2{font-size:var(--type-heading);line-height:1.25;letter-spacing:-.015em}
+.ul-workspace :is(.ul-modal .ul-settings-intro,.ul-suggestion-review p,.ul-update-status,.ul-release-notes p){font-size:var(--type-ui)}
+.ul-workspace :is(.ul-annotation-popover,.ul-feedback,.ul-update-notice,.ul-modal section){border-radius:var(--radius-panel)}
+.ul-workspace .ul-annotation-popover,.ul-workspace .ul-feedback{padding:var(--space-4);font-size:var(--type-label)}
+.ul-workspace .ul-feedback h2,.ul-workspace .ul-annotation-popover h2,.ul-workspace .ul-sheet>header h2{font-size:var(--type-body);font-weight:650}
+.ul-workspace .ul-feedback-row button:first-of-type,.ul-workspace .ul-annotation-popover .ul-note-event p{font-size:var(--type-ui);line-height:var(--leading-copy)}
+.ul-workspace .ul-feedback-row button:first-of-type small{font-size:var(--type-caption)}
+.ul-workspace .ul-feedback-row button:first-of-type b{font-size:var(--type-label)}
+.ul-workspace :is(.ul-annotation-actions,.ul-feedback-tabs,.ul-annotation-form,.ul-suggestion-review,.ul-update-actions) button{min-height:var(--target-tool)}
+.ul-workspace .ul-annotation-actions{gap:var(--gap-icon)}
+.ul-workspace :is(.ul-annotation-handoff,.ul-annotation-actions,.ul-modal,.ul-sheet,.ul-update-actions) button.ul-primary {
+  color:white;
+  background:var(--ui-chrome-action);
+  min-height:36px;
+  padding:var(--space-2) var(--space-4);
+  white-space:normal;
+}
+.ul-workspace :is(.ul-annotation-handoff,.ul-annotation-actions,.ul-modal,.ul-sheet,.ul-update-actions) button.ul-primary:hover:not(:disabled){background:#386db8;color:white}
+.ul-workspace .ul-sheet :is(.ul-project-label button,.ul-tree-screen,.ul-tree-variant,.ul-element-choice,.ul-asset-entry){font-size:var(--type-label)}
+.ul-workspace .ul-project-panel .ul-tree-screen{font-weight:650;font-size:var(--type-ui)}
+.ul-workspace .ul-project-panel :is(.ul-element-choice,.ul-tree-variant) {font-weight:450}
+.ul-workspace .ul-project-panel :is(.ul-element-choice,.ul-tree-variant)[aria-pressed=true] {font-weight:600}
+.ul-workspace .ul-elements-heading h3,.ul-workspace .ul-screen-tree-heading h3 {font-size:var(--type-label)}
+.ul-workspace .ul-element-toggle,.ul-workspace .ul-element-indent{width:var(--target-dense)}
+.ul-workspace button.ul-annotation-pin{width:var(--target-dense);height:var(--target-dense)}
+.ul-workspace .ul-top .ul-chip,.ul-workspace .ul-docks{border-radius:var(--radius-panel)}
+.ul-workspace .ul-top .ul-chip{min-height:40px}
+.ul-workspace .ul-docks{bottom:var(--space-2)}
+.ul-workspace .ul-top .ul-modes button{padding-inline:var(--space-3)}
+.ul-workspace .ul-top :is(.ul-modes,.ul-control-group) button,.ul-workspace .ul-docks .ul-dock button{min-height:var(--target-tool)}
+.ul-workspace .ul-top .ul-actionbar .ul-device-picker{min-width:0;width:clamp(144px,12vw,192px)}
+.ul-workspace :is(.ul-top,.ul-docks,.ul-sheet,.ul-settings,.ul-feedback) button:is([aria-pressed=true],[aria-selected=true]):not(.ul-primary){
+  color:#f4f8ff;
+  background:var(--ui-chrome-active);
+  box-shadow:inset 0 0 0 1px #7497c6;
+}
+/* Give the contextual actions their intrinsic width before centering the modes.
+   The canvas toolbar algorithm can still nudge the strip to clear both rails. */
+@media(min-width:1200px){
+  .ul-workspace:not(.ul-moodboard):not(.ul-prototype) .ul-top{
+    grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);
+    column-gap:var(--gap-related);
+  }
+  .ul-workspace:not(.ul-prototype) .ul-top .ul-actionbar{width:max-content}
+}
+@media(max-width:1199px){
+  .ul-workspace .ul-top .ul-modes button{padding-inline:var(--space-2)}
+  .ul-workspace .ul-top .ul-control-group{padding-inline:0}
+  .ul-workspace.ul-left-open.ul-right-open .ul-docks .ul-dock{padding-inline:0}
+  .ul-workspace.ul-left-open.ul-right-open .ul-docks .ul-dock button{min-width:28px}
+  .ul-workspace.ul-left-open.ul-right-open .ul-docks .ul-dock button[aria-label="Feedback"]{padding-inline:var(--space-1)}
+}
+.ul-workspace :is(button,input,select,textarea,a,summary,[tabindex]):focus-visible,
+.ul-chrome-popover [role=option].is-active{
+  outline:2px solid var(--ui-chrome-focus,#9acbff);
+  outline-offset:-2px;
+}
+.ul-workspace :is(.ul-feedback,.ul-modal,.ul-annotation-popover,.ul-settings,.ul-update-notice) :is(input,textarea,select):focus-visible{outline-offset:2px}
+.ul-workspace :is(.ul-sheet,.ul-modal,.ul-annotation-popover,.ul-feedback) :is(input[type=checkbox],input[type=radio]){accent-color:#92bdf9}
+.ul-workspace button.ul-annotation-pin:focus-visible{outline:2px solid #142032;outline-offset:-4px}
+@media(prefers-reduced-motion:reduce){
+  .ul-workspace *,.ul-workspace *::before,.ul-workspace *::after,.ul-chrome-tooltip,.ul-chrome-popover {
+    transition:none!important;
+    animation:none!important;
+    scroll-behavior:auto!important;
+  }
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+  .ul-workspace :is(.ul-chip,.ul-sheet,.ul-docks,.ul-modal section,.ul-feedback){backdrop-filter:none;background:var(--ui-chrome-surface)}
+}
+@media(forced-colors:active){
+  .ul-workspace button,.ul-chrome-popover { border:1px solid ButtonText }
+  .ul-workspace :is([aria-selected=true],[aria-pressed=true],[aria-current=true]) { border:2px solid Highlight }
+  .ul-workspace :focus-visible{outline:2px solid Highlight!important}
+}
+
+.ul-workspace .ul-modal section.ul-create-project {width:min(480px,100%);padding:var(--space-6)}
+.ul-create-project h1 {margin:0 0 var(--space-5);font-size:var(--type-heading);line-height:1.25;letter-spacing:-.015em}
+.ul-create-project .ul-setup-form {gap:var(--gap-field)}
+.ul-create-project .ul-setup-form :is(label,h3){font-size:var(--type-ui);font-weight:600}
+.ul-create-project .ul-setup-form p[role=status]{margin:0;font-size:var(--type-label);color:var(--ui-chrome-muted)}
+.ul-workspace .ul-create-project .ul-setup-products button{min-height:var(--target-tool)}
+.ul-workspace .ul-create-project button.ul-primary{min-height:var(--target-action)}
+.ul-workspace .ul-setup-form input[aria-invalid=true]{border-color:#f69d9d}
+.ul-workspace .ul-sheet :is(.ul-asset-row,.ul-tree-variant,.ul-element-choice) {line-height:var(--leading-ui)}
+.ul-workspace .ul-modal .ul-suggestion-review h3{font-size:var(--type-ui)}
+.ul-workspace .ul-modal section :is(.ul-suggestion-heading small,.ul-suggestion-comment small){font-size:var(--type-caption)}
+
+/* Keep the project button usable when both Prototype inspectors are open. */
+.ul-workspace.ul-prototype .ul-top .ul-compact-leading,
+.ul-workspace.ul-prototype .ul-top .ul-project-label { flex-shrink:0;min-width:max-content }
+@media(min-width:1200px){
+  .ul-workspace.ul-prototype.ul-right-open .ul-top {
+    grid-template-columns:minmax(max-content,1fr) auto minmax(0,1fr);
+  }
+}
+.ul-workspace .ul-project-panel .ul-explorer-sections { flex-wrap:wrap;overflow:visible }
+.ul-workspace .ul-shortcuts>div { flex-wrap:wrap }
+.ul-workspace #shortcut-warning { flex:1 0 100%;margin:var(--space-2) 0 0;color:#ffb8b2;font-size:var(--type-label) }
+.ul-workspace .ul-mood-hint { color:var(--ui-chrome-muted);background:var(--ui-chrome-surface);padding:var(--space-1) var(--space-2);border-radius:var(--radius-control) }
+.ul-workspace .ul-feedback { width:min(22.5rem,calc(100vw - var(--space-6)));container:inbox / inline-size }
+.ul-feedback-content,.ul-feedback-main{display:flex;flex-direction:column;gap:var(--gap-related);min-width:0;min-height:0;flex:1}
+@container inbox (min-width: 580px){
+  .ul-feedback-content:has(.ul-annotation-handoff){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap-group)}
+  .ul-feedback-content .ul-annotation-handoff{align-self:start;border-top:0;border-left:1px solid var(--ui-chrome-border);padding:0 0 0 var(--gap-group)}
+  .ul-feedback-content .ul-feedback-tabs button{padding-inline:var(--space-1);flex:1 0 max-content}
+}
+.ul-workspace .ul-feedback-tools,.ul-workspace .ul-feedback-tabs {flex-wrap:wrap}
+.ul-workspace .ul-feedback-tools input {flex:1 1 10em}
+.ul-workspace .ul-feedback-list {min-height:min(6em,20vh)}
+.ul-workspace .ul-feedback-content {grid-template-rows:minmax(0,1fr)}
+.ul-workspace .ul-feedback-main> :not(.ul-feedback-list){flex:none}
+.ul-workspace .ul-feedback .ul-annotation-handoff {flex:none}
+.ul-workspace .ul-suggestion-heading {flex-wrap:wrap}
+.ul-workspace .ul-suggestion-heading small {white-space:normal}
+.ul-workspace .ul-annotation-target-summary details small {white-space:normal}
+@media(forced-colors:active){
+  .ul-workspace .ul-mood-hint{background:Canvas;color:CanvasText}
+}
+
+.ul-workspace .ul-empty-workspace{
+  position:absolute;z-index:4;inset:var(--ul-chrome-top,64px) var(--right-dock) var(--space-24) var(--left-dock);
+  width:min(26rem,calc(100% - var(--right-dock) - var(--left-dock)));height:fit-content;max-height:calc(100% - var(--ul-chrome-top,64px) - var(--space-24));
+  margin:auto;overflow:auto;padding:var(--space-6);border:1px solid var(--ui-chrome-border);
+  border-radius:var(--radius-panel);background:var(--ui-chrome-surface);text-align:center;user-select:text
+}
+.ul-empty-workspace h2,.ul-load-error h1{font-size:var(--type-heading);margin:0}
+.ul-empty-workspace p,.ul-load-error p{font-size:var(--type-ui);line-height:var(--leading-copy);margin:var(--space-3) 0}
+.ul-empty-workspace details{margin-top:var(--space-4);color:var(--ui-chrome-muted)}
+.ul-empty-workspace summary{cursor:pointer}
+.ul-empty-workspace textarea{width:100%;min-height:8em}
+.ul-load-details{user-select:text;overflow-wrap:anywhere;padding:var(--space-3);background:var(--ui-chrome-nested);border-radius:var(--radius-control)}
+.ul-workspace :is(.ul-empty-workspace,.ul-load-error) button.ul-primary{min-height:var(--target-action);background:#3264ae;color:white;padding-inline:var(--space-4)}
+
+/* Review controls stay within the available desktop work area. */
+.ul-feedback-probe {position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;border:0}
+.ul-workspace .ul-feedback-content {overflow:auto}
+.ul-workspace .ul-feedback-main {overflow:auto}
+.ul-workspace .ul-feedback-tabs button {min-width:max-content}
+.ul-workspace .ul-feedback .ul-annotation-handoff {
+  max-height:48%;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
+}
+.ul-workspace .ul-feedback .ul-annotation-handoff select {width:100%}
+.ul-workspace .ul-feedback .ul-annotation-handoff textarea {width:100%;min-height:var(--space-16)}
+.ul-workspace .ul-handoff-block,.ul-workspace .ul-blockers {
+  color:var(--ui-chrome-muted);font-size:var(--type-caption);line-height:var(--leading-copy);overflow-wrap:anywhere
+}
+.ul-workspace .ul-blockers>div {max-height:12vh;overflow:auto}
+.ul-workspace .ul-blockers summary {cursor:pointer;padding-block:var(--space-1)}
+.ul-workspace .ul-handoff-block button {width:auto;text-decoration:underline}
+.ul-workspace .ul-discard-draft,.ul-workspace .ul-review-conflict,.ul-workspace .ul-draft-compare,.ul-workspace .ul-feedback-empty {
+  display:grid;gap:var(--gap-related);min-width:0;padding:var(--space-2);white-space:normal;overflow-wrap:anywhere
+}
+.ul-workspace .ul-feedback-empty p {margin:var(--space-2) 0;color:var(--ui-chrome-muted)}
+.ul-workspace .ul-review-conflict,.ul-workspace .ul-draft-compare {
+  padding:var(--space-3);border:1px solid var(--ui-chrome-border);border-radius:var(--radius-control);
+  background:var(--ui-chrome-surface);scroll-margin-top:var(--space-16)
+}
+.ul-workspace .ul-review-conflict button,.ul-workspace .ul-draft-compare button {white-space:normal;height:auto}
+.ul-workspace .ul-draft-compare textarea {width:100%;min-width:0}
+.ul-workspace .ul-feedback-row>.ul-draft-compare {flex:1;user-select:text}
+.ul-workspace .ul-annotation-popover-head {
+  position:sticky;top:calc(-1 * var(--space-4));z-index:1;
+  background:var(--ui-chrome-surface);padding-top:var(--space-3);margin-top:calc(-1 * var(--space-3))
+}
+.ul-workspace .ul-note-state {flex-wrap:wrap;column-gap:var(--gap-related)}
+.ul-workspace .ul-note-state small {flex-shrink:0;max-width:100%;overflow-wrap:normal}
+.ul-workspace .ul-annotation-popover :is(button,textarea,select,summary) {scroll-margin-block:var(--space-12)}
+.ul-workspace .ul-note-match {outline:2px solid #9ac4fc;outline-offset:2px;border-radius:var(--radius-control)}
+.ul-workspace .ul-nearby-notes {
+  position:fixed;z-index:29;display:grid;gap:var(--gap-icon);overflow:auto;overscroll-behavior:contain;
+  width:min(20rem,calc(100vw - var(--space-6)));padding:var(--space-2);background:var(--ui-chrome-surface);
+  border:1px solid var(--ui-chrome-border);box-shadow:0 8px 24px #0005;border-radius:var(--radius-panel)
+}
+.ul-workspace .ul-nearby-notes button {
+  display:grid;text-align:left;justify-content:stretch;height:auto;gap:var(--gap-icon);min-width:0;white-space:normal;
+  padding:var(--space-2);font-size:var(--type-label);overflow-wrap:anywhere
+}
+.ul-workspace .ul-nearby-notes span {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ul-workspace .ul-proposal-preview {display:flex;align-items:center;gap:var(--gap-related);flex-wrap:wrap}
+.ul-workspace :is(.ul-proposal-preview,.ul-draft-compare,.ul-feedback-empty) small,
+.ul-workspace .ul-feedback-main>small {color:var(--ui-chrome-muted);font-size:var(--type-caption);line-height:var(--leading-copy)}
+.ul-workspace .ul-proposal-return {padding:var(--space-1)}
+.ul-workspace .ul-suggestion-actions {grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
+.ul-workspace .ul-suggestion-review button {white-space:normal;height:auto}
+@container inbox (min-width: 580px){
+  .ul-workspace .ul-feedback .ul-annotation-handoff {max-height:100%}
+}

@@ -83,7 +83,7 @@ test('successful relaunch refreshes only initialized project guidance after serv
   assert.deepEqual(await replaceAndRelaunch(config,config.stage,config.candidate),{ok:true});
   const result=await(await fetch('http://127.0.0.1:'+config.port+'/__uiloom/update-status')).json();
   assert.equal(result.phase,'complete');assert.equal(result.projectGuidance,'updated');
-  const guidance=await readFile(agents,'utf8');assert.ok(guidance.startsWith(original));assert.match(guidance,/managed guidance v3/);
+  const guidance=await readFile(agents,'utf8');assert.ok(guidance.startsWith(original));assert.match(guidance,/managed guidance v4/);
   assert.equal(await readFile(config.file,'utf8'),'unchanged project');
 });
 

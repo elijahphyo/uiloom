@@ -44,7 +44,7 @@ test('v1 taxonomy, named variants and documentation agree',async()=>{
   const validated=validateManifest(m);
   assert.equal(resolveRender(validated,'app','case-empty','phone').context.variant,'case-empty');
   m.screens[0].variants[1].kind='offline';
-  assert.throws(()=>validateManifest(m),/screens\[app\].*variants\[open\].*variant kind/);
+  assert.throws(()=>validateManifest(m),/screens\[app\].*states\[open\].*state kind/);
 });
 
 test('selected output keeps its identity, scope, and layout across unrelated edits',()=>{

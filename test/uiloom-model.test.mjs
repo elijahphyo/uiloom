@@ -11,6 +11,27 @@ import { normalizeElementTree } from '../src/annotation-model.mjs';
 
 const fixture = () => ({version:1,name:'Fieldnotes',platform:'website',devices:[{id:'desktop',name:'Desktop',width:1440,height:900}], screens:[{id:'home',name:'Home',source:'screens/home.html',renderer:'html',devices:['desktop'],variants:[{id:'default',name:'Default',kind:'default',status:'implemented'},{id:'loading',name:'Loading',kind:'loading',status:'implemented',fixture:{status:'loading',label:'</script>'}},{id:'blocked',name:'Blocked',kind:'blocked',status:'unhandled'}],actions:[{id:'refresh',name:'Refresh'}]}],nodes:[{id:'a',screen:'home',variant:'default',device:'desktop',x:0,y:0,height:1800},{id:'b',screen:'home',variant:'loading',device:'desktop',x:1600,y:0}],edges:[{id:'edge-1',from:'a',action:'refresh',to:'b'}],flows:[{id:'f',name:'Refresh',start:'a',edges:['edge-1']}]});
 
+test('state aliases can agree but conflicting definitions fail before normalization', () => {
+  const input=fixture(), screen=input.screens[0];
+  screen.states=structuredClone(screen.variants);
+  screen.liveStates=screen.liveVariants=false;
+  input.nodes[0].state='default';
+  input.tweaks=[{key:'retry',label:'Retry',type:'event',screen:'home',states:['default'],variants:['default']}];
+  input.proposals=[{screen:'home',state:'blocked',variant:'blocked',proposal:'Explain missing access.'}];
+  assert.doesNotThrow(()=>validateManifest(input));
+  for(const change of [
+    doc=>doc.screens[0].variants.push({id:'lost',name:'Lost',kind:'custom',status:'unhandled'}),
+    doc=>doc.screens[0].liveVariants=true,
+    doc=>doc.nodes[0].variant='loading',
+    doc=>doc.tweaks[0].variants=['loading'],
+    doc=>doc.proposals[0].variant='loading',
+  ]){
+    const doc=structuredClone(input);
+    change(doc);
+    assert.throws(()=>validateManifest(doc),/Conflicting .* and .*Keep only/);
+  }
+});
+
 test('manifest allows legitimate fixtures, filters unhandled states and validates references', () => {
   const doc = validateManifest(fixture());
   assert.equal(doc.nodes[0].height,1800);
@@ -45,7 +66,7 @@ test('server reads and atomically persists the project, renders fixtures and rej
   const bridge=passive.match(/<script data-uiloom-preview-bridge>(.*?)<\/script>/s)[1];
   const parent={}, style={media:''}; let receive;
   let contextMenu;
-  vm.runInNewContext(bridge,{window:{parent,addEventListener:(event,fn)=>{assert.equal(event,'message');receive=fn;}},location:{origin},document:{getElementById:id=>id==='uiloom-preview-freeze'?style:null,addEventListener:(event,fn)=>{assert.equal(event,'contextmenu');contextMenu=fn;}}});
+  vm.runInNewContext(bridge,{getComputedStyle:()=>({fontSize:'16px'}),window:{parent,addEventListener:(event,fn)=>{assert.equal(event,'message');receive=fn;}},location:{origin},document:{getElementById:id=>id==='uiloom-preview-freeze'?style:null,addEventListener:(event,fn)=>{assert.equal(event,'contextmenu');contextMenu=fn;}}});
   let contextPrevented=false;contextMenu({preventDefault:()=>{contextPrevented=true}});assert.equal(contextPrevented,true);
   receive({source:{},origin,data:{type:'uiloom:preview-active',active:true}});assert.equal(style.media,'');
   receive({source:parent,origin:'http://other.invalid',data:{type:'uiloom:preview-active',active:true}});assert.equal(style.media,'');
@@ -127,7 +148,8 @@ const tweakDefinitions = () => [
   {key:'weeklyHours',label:'Weekly hours',type:'number',default:12.5,min:0,max:168,step:.5,screen:'home'},
   {key:'displayName',label:'Display name',type:'string',default:''},
   {key:'reminders',label:'Reminders',type:'boolean',default:true},
-  {key:'result',label:'Activity result',type:'select',default:'success',options:[{value:'success',label:'Success'},{value:'error',label:'Error'}]}
+  {key:'result',label:'Activity result',type:'select',default:'success',options:[{value:'success',label:'Success'},{value:'error',label:'Error'}]},
+  {key:'notify',label:'Receive notification',type:'event',category:'events',screens:['home']}
 ];
 test('optional typed tweak definitions preserve defaults and reject invalid keys, bounds, choices or screen scopes', () => {
   const input=fixture();assert.equal(validateManifest(input).tweaks,undefined);
@@ -140,7 +162,7 @@ test('optional typed tweak definitions preserve defaults and reject invalid keys
     x=>x.tweaks[0].key='constructor', x=>x.tweaks[0].key='__proto__', x=>x.tweaks[0].key=x.tweaks[1].key,
     x=>x.tweaks[1].default=false, x=>x.tweaks[1].min=0, x=>x.tweaks[2].default=1,
     x=>x.tweaks[3].default='unknown', x=>x.tweaks[3].options=[], x=>x.tweaks[3].options.push(x.tweaks[3].options[0]),
-    x=>x.tweaks[2].options=x.tweaks[3].options
+    x=>x.tweaks[2].options=x.tweaks[3].options, x=>x.tweaks[4].default=0, x=>x.tweaks[4].screens=['missing'], x=>x.tweaks[4].screen='home'
   ]){const invalid=fixture();invalid.tweaks=tweakDefinitions();mutate(invalid);assert.throws(()=>validateManifest(invalid));}
 });
 
@@ -154,9 +176,9 @@ test('graph preview exposes only declared validated session tweak values, withou
   const saved=await readManifest(root);assert.deepEqual(saved.tweaks,tweakDefinitions());
   const response=await fetch(origin+'/__uiloom/render?screen=home&variant=default&device=desktop');assert.equal(response.status,200);
   const html=await response.text(),bridge=html.match(/<script data-uiloom-tweak-bridge>(.*?)<\/script>/s)[1];
-  const parent={},events=[];let receive;const preview={parent,__UILOOM__:{tweaks:saved.tweaks},addEventListener:(type,fn)=>{assert.equal(type,'message');receive=fn;},dispatchEvent:event=>events.push(event)};
+  const parent={},events=[];let receive;const preview={parent,__UILOOM__:{screen:'home',tweaks:saved.tweaks},addEventListener:(type,fn)=>{assert.equal(type,'message');receive=fn;},dispatchEvent:event=>events.push(event)};
   class CustomEvent { constructor(type,opts){this.type=type;this.detail=opts.detail;} }
-  vm.runInNewContext(bridge,{window:preview,location:{origin},CustomEvent});
+  vm.runInNewContext(bridge,{getComputedStyle:()=>({fontSize:'16px'}),window:preview,location:{origin},CustomEvent});
   assert.equal(preview.__UILOOM_TWEAKS__.weeklyHours,12.5);assert.ok(Object.isFrozen(preview.__UILOOM_TWEAKS__));
   const send=(state,source=parent,eventOrigin=origin,type='uiloom:session')=>receive({source,origin:eventOrigin,data:{type,state}});
   send({weeklyHours:30},{},origin);send({weeklyHours:30},parent,'http://elsewhere.invalid');send({weeklyHours:30},parent,origin,'other');
@@ -166,6 +188,11 @@ test('graph preview exposes only declared validated session tweak values, withou
   send({weeklyHours:30,displayName:'Fieldnotes',reminders:false,result:'error'});assert.equal(events.length,1);
   send({weeklyHours:999,displayName:1,reminders:'false',result:'missing'});assert.equal(events.length,1);assert.equal(preview.__UILOOM_TWEAKS__.weeklyHours,30);
   send({});assert.equal(events.length,2);assert.equal(preview.__UILOOM_TWEAKS__.weeklyHours,12.5);assert.equal(preview.__UILOOM_TWEAKS__.displayName,'');
+  assert.equal(preview.__UILOOM_TWEAKS__.notify,undefined);
+  const trigger=(key,source=parent,eventOrigin=origin)=>receive({source,origin:eventOrigin,data:{type:'uiloom:event',key}});
+  trigger('notify',{},origin);trigger('notify',parent,'https://other.invalid');trigger('unknown');assert.equal(events.length,2);
+  trigger('notify');trigger('notify');assert.equal(events.length,4);assert.equal(events[2].type,'uiloom:event');assert.equal(events[2].detail.key,'notify');
+  preview.__UILOOM__.screen='different';trigger('notify');assert.equal(events.length,4);
   assert.deepEqual(await readManifest(root),saved);
 });
 
@@ -181,7 +208,7 @@ test('only live preview accepts valid simulated device safe-area messages from i
   const bridge=html.match(/<script data-uiloom-device-bridge>(.*?)<\/script>/s)[1];
   const parent={},events=[],styles=new Map();let receive;const preview={parent,__UILOOM__:{viewport:{width:1440,height:900}},addEventListener:(type,fn)=>{assert.equal(type,'message');receive=fn;},dispatchEvent:event=>events.push(event)};
   class CustomEvent { constructor(type,opts){this.type=type;this.detail=opts.detail;} }
-  vm.runInNewContext(bridge,{window:preview,location:{origin},CustomEvent,document:{documentElement:{style:{setProperty:(key,value)=>styles.set(key,value)}}}});
+  vm.runInNewContext(bridge,{getComputedStyle:()=>({fontSize:'16px'}),window:preview,location:{origin},CustomEvent,document:{documentElement:{dataset:{},style:{setProperty:(key,value)=>styles.set(key,value),getPropertyValue:key=>styles.get(key)??'',getPropertyPriority:()=>'',removeProperty:key=>styles.delete(key)}}}});
   assert.equal(styles.get('--uiloom-safe-area-top'),'0px');assert.equal(styles.get('--uiloom-safe-area-bottom'),'0px');
   const device={width:1440,height:900,safeArea:{top:59,bottom:34,left:0,right:0},statusBar:true,cutout:'island'};
   const send=(d,source=parent,eventOrigin=origin,type='uiloom:device')=>receive({source,origin:eventOrigin,data:{type,device:d}});
@@ -192,7 +219,7 @@ test('only live preview accepts valid simulated device safe-area messages from i
   send(device);assert.equal(events.length,1);
   send({...device,safeArea:{top:0,bottom:0,left:0,right:0},statusBar:false,cutout:'none'});assert.equal(events.length,2);assert.equal(styles.get('--uiloom-safe-area-top'),'0px');
   const web={parent,__UILOOM__:{viewport:{width:1440,height:900},surface:'web'},addEventListener:(type,fn)=>{receive=fn;},dispatchEvent:event=>events.push(event)};
-  vm.runInNewContext(bridge,{window:web,location:{origin},CustomEvent,document:{documentElement:{style:{setProperty:(key,value)=>styles.set(key,value)}}}});
+  vm.runInNewContext(bridge,{getComputedStyle:()=>({fontSize:'16px'}),window:web,location:{origin},CustomEvent,document:{documentElement:{dataset:{},style:{setProperty:(key,value)=>styles.set(key,value),getPropertyValue:key=>styles.get(key)??'',getPropertyPriority:()=>'',removeProperty:key=>styles.delete(key)}}}});
   send({...device,browserBar:'bottom',safeArea:{top:0,bottom:48,left:0,right:0}});
   assert.equal(web.__UILOOM_DEVICE__.browserBar,'bottom');assert.equal(styles.get('--uiloom-safe-area-bottom'),'48px');
   send({...device,browserBar:'top',safeArea:{top:48,bottom:0,left:0,right:0}});
@@ -236,7 +263,7 @@ test('only a fixed passive web measurement probe reports bounded dynamic documen
   const document={readyState:'complete',documentElement:{scrollHeight:900},body:{scrollHeight:900,children:[]},scrollingElement:{scrollHeight:900},querySelector:()=>marker,getElementById:()=>null,addEventListener:()=>{}};
   class ResizeObserver{constructor(cb){notifyResize=cb;}observe(){}unobserve(){}}
   class MutationObserver{constructor(cb){notifyMutation=cb;}observe(){}}
-  vm.runInNewContext(bridge,{window:preview,document,location:{origin},ResizeObserver,MutationObserver,setTimeout:fn=>{tasks.push(fn);return tasks.length;}});
+  vm.runInNewContext(bridge,{getComputedStyle:()=>({fontSize:'16px'}),window:preview,document,location:{origin},ResizeObserver,MutationObserver,setTimeout:fn=>{tasks.push(fn);return tasks.length;}});
   const flush=()=>{assert.ok(tasks.length);tasks.shift()();};flush();
   assert.equal(messages[0].data.height,1800);assert.equal(messages[0].data.width,1440);assert.equal(messages[0].data.screen,'home');assert.equal(messages[0].target,origin);
   contentHeight=2200;notifyResize();notifyMutation();assert.equal(tasks.length,1);flush();assert.equal(messages[1].data.height,2200);
@@ -301,7 +328,7 @@ test('live web scroll observation coalesces trusted root and nested scroll delta
   const parent={postMessage:(data,target)=>messages.push({data,target})};
   const preview={parent,__UILOOM__:{surface:'web'},innerHeight:900,addEventListener:(type,fn)=>windowListeners[type]=fn};
   const document={readyState:'complete',scrollingElement:docRoot,documentElement:docRoot,body,querySelector:()=>marker,addEventListener:(type,fn)=>listeners[type]=fn};
-  vm.runInNewContext(bridge,{window:preview,document,location:{origin},getComputedStyle:e=>({overflowY:e.overflow??'visible'}),requestAnimationFrame:fn=>{tasks.push(fn);return tasks.length;}});
+  vm.runInNewContext(bridge,{getComputedStyle:()=>({fontSize:'16px'}),window:preview,document,location:{origin},getComputedStyle:e=>({overflowY:e.overflow??'visible'}),requestAnimationFrame:fn=>{tasks.push(fn);return tasks.length;}});
   const scroll=(target,trusted=true)=>listeners.scroll({target,isTrusted:trusted});const flush=()=>{assert.equal(tasks.length,1);tasks.shift()();};
   nested.scrollTop=100;scroll(nested);flush();assert.equal(messages[0].data.delta,100);assert.equal(messages[0].data.top,100);assert.equal(messages[0].target,origin);
   nested.scrollTop=110;scroll(nested);nested.scrollTop=130;scroll(nested);flush();assert.equal(messages[1].data.delta,30);
@@ -327,7 +354,7 @@ test('status icon tone hint uses live web solid CSS backgrounds, coalesces updat
   const parent={postMessage:(data,target)=>messages.push({data,target})};
   const preview={parent,__UILOOM__:{surface:'web',screen:'home',variant:'default',device:'desktop'},innerWidth:1440,innerHeight:900,addEventListener:(type,fn)=>windowListeners[type]=fn};
   const document={readyState:'complete',documentElement:docRoot,body,elementsFromPoint:()=>[transparent,section,body],addEventListener:(type,fn)=>listeners[type]=fn};
-  vm.runInNewContext(bridge,{window:preview,document,location:{origin},getComputedStyle:e=>e,requestAnimationFrame:fn=>{tasks.push(fn);return tasks.length;}});
+  vm.runInNewContext(bridge,{getComputedStyle:()=>({fontSize:'16px'}),window:preview,document,location:{origin},getComputedStyle:e=>e,requestAnimationFrame:fn=>{tasks.push(fn);return tasks.length;}});
   const flush=()=>{assert.equal(tasks.length,1);tasks.shift()();};flush();assert.equal(messages[0].data.tone,'dark');assert.equal(messages[0].data.screen,'home');assert.equal(messages[0].target,origin);
   section.backgroundColor='rgba(0, 0, 0, 0.8)';listeners.scroll();listeners.scroll();flush();assert.equal(messages[1].data.tone,'light');
   section.backgroundColor='rgb(20, 25, 30)';listeners.scroll();flush();assert.equal(messages.length,2);
@@ -354,7 +381,7 @@ test('mouse drag simulation is opt-in for live phone/tablet renderers and oversi
     const bridge=html.match(/<script data-uiloom-device-bridge>(.*?)<\/script>/s)[1];
     const parent={},events=[];let receive;const preview={parent,__UILOOM__:{viewport:{width:device.width,height:device.height},surface:'app'},addEventListener:(type,fn)=>receive=fn,dispatchEvent:e=>events.push(e)};
     class CustomEvent{constructor(type,opts){this.type=type;this.detail=opts.detail;}}
-    vm.runInNewContext(bridge,{window:preview,location:{origin},CustomEvent,document:{documentElement:{style:{setProperty:()=>{}}}}});
+    vm.runInNewContext(bridge,{getComputedStyle:()=>({fontSize:'16px'}),window:preview,location:{origin},CustomEvent,document:{documentElement:{dataset:{},style:{setProperty:()=>{},getPropertyValue:()=>'',getPropertyPriority:()=>'',removeProperty:()=>{}}}}});
     const d={width:device.width,height:device.height,safeArea:{top:0,bottom:0,left:0,right:0},statusBar:false,cutout:'none',touchSimulation:true};
     assert.equal(preview.__UILOOM_DEVICE__.touchSimulation,false);
     receive({source:parent,origin,data:{type:'uiloom:device',device:{...d,touchSimulation:'true'}}});assert.equal(events.length,0);
@@ -384,7 +411,7 @@ test('live React and opted-in HTML receive validated same-source variants, not p
   const m=variantFixture();m.screens.push({...fixture().screens[0],id:'plain',name:'Plain',source:'screens/plain.html'});
   m.screens.push({...fixture().screens[0],id:'motion',name:'Motion',source:'screens/plain.html',liveVariants:true});
   assert.equal(validateManifest(m).screens.at(-1).liveVariants,true);
-  assert.throws(()=>validateManifest({...m,screens:m.screens.map(s=>s.id==='motion'?{...s,liveVariants:'yes'}:s)}),/liveVariants/);
+  assert.throws(()=>validateManifest({...m,screens:m.screens.map(s=>s.id==='motion'?{...s,liveVariants:'yes'}:s)}),/liveStates/);
 
   const server=createServer(rootPath);await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));
   const origin=`http://127.0.0.1:${server.address().port}`;assert.equal((await fetch(origin+'/__uiloom/project',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)})).status,200);
@@ -492,3 +519,5 @@ test('preview theme is a validated screen capability, not a state or device dime
   raw.screens[0].themes=['light'];assert.equal(resolveRender(validateManifest(raw),'home','default','desktop','dark').context.theme,'light');
   for(const themes of [[],['light','light'],['purple']]){raw.screens[0].themes=themes;assert.throws(()=>validateManifest(raw),/theme/i)}
 });
+
+test('canvas device scopes are independent, compatible with legacy boards, and must include placed devices',()=>{const m=fixture();const graph={nodes:m.nodes,edges:m.edges,flows:m.flows};m.devices.push({id:'phone',name:'Phone',width:393,height:852});m.boards=[{id:'first',name:'First',devices:['desktop'],...graph},{id:'second',name:'Second',devices:['phone'],nodes:[],edges:[],flows:[]}];m.nodes=[];m.edges=[];m.flows=[];const doc=validateManifest(m);assert.deepEqual(doc.boards.map(b=>b.devices),[['desktop'],['phone']]);const bad=structuredClone(m);bad.boards[0].devices=['phone'];assert.throws(()=>validateManifest(bad));delete m.boards[0].devices;assert.equal(validateManifest(m).boards[0].devices,undefined);});

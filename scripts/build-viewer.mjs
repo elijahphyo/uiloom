@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { build } from 'esbuild';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -5,6 +6,21 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const viewer = path.resolve(here, '../src/viewer');
+// Fieldnotes is also distributed and tested as a standalone copy, without src/.
+const demo = path.resolve(here,'../examples/fieldnotes/shared');
+const readCSS = async file => (await readFile(file,'utf8')).replace(/\r\n?/g,'\n');
+async function syncCSS(target,css){
+  if (process.argv.includes('--check')) {
+    if (!existsSync(target) || await readCSS(target)!==css) throw Error('Stale '+target+'. Run npm run build:viewer.');
+  } else await writeFile(target,css);
+}
+if (!process.argv.includes('--viewer-only') && existsSync(demo)) {
+  const tokens=await readCSS(path.join(viewer,'design-tokens.css'));
+  await syncCSS(path.join(demo,'design-tokens.css'),tokens);
+  // The theme example can be copied entirely on its own.
+  const foundations=await readCSS(path.join(demo,'foundations.css'));
+  await syncCSS(path.resolve(demo,'../themes/foundations.css'),foundations.replace('@import "./design-tokens.css";',tokens));
+}
 const result = await build({
   entryPoints: [path.join(viewer, 'main.jsx')],
   bundle: true,

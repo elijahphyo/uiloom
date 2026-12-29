@@ -19,7 +19,7 @@ async function temporary(t){
 }
 async function project(t){
   const dir=await temporary(t);await mkdir(path.join(dir,'.uiloom'));
-  const original='before\r\n<!-- UILOOM MANAGED BEGIN -->\r\nold\r\n<!-- UILOOM MANAGED END -->\r\nafter\n';
+  const original='before\r\n<!-- UILOOM MANAGED BEGIN -->\r\nUILoom managed guidance v1.\r\nold\r\n<!-- UILOOM MANAGED END -->\r\nafter\n';
   await writeFile(path.join(dir,'AGENTS.md'),original);
   const file=path.join(dir,'.uiloom','uiloom.json'),data='{"name":"untouched design fixture"}\n';
   await writeFile(file,data);

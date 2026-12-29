@@ -4,6 +4,30 @@
 
 Notable changes to UILoom, grouped by release. Entries focus on changes that affect the design, review, and handoff workflow.
 
+## [0.3.0-alpha.1] - 2026-12-28
+
+### Added
+
+- Canvas Feedback with element picking, grouped pins, draft recovery, reattachment history, scope selection and threaded user and agent replies.
+- Revision-checked handoffs for selected notes and proposals, explicit deferral, decision history and recovery of implemented work awaiting verification. The mixed Fieldnotes demo includes three sample threads.
+
+- Separate project-level proposals and screen states, with compatibility for legacy manifests. Add cooperative agent editing sessions to protect supported browser writes during direct source edits.
+
+- Agent-authored state proposals, approval/rejection review, a unified review command with optional proposal/note filters, an acknowledged decision history, separate open/resolved design notes, and managed AGENTS.md guidance.
+
+- Named Phone, Foldable, Tablet and Desktop device profiles, with matching simulated safe areas and hardware geometry.
+- Auto-saving Workspace and Canvas Settings, with device support selected per canvas, collapsible device categories, explicit device selection for new canvases, and a stable-width selector.
+- Optional responsive review: choose the supported design devices in Canvas Settings; Prototype independently tests the selected live screen on other presets without creating or changing artboards.
+- Separate Prototype control and Debug panels. Project-defined Environment, Data and validated one-shot Events support screen scopes, real source behavior and existing Custom state transitions. The Fieldnotes demo uses authored iPhone 16 and iPad viewports in each App and Website canvas, with independent Free, Pro and Team flows sharing real notification and account states. Environment changes select authored flow contexts, not artificial navigation edges.
+- Replaced workflow auto-organize with a connectivity-aware, multi-entry layout that preserves separate review states, aligns entries, and converges actual shared paths without inventing connections.
+- Simplified Explorer hierarchy in single-device views: state rows focus their placed preview directly; device rows remain in All viewports.
+- Explorer screen/node search highlights and fits matching previews, dims unrelated artboards and wires, and focuses the selected result without changing the project layout.
+- Review text scaling and reduced CSS motion, and adapt authored static CSS safe-area expressions to simulated insets without editing source files.
+
+### Fixed
+
+- Batch feedback verifies targets across canvases after preview components finish mounting; missing or ambiguous targets still block Apply.
+
 ## [0.2.0-alpha.3] - 2026-12-28
 
 ### Added

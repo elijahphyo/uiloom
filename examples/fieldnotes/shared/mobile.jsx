@@ -2,6 +2,7 @@ import React from 'react';
 import './mobile.css';
 import {Icon,Brand,Avatar} from '../unified/components/FieldnotesUI.jsx';
 import FocusChartCard from '../unified/components/FocusChartCard.jsx';
+import {Notification,PlanStatus} from './demo-scenarios.jsx';
 import {focusSeries} from './focus-sample.mjs';
 function ScreenHeader({ title, back, trailing }) { return <header className="screen-header" data-component="ScreenHeader" data-ui="top-bar" aria-label="Top bar">{back && <button className="round back" aria-label="Back" onClick={back}><Icon name="back"/></button>}<span data-ui="screen-title">{title}</span>{trailing}</header>; }
 function Row({ icon, title, detail, onClick, children }) {const body=<><span className="row-icon"><Icon name={icon}/></span><span className="row-text"><strong>{title}</strong>{detail&&<span>{detail}</span>}</span></>;return onClick&&!children?<button className="row row-link" data-component="Row" data-ui={'row-'+icon} aria-label={title} onClick={onClick}>{body}<span className="row-action"><Icon name="chevron"/></span></button>:<div className="row" data-component="Row" data-ui={'row-'+icon}>{body}{children}</div>; }
@@ -14,7 +15,7 @@ function ActivitySummary({data,update}) {
 }
 function Home({ data, navigate, update }) { const hours=data.weeklyHours??12.5, gain=Math.round((hours/11-1)*100); return <div className="screen-body home-screen" data-ui="home-screen">
   <ScreenHeader title={<Brand/>} trailing={<button className="round settings" aria-label="Open Settings" onClick={() => navigate('settings')}><Icon name="settings"/></button>}/>
-  <div className="greeting" data-ui="welcome-message"><small>MONDAY · OCT 14</small><h1>Good morning, {data.name.trim().split(' ')[0] || 'friend'}.</h1><p>A little progress every day.</p></div>
+  <div className="greeting" data-ui="welcome-message"><small>MONDAY · OCT 14</small><h1>Good morning, {data.name.trim().split(' ')[0] || 'friend'}.</h1>{window.__UILOOM__?.tweaks?.some(t=>t.key==='plan')?<PlanStatus data={data}/>:<p>A little progress every day.</p>}<Notification data={data} update={update}/></div>
   <FocusChartCard hours={hours} gain={gain} series={focusSeries}/>
   <h2>Quick actions</h2>
   <div className="actions" data-ui="quick-actions" role="group" aria-label="Quick actions"><button onClick={() => navigate('settings')}><Icon name="settings"/><strong>Settings</strong><Icon name="arrow" size={14}/></button><button onClick={() => navigate('account')}><Icon name="user"/><strong>Account</strong><Icon name="arrow" size={14}/></button></div>
@@ -43,8 +44,8 @@ function Account({ data, update, navigate, goBack, reset }) {
  <div className="account-content" data-ui="account-content" inert={open||undefined}>
   <ScreenHeader title="Account" back={goBack}/>
   <div className="profile" data-ui="profile-summary"><Avatar name={data.name} className="avatar"/><h1>{data.name||"Your account"}</h1><p>Personal workspace</p></div>
-  <label className="field" data-ui="display-name-field">Display name<input data-ui="display-name" value={data.name} onChange={e=>update({name:e.target.value})} placeholder="Your name"/></label>
-  <label className="field" data-ui="email-field">Email<input data-ui="email" value="hello@fieldnotes.example" readOnly/></label>
+  <label className="field" data-ui="display-name-field">Display name<input name="displayName" autoComplete="nickname" data-ui="display-name" value={data.name} onChange={e=>update({name:e.target.value})} placeholder="Your name"/></label>
+  <label className="field" data-ui="email-field">Email<input type="email" name="email" autoComplete="off" data-ui="email" value="hello@fieldnotes.example" readOnly/></label>
   <div className="account-preferences" data-ui="reset-preferences-section"><h2>Preferences</h2><p>Restore reminder and quiet-hour settings to their defaults.</p></div>
   <button ref={trigger} className="reset-preferences" data-ui="reset-preferences-button" onClick={()=>navigate('open-reset')}><Icon name="reset"/> Reset preferences <Icon name="chevron" size={15}/></button>
   <button className="primary" onClick={()=>navigate('home')}>Done <Icon name="check"/></button>

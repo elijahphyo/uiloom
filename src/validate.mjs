@@ -1,11 +1,18 @@
 import {readManifest,renderSources} from './uiloom-model.mjs';
+import {SINGLE_CANVAS} from './review-model.mjs';
 import {workspaceFile} from './workspace.mjs';
 
 export function graphWarnings(manifest) {
   const warnings=[];
   const statuses=new Map(manifest.screens.flatMap(s=>s.variants.map(v=>[s.id+'/'+v.id,v.status])));
+  for(const p of manifest.proposals??[]){
+    const key=p.screen+'/'+p.state;
+    if(!p.proposal)warnings.push(key+' has no proposal description.');
+    if(statuses.get(key)==='implemented'&&p.decision!=='approved')
+      warnings.push(key+' is implemented with a '+p.decision+' proposal. Check the approved scope.');
+  }
   for(const board of manifest.boards??[manifest]){
-    const warn=message=>warnings.push((board.id??'version-1')+' / '+message);
+    const warn=message=>warnings.push((board.id??SINGLE_CANVAS.id)+' / '+message);
     const nodes=new Map(board.nodes.map(n=>[n.id,n]));
     const edges=new Map(board.edges.map(e=>[e.id,e]));
     const placements=new Map(), routes=new Map(), memberships=new Set();

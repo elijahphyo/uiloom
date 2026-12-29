@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileInfo, defaultWorkspace } from './workspace.mjs';
 
 const directory=()=>path.join(process.env.UILOOM_HOME||path.join(homedir(),'.uiloom'),'projects');
+export const isRegistryWorkspace=root=>[path.join(homedir(),'.uiloom'),...(process.env.UILOOM_HOME?[path.resolve(process.env.UILOOM_HOME)]:[])].some(global=>path.relative(global,root)==='');
 export const workspaceId=root=>createHash('sha256').update(root).digest('hex');
 const file=root=>path.join(directory(),workspaceId(root)+'.json');
 const identityFile=root=>path.join(root,'.project.json');
@@ -34,7 +35,7 @@ export async function projects(){
   const result=[];
   for(const name of filenames.filter(n=>/^[a-f0-9]{64}\.json$/.test(n))){
     const item=JSON.parse(await readFile(path.join(directory(),name),'utf8'));
-    if(item.name&&typeof item.root==='string'&&name===workspaceId(item.root)+'.json'){
+    if(item.name&&typeof item.root==='string'&&!isRegistryWorkspace(item.root)&&name===workspaceId(item.root)+'.json'){
       const info=await fileInfo(item.root);
       const available=!!(info?.isDirectory()&&await realpath(item.root)===item.root);
       const actual=available?await identity(item.root).catch(()=>null):null;
@@ -44,6 +45,7 @@ export async function projects(){
   return result.sort((a,b)=>a.name.localeCompare(b.name)||a.root.localeCompare(b.root));
 }
 export async function register(root,name,{explicit=false}={}){
+  if(isRegistryWorkspace(root))throw Error('The global UILoom registry is not a project workspace.');
   if(!name?.trim()||name.length>100||/[\x00-\x1f\x7f]/.test(name))throw new Error('Use a project name of 1–100 printable characters.');
   const previous=await identity(root),all=await projects();
   const other=previous&&all.find(p=>p.id===previous.id&&p.root!==root);
@@ -60,6 +62,7 @@ export async function resolveLocal(cwd){
   let root=await realpath(cwd);
   for(;;){
     const workspace=await defaultWorkspace(root);
+    if(isRegistryWorkspace(workspace))return null;
     if(await fileInfo(workspace)){
       const data=await identity(workspace),entry=await record(workspace);
       if(data&&entry?.id===data.id&&entry.name===data.name)return {root,workspace,...data};

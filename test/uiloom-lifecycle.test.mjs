@@ -57,8 +57,11 @@ test('CLI lifecycle: unique IDs and names, port collisions, moved/copy projects,
  await assert.rejects(call(copy,'start'),/copy of One/);
  await call(copy,'init','Three');assert.notEqual((await id(copy)).id,originalId);
  await writeFile(path.join(moved,'.uiloom','design.txt'),'preserve');
- await writeFile(path.join(moved,'AGENTS.md'),original+'<!-- UILOOM MANAGED BEGIN -->\nold\n<!-- UILOOM MANAGED END -->\n');
+ await writeFile(path.join(moved,'AGENTS.md'),original+'<!-- UILOOM MANAGED BEGIN -->\nUILoom managed guidance v1.\nold\n<!-- UILOOM MANAGED END -->\n');
+ await mkdir(path.join(moved,'.agents','skills','uiloom'),{recursive:true});
+ await writeFile(path.join(moved,'.agents','skills','uiloom','SKILL.md'),'<!-- UILOOM MANAGED SKILL -->\nold');
  await call(temp,'update');
+ await assert.rejects(access(path.join(moved,'.agents','skills','uiloom','SKILL.md')),{code:'ENOENT'});
  assert.match(await readFile(path.join(moved,'AGENTS.md'),'utf8'),/Managed by UILoom/);
  assert.equal(await readFile(path.join(moved,'.uiloom','design.txt'),'utf8'),'preserve');
  const remove=answer=>new Promise((resolve,reject)=>{
@@ -67,7 +70,12 @@ test('CLI lifecycle: unique IDs and names, port collisions, moved/copy projects,
   child.on('close',code=>code?reject(Error(output)):resolve(output));child.stdin.end(answer+'\n');
  });
  assert.match(await remove('n'),/Canceled/);await access(path.join(copy,'.uiloom'));
- assert.match(await remove('y'),/Removed Three/);await assert.rejects(access(path.join(copy,'.uiloom')),{code:'ENOENT'});
+ await mkdir(path.join(copy,'.agents','skills','uiloom'),{recursive:true});
+ await writeFile(path.join(copy,'.agents','skills','uiloom','SKILL.md'),'<!-- UILOOM MANAGED SKILL -->\nold');
+ await writeFile(path.join(copy,'.agents','skills','uiloom','personal.txt'),'keep');
+ assert.match(await remove('y'),/Removed Three/);
+ await assert.rejects(access(path.join(copy,'.agents','skills','uiloom','SKILL.md')),{code:'ENOENT'});
+ assert.equal(await readFile(path.join(copy,'.agents','skills','uiloom','personal.txt'),'utf8'),'keep');await assert.rejects(access(path.join(copy,'.uiloom')),{code:'ENOENT'});
  assert.match(await readFile(path.join(copy,'AGENTS.md'),'utf8'),/Keep this/);
  assert.doesNotMatch(await readFile(path.join(copy,'AGENTS.md'),'utf8'),/UILOOM MANAGED BEGIN/);
 });

@@ -1,21 +1,21 @@
 /* Secondary region inside the Canvas Screens explorer; independent scroll. */
-.ul-elements-tree{display:flex;flex-direction:column;min-height:110px;flex:0 1 43%;max-height:43%;border-top:1px solid var(--ui-chrome-border);padding:8px 0 8px;gap:5px;overflow:hidden}
-.ul-project-panel .ul-elements-tree .ul-elements-heading{display:flex;align-items:center;gap:6px;min-height:28px;border:0;padding:0 1px;margin:0}
-.ul-elements-heading h3,.ul-project-panel .ul-elements-tree h3{font-size:12px;color:var(--ui-chrome-text);font-weight:650;margin:0}
-.ul-elements-heading small{padding:2px 5px;border-radius:4px;color:var(--ui-chrome-muted);background:var(--ui-chrome-nested);font-size:10px}
-.ul-workspace .ul-elements-heading button{width:28px;min-height:28px;padding:3px;margin-left:auto}
+.ul-elements-tree{display:flex;flex-direction:column;min-height:110px;flex:0 1 43%;max-height:43%;border-top:1px solid var(--ui-chrome-border);padding:var(--space-2) 0 var(--space-2);gap:var(--gap-icon);overflow:hidden}
+.ul-project-panel .ul-elements-tree .ul-elements-heading{display:flex;align-items:center;gap:var(--gap-icon);min-height:28px;border:0;padding:0 0;margin:0}
+.ul-elements-heading h3,.ul-project-panel .ul-elements-tree h3{font-size:var(--type-caption);color:var(--ui-chrome-text);font-weight:650;margin:0}
+.ul-elements-heading small{padding:var(--space-1) var(--space-1);border-radius:4px;color:var(--ui-chrome-muted);background:var(--ui-chrome-nested);font-size:var(--type-caption)}
+.ul-workspace .ul-elements-heading button{width:28px;min-height:28px;padding:var(--space-1);margin-left:auto}
 .ul-elements-scroll{min-height:0;overflow:auto;flex:1;scrollbar-width:thin;overscroll-behavior:contain}
 .ul-elements-scroll ul{margin:0;padding:0;list-style:none}
-.ul-elements-row{display:flex;gap:1px;align-items:center;padding-left:calc(var(--element-depth,0)*10px);min-width:0}
-.ul-workspace .ul-element-toggle,.ul-element-indent{width:22px;flex:none}
-.ul-workspace .ul-element-toggle{padding:2px;min-height:var(--ul-explorer-row-height,32px);color:var(--ui-chrome-muted)}
-.ul-workspace .ul-element-choice{min-width:0;min-height:var(--ul-explorer-row-height,32px);flex:1;justify-content:flex-start;padding:5px 7px;gap:8px;text-align:left}
+.ul-elements-row{display:flex;gap:0;align-items:center;padding-left:calc(var(--element-depth,0)*var(--space-2));min-width:0}
+.ul-workspace .ul-element-toggle,.ul-element-indent{width:var(--target-dense);flex:none}
+.ul-workspace .ul-element-toggle{padding:var(--space-1);min-height:var(--ul-explorer-row-height,32px);color:var(--ui-chrome-muted)}
+.ul-workspace .ul-element-choice{min-width:0;min-height:var(--ul-explorer-row-height,32px);flex:1;justify-content:flex-start;padding:var(--space-1) var(--space-2);gap:var(--gap-related);text-align:left}
 .ul-workspace .ul-element-toggle .ul-element-chevron{width:var(--ul-explorer-chevron-size,11px);height:var(--ul-explorer-chevron-size,11px);flex:none}
 .ul-workspace .ul-element-choice .ul-element-glyph{width:15px;height:15px;flex:none;color:var(--ui-chrome-muted)}
 .ul-workspace .ul-element-choice[aria-pressed=true] .ul-element-glyph{color:var(--ui-chrome-text)}
-.ul-workspace .ul-element-choice span{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:var(--ul-explorer-row-font,13px);font-weight:500}
-.ul-elements-row:has(>.ul-element-choice[aria-pressed=true]){background:var(--ul-explorer-selected,#2d3b4c);border-radius:6px}
+.ul-workspace .ul-element-choice span{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:var(--ul-explorer-row-font,var(--type-label));font-weight:500}
+.ul-elements-row:has(>.ul-element-choice[aria-pressed=true]){background:var(--ul-explorer-selected,#2d3b4c);border-radius:var(--radius-control)}
 .ul-workspace .ul-element-choice[aria-pressed=true],.ul-workspace .ul-element-choice[aria-pressed=true]:hover{background:transparent;color:var(--ui-chrome-text);box-shadow:none}
-.ul-elements-limited{font-size:10px;color:var(--ui-chrome-muted);padding-inline:2px}
-.ul-workspace .ul-elements-note{min-height:30px;border:1px solid var(--ui-chrome-border);background:var(--ui-chrome-nested);color:var(--ui-chrome-text);font-size:11px;white-space:normal;padding:4px 6px}
-.ul-elements-tree .ul-muted{margin:5px 2px;line-height:1.45}
+.ul-elements-limited{font-size:var(--type-caption);color:var(--ui-chrome-muted);padding-inline:var(--space-1)}
+.ul-workspace .ul-elements-note{min-height:30px;border:1px solid var(--ui-chrome-border);background:var(--ui-chrome-nested);color:var(--ui-chrome-text);font-size:var(--type-caption);white-space:normal;padding:var(--space-1) var(--space-2)}
+.ul-elements-tree .ul-muted{margin:var(--space-1) var(--space-1);line-height:1.45}

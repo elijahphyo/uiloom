@@ -48,7 +48,7 @@ function elementKind(target){
   return 'element';
 }
 function ElementGlyph({target}){const kind=elementKind(target);return <svg className={'ul-element-glyph ul-element-glyph--'+kind} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={elementGlyphs[kind]}/></svg>}
-export function ElementsTree({nodeId,revision,stageRef,selected,onSelect,onContext}){
+export function ElementsTree({nodeId,revision,stageRef,selected,onSelect,onNote,onContext}){
   const scrollRef=useRef(null);
   const [tree,setTree]=useState(null),[error,setError]=useState(false),[collapsed,setCollapsed]=useState(new Set()),[refresh,setRefresh]=useState(0);
   useEffect(()=>{
@@ -111,6 +111,7 @@ export function ElementsTree({nodeId,revision,stageRef,selected,onSelect,onConte
     <div className="ul-elements-scroll" ref={scrollRef}>
       {!nodeId?<p className="ul-muted">Select a placed screen to inspect its elements.</p>:error?<p role="status" className="ul-muted">No rendered screen available. Open or refresh its preview.</p>:tree===null?<p role="status" className="ul-muted">Reading selected screen…</p>:!rows.length?<p className="ul-muted">No visible semantic elements.</p>:<ul aria-label="Rendered UI element hierarchy">{rows.filter(row=>!hidden.has(row.id)).map(row=><li key={row.id} style={{'--element-depth':Math.min(depths.get(row.id),8)}}><div className="ul-elements-row">{children.has(row.id)?<button type="button" aria-label={(collapsed.has(row.id)?'Expand ':'Collapse ')+row.label} aria-expanded={!collapsed.has(row.id)} className="ul-element-toggle" onClick={()=>toggle(row.id)}><Chevron open={!collapsed.has(row.id)}/></button>:<span className="ul-element-indent"/>}<button type="button" className="ul-element-choice" aria-label={'Inspect '+row.label} aria-description={'Rendered '+row.target.tag+' element'} aria-pressed={current?.id===row.id} title={row.label+' · <'+row.target.tag+'> · '+row.target.selector} onClick={()=>onSelect(row.target)}><ElementGlyph target={row.target}/><span>{row.label}</span></button></div></li>)}</ul>}
     </div>
+    {current&&onNote&&<button type="button" onClick={()=>onNote(current.target)}>Add note to element</button>}
     {tree?.truncated&&<small className="ul-elements-limited">First 80 visible semantic elements</small>}
   </section>;
 }

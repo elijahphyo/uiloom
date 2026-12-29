@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {ExplorerSearch} from './ExplorerToolbar.jsx';
-import {ChromeDialog} from './WorkspaceControls.jsx';
+import {ChromeDialog,moveMenuFocus} from './WorkspaceControls.jsx';
 
 const imageTypes='image/png,image/jpeg,image/gif,image/webp';
 const assetDragType='application/x-uiloom-asset-path';
@@ -61,7 +61,7 @@ function useInventory(revision){
   return {data,error};
 }
 
-export function AssetsPanel({revision,onRefresh,onPreview,onUse,folder:controlledFolder,onFolderChange}){
+export function AssetsPanel({readOnly=false,revision,onRefresh,onPreview,onUse,folder:controlledFolder,onFolderChange}){
   const [localFolder,setLocalFolder]=useState('assets'),folder=controlledFolder??localFolder,setFolder=onFolderChange??setLocalFolder;
   const {data,error}=useInventory(revision);
   const [query,setQuery]=useState(''),[folderName,setFolderName]=useState(null),[busy,setBusy]=useState(false),[failure,setFailure]=useState(''),[menu,setMenu]=useState(null),[deletePath,setDeletePath]=useState(null),[dragging,setDragging]=useState(null);
@@ -72,25 +72,26 @@ export function AssetsPanel({revision,onRefresh,onPreview,onUse,folder:controlle
   const matching=item=>item.path.toLowerCase().includes(needle);
   const visibleFolders=folders.filter(item=>needle?matching(item):folder?parent(item.path)===folder:roots.has(item.path));
   const visibleAssets=assets.filter(item=>needle?matching(item):folder?parent(item.path)===folder:false);
-  const destination=writable(folder)?folder:'assets',canWrite=!folder||writable(folder);
+  const destination=writable(folder)?folder:'assets',canWrite=!readOnly&&(!folder||writable(folder));
   const change=next=>{setFolder(next);setQuery('');setFolderName(null);setFailure('');setMenu(null)};
   const rootPath=[...roots].find(path=>folder===path||folder.startsWith(path+'/'));
   const crumbs=rootPath?[{name:rootPath,path:rootPath},...folder.slice(rootPath.length).split('/').filter(Boolean).map((name,i,parts)=>({name,path:rootPath+'/'+parts.slice(0,i+1).join('/')}))]:[];
-  async function perform(work){if(busy)return;setBusy(true);setFailure('');try{await work()}catch(e){setFailure(e.message)}finally{setBusy(false);onRefresh()}}
+  async function perform(work){if(busy||readOnly)return;setBusy(true);setFailure('');try{await work()}catch(e){setFailure(e.message)}finally{setBusy(false);onRefresh()}}
   async function importFiles(files){await perform(async()=>{const paths=await upload(files,destination);if(!folder)change(destination);onUse?.(paths)})}
   function createFolder(e){e.preventDefault();const name=folderName?.trim();if(!name)return;perform(async()=>{if(name.includes('/')||name.includes('\\'))throw new Error('Enter one folder name.');const result=await api('assets','POST',{action:'folder',folder:destination+'/'+name});change(result.path)})}
   function showMenu(e,item,kind){
     e.preventDefault();e.stopPropagation();
     const box=e.currentTarget.getBoundingClientRect();
     const x=e.type==='contextmenu'?e.clientX:box.left+8,y=e.type==='contextmenu'?e.clientY:box.bottom;
-    setMenu({item,kind,x:clamp(x,6,Math.max(6,innerWidth-256)),y:clamp(y,6,Math.max(6,innerHeight-224))});
+    const origin=e.currentTarget.closest("button")??e.currentTarget.querySelector("button:enabled")??document.activeElement;
+    setMenu({item,kind,origin,x:clamp(x,6,Math.max(6,innerWidth-256)),y:clamp(y,6,Math.max(6,innerHeight-224))});
   }
   const keyMenu=(e,item,kind)=>{if(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10')showMenu(e,item,kind)};
   useEffect(()=>{
     if(!menu)return;
-    requestAnimationFrame(()=>menuRef.current?.querySelector('button')?.focus({preventScroll:true}));
+    requestAnimationFrame(()=>menuRef.current?.querySelector('button:enabled')?.focus({preventScroll:true}));
     const outside=e=>{if(!menuRef.current?.contains(e.target))setMenu(null)};
-    const escape=e=>{if(e.key==='Escape'){e.stopPropagation();setMenu(null)}};
+    const escape=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setMenu(null);menu.origin?.focus({preventScroll:true})}};
     window.addEventListener('pointerdown',outside,true);window.addEventListener('keydown',escape,true);
     return()=>{window.removeEventListener('pointerdown',outside,true);window.removeEventListener('keydown',escape,true)};
   },[menu]);
@@ -135,7 +136,7 @@ export function AssetsPanel({revision,onRefresh,onPreview,onUse,folder:controlle
       {!visibleAssets.length&&!visibleFolders.length&&<p className="ul-muted">{needle?'No matching assets.':'This folder is empty.'}</p>}
     </div>}
     {deletePath&&<DeleteAssetDialog path={deletePath} onClose={()=>setDeletePath(null)} onDeleted={()=>onRefresh()}/>}
-    {menu&&createPortal(<div ref={menuRef} className="ul-asset-context ul-menu" role="menu" aria-label="Asset actions" style={{left:menu.x,top:menu.y,right:'auto'}} onPointerDown={e=>e.stopPropagation()} onContextMenu={e=>{e.preventDefault();e.stopPropagation()}}>
+    {menu&&createPortal(<div ref={menuRef} className="ul-asset-context ul-menu" role="menu" aria-label="Asset actions" onKeyDown={moveMenuFocus} style={{left:menu.x,top:menu.y,right:'auto'}} onPointerDown={e=>e.stopPropagation()} onContextMenu={e=>{e.preventDefault();e.stopPropagation()}}>
       {menu.kind==='folder'&&<><button role="menuitem" onClick={()=>act(()=>change(menu.item.path))}><Glyph name="folderOpen"/><span>Open folder</span></button>{writable(menu.item.path)&&<button role="menuitem" onClick={()=>act(()=>{change(menu.item.path);setFolderName('')})}><Glyph name="folderPlus"/><span>New subfolder</span></button>}</>}
       {menu.kind==='file'&&menu.item.preview&&<><button role="menuitem" onClick={()=>act(()=>onPreview(menu.item))}><Glyph name="eye"/><span>Preview image</span></button>{onUse&&<button role="menuitem" onClick={()=>act(()=>onUse(menu.item.path))}><Glyph name="plus"/><span>Add to Moodboard</span></button>}</>}
       {menu.item&&<button role="menuitem" onClick={()=>copyPath(menu.item.path)}><Glyph name="copy"/><span>{menu.kind==='file'?'Copy asset path':'Copy folder path'}</span></button>}
@@ -163,12 +164,12 @@ function naturalSize(image){
   const factor=Math.min(1,32768/Math.max(width,height));
   return {width:Math.max(1,width*factor),height:Math.max(1,height*factor)};
 }
-export function MoodBoard({revision,onRefresh,onPreview,folder,onOpenAssets,assetsOpen=false,addRequest,activeModal}){
+export function MoodBoard({readOnly=false,revision,onRefresh,onPreview,folder,onOpenAssets,assetsOpen=false,addRequest,activeModal}){
   const [restoredCamera]=useState(storedMoodCamera);
   const [cards,setCards]=useState([]),cardsRef=useRef([]),[ready,setReady]=useState(false),[camera,setCamera]=useState(()=>restoredCamera??{x:0,y:0,scale:1}),cameraRef=useRef(camera);
   const [selected,setSelected]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[sizes,setSizes]=useState({}),sizesRef=useRef({});
   const [menu,setMenu]=useState(null),[deletePath,setDeletePath]=useState(null),[dropHint,setDropHint]=useState(null),menuRef=useRef(null),menuOrigin=useRef(null),picker=useRef(null);
-  const element=useRef(null),drag=useRef(null),saveQueue=useRef(Promise.resolve()),boardTag=useRef(null),saveGeneration=useRef(0),loaded=useRef(false),lastRequest=useRef(null),initialFit=useRef(!restoredCamera);
+  const element=useRef(null),drag=useRef(null),saveQueue=useRef(Promise.resolve()),boardTag=useRef(null),saveGeneration=useRef(0),loaded=useRef(false),lastRequest=useRef(null),initialFit=useRef(!restoredCamera),fitted=useRef(false);
   const {data}=useInventory(revision);
   const assetItems=new Map((data?.assets??[]).map(item=>[item.path,item]));
   const sizeOf=path=>sizesRef.current[path]??missingSize;
@@ -180,7 +181,8 @@ export function MoodBoard({revision,onRefresh,onPreview,folder,onOpenAssets,asse
     if(sizesRef.current[path]&&!sizesRef.current[path].missing)return Promise.resolve(sizeOf(path));
     return new Promise(resolve=>{const image=new Image();let done=false;const finish=size=>{if(done)return;done=true;clearTimeout(timer);remember(path,size);resolve(size)};const timer=setTimeout(()=>finish(missingSize),8000);image.onload=()=>finish(naturalSize(image));image.onerror=()=>finish(missingSize);image.src=previewUrl(path,revision)});
   }
-  function setCameraNow(next){
+  function setCameraNow(next,fitView=false){
+    fitted.current=fitView;
     cameraRef.current=next;setCamera(next);
     try{localStorage.setItem(cameraKey,JSON.stringify(next))}catch{}
   }
@@ -189,6 +191,7 @@ export function MoodBoard({revision,onRefresh,onPreview,folder,onOpenAssets,asse
     boardTag.current=result.tag;setCardsNow(result.board.cards);
   }
   function save(next){
+    if(readOnly)return Promise.resolve();
     setCardsNow(next);setError('');
     const generation=saveGeneration.current;
     saveQueue.current=saveQueue.current.catch(()=>{}).then(async()=>{
@@ -233,6 +236,7 @@ export function MoodBoard({revision,onRefresh,onPreview,folder,onOpenAssets,asse
     if(modified)zoomAt(Math.exp(-e.deltaY*.004),e.clientX,e.clientY);else{const c=cameraRef.current;setCameraNow({...c,x:c.x-e.deltaX,y:c.y-e.deltaY})}
   };el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel)},[]);
   async function add(paths,dropPoint=null){
+    if(readOnly)return;
     if(!loaded.current)return;
     initialFit.current=false;
     await Promise.all(paths.map(measure));
@@ -263,6 +267,7 @@ export function MoodBoard({revision,onRefresh,onPreview,folder,onOpenAssets,asse
   }
   useEffect(()=>{if(!ready||!addRequest||addRequest===lastRequest.current)return;lastRequest.current=addRequest;add(addRequest.paths).catch(e=>setError(e.message))},[ready,addRequest]);
   async function importFiles(files,dropPoint=null){
+    if(readOnly)return;
     if(!loaded.current||busy||!files.length)return;
     setBusy(true);setError('');
     try{const paths=await upload(files,writable(folder)?folder:'assets/references');onRefresh();await add(paths,dropPoint)}catch(e){setError(e.message);onRefresh()}finally{setBusy(false)}
@@ -273,7 +278,7 @@ export function MoodBoard({revision,onRefresh,onPreview,folder,onOpenAssets,asse
     return types.includes(assetDragType)?'reference':types.includes('Files')?'files':null;
   }
   function dragOver(e){
-    const kind=dropKind(e.dataTransfer);if(!kind||!ready||deletePath)return;
+    const kind=dropKind(e.dataTransfer);if(!kind||!ready||deletePath||readOnly)return;
     e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='copy';
     const r=element.current.getBoundingClientRect();setDropHint({kind,x:e.clientX-r.left,y:e.clientY-r.top});
   }
@@ -298,7 +303,7 @@ export function MoodBoard({revision,onRefresh,onPreview,folder,onOpenAssets,asse
   function begin(e,path){
     if(e.button!==0&&e.button!==1||e.target.closest('button'))return;
     e.preventDefault();e.stopPropagation();initialFit.current=false;const c=cameraRef.current,card=cardsRef.current.find(v=>v.path===path);
-    if(card&&e.button===0){setSelected(path);e.currentTarget.focus({preventScroll:true});drag.current={card,clientX:e.clientX,clientY:e.clientY,scale:c.scale,moved:false}}
+    if(card&&e.button===0&&!readOnly){setSelected(path);e.currentTarget.focus({preventScroll:true});drag.current={card,clientX:e.clientX,clientY:e.clientY,scale:c.scale,moved:false}}
     else{setSelected(null);element.current?.focus({preventScroll:true});drag.current={camera:c,clientX:e.clientX,clientY:e.clientY}}
     e.currentTarget.setPointerCapture(e.pointerId);
   }
@@ -313,11 +318,24 @@ export function MoodBoard({revision,onRefresh,onPreview,folder,onOpenAssets,asse
     if(!rect||!items.length){setCameraNow({x:0,y:0,scale:1});return}
     const left=Math.min(...items.map(c=>c.x)),top=Math.min(...items.map(c=>c.y)),right=Math.max(...items.map(c=>c.x+sizeOf(c.path).width)),bottom=Math.max(...items.map(c=>c.y+sizeOf(c.path).height));
     const scale=clamp(Math.min(Math.max(1,rect.width-64)/(right-left),Math.max(1,rect.height-72)/(bottom-top)),.01,2);
-    setCameraNow({scale,x:rect.width/2-(left+right)/2*scale,y:rect.height/2-(top+bottom)/2*scale});
+    setCameraNow({scale,x:rect.width/2-(left+right)/2*scale,y:rect.height/2-(top+bottom)/2*scale},true);
   }
   useEffect(()=>{if(ready&&initialFit.current&&cards.every(c=>sizes[c.path]))fit()},[ready,cards,sizes]);
+  useEffect(()=>{
+    const stage=element.current;
+    let previous=stage.getBoundingClientRect();
+    const observer=new ResizeObserver(()=>{
+      const rect=stage.getBoundingClientRect(),dx=rect.width-previous.width,dy=rect.height-previous.height;
+      previous=rect;
+      if(!dx&&!dy)return;
+      if(fitted.current){fit();return}
+      const c=cameraRef.current;
+      setCameraNow({...c,x:c.x+dx/2,y:c.y+dy/2});
+    });
+    observer.observe(stage);return()=>observer.disconnect();
+  },[]);
   function preview(path){const item=assetItems.get(path)??{path,name:base(path),type:'image',preview:previewUrl(path,revision)};onPreview(item)}
-  function remove(path){save(cardsRef.current.filter(c=>c.path!==path));setSelected(null)}
+  function remove(path){if(readOnly)return;save(cardsRef.current.filter(c=>c.path!==path));setSelected(null)}
   function showMenu(e,path=null){
     e.preventDefault();e.stopPropagation();
     const bounds=e.currentTarget.getBoundingClientRect();
@@ -351,7 +369,7 @@ export function MoodBoard({revision,onRefresh,onPreview,folder,onOpenAssets,asse
     {ready&&!cards.length&&<div className="ul-mood-empty"><p>Paste or drop reference images</p><small>Or import from the Assets Explorer.</small></div>}
     <input ref={picker} type="file" accept={imageTypes} multiple hidden onChange={e=>{const files=[...e.target.files];e.target.value='';importFiles(files)}}/>
     {deletePath&&<DeleteAssetDialog path={deletePath} onClose={()=>setDeletePath(null)} onDeleted={()=>onRefresh()}/>}
-    {menu&&createPortal(<div ref={menuRef} className="ul-mood-context ul-menu" role="menu" aria-label={menu.path?'Reference actions':'Moodboard actions'} style={{left:menu.x,top:menu.y,right:'auto'}} onPointerDown={e=>e.stopPropagation()} onContextMenu={e=>{e.preventDefault();e.stopPropagation()}} onKeyDown={e=>{if(['ArrowUp','ArrowDown','Home','End'].includes(e.key)){e.preventDefault();e.stopPropagation();const items=[...e.currentTarget.querySelectorAll('button:not(:disabled)')],i=items.indexOf(document.activeElement),next=e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowUp'?-1:1)+items.length)%items.length;items[next]?.focus()}}}>
+    {menu&&createPortal(<div ref={menuRef} className="ul-mood-context ul-menu" role="menu" aria-label={menu.path?'Reference actions':'Moodboard actions'} style={{left:menu.x,top:menu.y,right:'auto'}} onPointerDown={e=>e.stopPropagation()} onContextMenu={e=>{e.preventDefault();e.stopPropagation()}} onKeyDown={moveMenuFocus}>
       {menu.path?<><button role="menuitem" onClick={()=>action(()=>preview(menu.path))}><Glyph name="eye"/><span>Preview image</span></button><button role="menuitem" onClick={()=>copyAssetPath(menu.path)}><Glyph name="copy"/><span>Copy asset path</span></button>{writable(menu.path)&&<button role="menuitem" onClick={()=>revealAssetPath(menu.path)}><Glyph name="reveal"/><span>Reveal in file manager</span></button>}<button role="menuitem" title="Keeps the original asset file" onClick={()=>action(()=>remove(menu.path))}><Glyph name="remove"/><span>Remove from board (keeps file)</span></button>{writable(menu.path)&&<button role="menuitem" className="ul-asset-delete-action" onClick={()=>action(()=>setDeletePath(menu.path))}><Glyph name="trash"/><span>Delete asset</span></button>}</>:<button role="menuitem" disabled={busy||!ready} onClick={()=>action(()=>picker.current?.click())}><Glyph name="plus"/><span>Add reference image...</span></button>}
     </div>,document.querySelector('.ul-workspace'))}
     <div className="ul-mood-tools" onPointerDown={e=>e.stopPropagation()}><button title="Zoom out" aria-label="Moodboard zoom out" onClick={()=>zoomAt(.8)}><Glyph name="minus"/></button><span>{Math.round(camera.scale*100)}%</span><button title="Zoom in" aria-label="Moodboard zoom in" onClick={()=>zoomAt(1.25)}><Glyph name="plus"/></button><button title="Fit references" aria-label="Fit Moodboard" onClick={fit}><Glyph name="fit"/></button></div>

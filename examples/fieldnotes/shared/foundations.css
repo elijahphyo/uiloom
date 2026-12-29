@@ -1,0 +1,38 @@
+@import "./design-tokens.css";
+
+/* Only Fieldnotes imports this stylesheet. Host chrome never styles a user project. */
+:root {
+  --fn-focus: #175cbb;
+  --fn-secondary: #485e51;
+  --fn-outline: #748577;
+  --fn-off: #66796c;
+  --fn-on: #33674c;
+}
+:root[data-uiloom-theme=dark] {
+  --fn-focus: #b6d9ff;
+  --fn-secondary: #b6c8ba;
+  --fn-outline: #8ca292;
+  --fn-off: #778c80;
+  --fn-on: #427659;
+}
+body { font-family: var(--font-ui); line-height: var(--leading-copy); }
+:where(button,input,select,textarea,a[href]) { scroll-margin-block:var(--space-4); }
+:where(button,input,select,textarea) { font-family:inherit; }
+:is(button,input,select,textarea,a[href]):focus-visible {
+  outline: 3px solid var(--fn-focus);
+  outline-offset: 2px;
+}
+:where(h1,h2,h3,p,label,button,small,strong,article) { overflow-wrap:anywhere; }
+:where(input,button,article,section,main,form,div) { min-inline-size:0; }
+:where(button,a) > svg { flex-shrink:0; }
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+}
+@media (forced-colors:active) {
+  button, input, [role=switch] { border:1px solid ButtonText!important; }
+  [aria-current=page] { text-decoration:underline; }
+  [role=switch][aria-checked=true], input:checked { outline:2px solid Highlight; }
+  :focus-visible { outline:3px solid Highlight!important; }
+  .bars i,.theme-bars i { background:CanvasText!important; }
+  .switch span,.pf-setting input[type=checkbox]::before { background:ButtonText!important; }
+}

@@ -17,6 +17,6 @@
 }
 .ul-workspace .ul-component-preview iframe {background:transparent;display:block;border:0}
 .ul-workspace .ul-inventory-image,
-.ul-workspace .ul-inventory-image-large {object-fit:contain;object-position:center;padding:10px}
+.ul-workspace .ul-inventory-image-large {object-fit:contain;object-position:center;padding:var(--space-2)}
 .ul-workspace .ul-inventory-image-large {border:1px solid var(--ui-chrome-border)}
-.ul-workspace .ul-asset-entry .ul-asset-thumb img {background:transparent;box-sizing:border-box;padding:3px;object-fit:contain;object-position:center}
+.ul-workspace .ul-asset-entry .ul-asset-thumb img {background:transparent;box-sizing:border-box;padding:var(--space-1);object-fit:contain;object-position:center}

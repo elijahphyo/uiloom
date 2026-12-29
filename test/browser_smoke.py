@@ -45,6 +45,11 @@ def button(page, name):
     return page.get_by_role('button', name=name, exact=True)
 
 
+def canvas_settings(page):
+    page.get_by_role('button',name=__import__('re').compile('^Canvas: ')).click()
+    page.get_by_role('menuitem',name='Canvas settings',exact=True).click()
+
+
 def choose(page, name, value):
     page.get_by_role('combobox', name=name, exact=True).click()
     page.get_by_role('option', name=value, exact=True).click()
@@ -153,7 +158,7 @@ def check_review(browser, folder):
         expect(page.frame_locator('[data-node-id="empty"] iframe').get_by_text('Your cart is empty.')).to_be_visible()
         button(page, 'Prototype').click()
         if not page.locator('.ul-right').is_visible():
-            button(page, 'Preview settings').click()
+            button(page, 'Prototype control').click()
         active = page.frame_locator('.ul-prototype-device iframe').first
         active_frame = page.locator('.ul-prototype-device iframe').first
         click_preview(page, active_frame, button(active, 'Continue'))
@@ -170,22 +175,28 @@ def check_review(browser, folder):
         expect(tree).to_contain_text('Navigation open')
         button(page, 'Search screens').click()
         search = page.get_by_role('textbox', name='Search screens')
+        before_search=file.read_bytes()
         for query in ['custom', 'nav-open']:
             search.fill(query)
             expect(tree).to_contain_text('Navigation open')
+            expect(page.locator('[data-node-id="menu"]')).to_have_class(__import__('re').compile('ul-search-match'))
         search.fill('empty')
         expect(tree).to_contain_text('No saved items')
         search.fill('')
+        expect(page.locator('.ul-node.ul-search-muted')).to_have_count(0)
+        expect(page.locator('.ul-node.ul-search-match')).to_have_count(0)
+        assert file.read_bytes()==before_search
         save(page, button(page, 'Organize screen previews'))
-        assert len(read(file)['screens'][0]['variants']) == 3
+        assert len(read(file)['screens'][0]['states']) == 3
         button(page, 'Nodes').first.click()
         expect(button(page, 'Show wires')).to_have_attribute('aria-pressed', 'true')
         expect(page.locator('[data-edge-id="cross"]')).to_have_count(1)
-        button(page, 'Workspace settings').click()
+        canvas_settings(page)
         graph['name'] = 'External edit'
         file.write_text(json.dumps(graph), encoding='utf8')
-        button(page, 'Save settings').click()
-        expect(page.get_by_role('alert')).to_contain_text('Project changed on disk')
+        page.locator('summary').filter(has_text='Foldable').click()
+        page.get_by_role('group',name='Foldable',exact=True).get_by_role('checkbox').first.click()
+        expect(page.locator('.ul-project-conflict')).to_contain_text('Project changed on disk')
         assert read(file)['name'] == 'External edit'
         with page.expect_download() as draft:
             button(page, 'Download edits').click()
@@ -198,7 +209,7 @@ def check_flows(browser, folder):
     with viewer(browser, folder) as page:
         button(page, 'Nodes').first.click()
         expect(page.locator('.ul-right')).to_be_visible()
-        button(page, 'Edit Continue output').nth(1).click()
+        button(page, 'Edit Continue output to Cart · No saved items · Phone').click()
         button(page, 'Save connection').click()
         expect(button(page, 'Undo')).to_be_disabled()
         assert read(file)['edges'] == before['edges']
@@ -222,7 +233,7 @@ def check_shared_connection(browser, folder):
     with viewer(browser, folder) as page:
         button(page, 'Nodes').first.click()
         expect(page.locator('.ul-right')).to_be_visible()
-        button(page, 'Remove Continue output').click()
+        button(page, 'Remove Continue output to Payment · Phone').click()
         choose(page, 'Apply changes to', 'Zero items')
         save(page, button(page, 'Disconnect flow'))
         changed = read(file)
@@ -252,7 +263,7 @@ def check_fieldnotes(browser, folder):
         button(page, 'Stop').click()
         button(page, 'Prototype').click()
         if not page.locator('.ul-right').is_visible():
-            button(page, 'Preview settings').click()
+            button(page, 'Prototype control').click()
         choose(page, 'Refresh outcome', 'Error')
         active = page.frame_locator('.ul-prototype-device iframe').first
         active_frame = page.locator('.ul-prototype-device iframe').first
@@ -270,9 +281,11 @@ def check_fieldnotes(browser, folder):
 
 
 def check_reset(page, platform, device):
-    button(page, device).click()
+    button(page, 'Canvas').click()
+    choose(page, 'Device viewport', 'iPhone 16' if device=='Phone' else device)
+    button(page, 'Prototype').click()
     flow = page.get_by_role('combobox', name='Preview flow', exact=True)
-    expect(flow).to_have_text(f'{platform} \u00b7 {device}')
+    expect(flow).to_have_text(f'{platform} \u00b7 '+('Free' if device=='Phone' else device))
     active = page.frame_locator('.ul-prototype-device iframe').first
     active_frame = page.locator('.ul-prototype-device iframe').first
     state = page.get_by_role('combobox', name='State', exact=True)
@@ -334,8 +347,8 @@ def check_fieldnotes_reset(browser, folder):
                 page.get_by_role('menuitemradio', name='Website').click()
             button(page, 'Prototype').click()
             if not page.locator('.ul-right').is_visible():
-                button(page, 'Preview settings').click()
-            for device in ['Phone', 'Desktop']:
+                button(page, 'Prototype control').click()
+            for device in ['Phone']:
                 check_reset(page, platform, device)
             button(page, 'Close panel').click()
 
@@ -465,11 +478,668 @@ def check_single_theme(browser, folder):
             expect(page.get_by_role('dialog')).to_have_count(0)
 
 
+def check_responsive_test_presets(browser, folder):
+    (folder/'index.html').write_text('<!doctype html><style>body{padding-top:env(safe-area-inset-top)}</style><label>Draft <input></label>',encoding='utf8')
+    manifest=dict(version=1,name='Responsive review',platform='mobile',devices=[dict(id='phone',name='Phone',width=393,height=852)],
+                  screens=[dict(id='home',name='Home',renderer='html',source='index.html',devices=['phone'],variants=[dict(id='default',name='Default',kind='default',status='implemented')],actions=[])],
+                  nodes=[dict(id='home',screen='home',variant='default',device='phone',x=0,y=0)],edges=[],flows=[])
+    file=folder/'uiloom.json'
+    file.write_text(json.dumps(manifest),encoding='utf8')
+    before=file.read_bytes()
+    with viewer(browser,folder) as page:
+        picker=page.get_by_role('combobox',name='Device viewport')
+        assert picker.locator('.ul-select-leading-icon').count()==1
+        picker.click()
+        expect(page.get_by_role('option',name='iPhone 16 Pro',exact=True)).to_have_count(0)
+        expect(page.get_by_role('listbox').get_by_role('group',name='Phone')).to_be_visible()
+        picker.press('Escape')
+        button(page,'Prototype').click()
+        active=page.frame_locator('.ul-prototype-device iframe').first
+        note=active.get_by_role('textbox',name='Draft')
+        note.fill('keep this')
+        choose(page,'Test device','iPhone 16 Pro')
+        expect(note).to_have_value('keep this')
+        assert active.locator('html').evaluate('()=>[innerWidth,innerHeight]')==[402,874]
+        expect(active.locator('body')).to_have_css('padding-top','62px')
+        choose(page,'Test device','Phone')
+        expect(note).to_have_value('keep this')
+        assert active.locator('html').evaluate('()=>[innerWidth,innerHeight]')==[393,852]
+        button(page,'Canvas').click()
+        assert file.read_bytes()==before
+        canvas_settings(page)
+        expect(page.get_by_role('button',name='Save settings')).to_have_count(0)
+        page.locator('summary').filter(has_text='Foldable').click()
+        option=page.get_by_role('group',name='Foldable',exact=True).get_by_role('checkbox').first
+        option.click()
+        expect(page.get_by_role('dialog',name='Canvas settings').get_by_role('status')).to_have_text('Saved')
+        assert len(read(file)['devices'])==2 and len(read(file)['nodes'])==1
+        option.click()
+        expect(page.get_by_role('dialog',name='Canvas settings').get_by_role('status')).to_have_text('Saved')
+        assert len(read(file)['devices'])==1
+        page.get_by_role('button',name='Close',exact=True).click()
+        button(page,'Workspace settings').click()
+        page.get_by_role('textbox',name='Project name').fill('Updated review')
+        expect(page.get_by_role('tabpanel',name='Project').get_by_role('status')).to_have_text('Saved')
+        assert read(file)['name']=='Updated review'
+
+
+def check_multiplex_debug(browser, folder):
+    shutil.copytree(ROOT / 'examples/fieldnotes', folder / 'fieldnotes')
+    project=folder/'fieldnotes/unified'
+    file=project/'uiloom.json'
+    before=file.read_bytes()
+    with viewer(browser,project) as page:
+        button(page,'Prototype').click()
+        debug=page.get_by_role('complementary',name='Debug',exact=True)
+        if not debug.is_visible():button(page,'Open Debug').click()
+        if not page.locator('.ul-right').is_visible():button(page,'Prototype control').click()
+        flow=page.get_by_role('combobox',name='Preview flow')
+        state=page.get_by_role('combobox',name='State',exact=True)
+        plan=debug.get_by_role('combobox',name='Subscription plan')
+        active=page.frame_locator('.ul-prototype-device iframe').first
+        for label in ['Free','Pro','Team']:
+            choose(page,'Preview flow','App · '+label)
+            expect(plan).to_contain_text(label)
+            expect(state).to_contain_text('Default' if label=='Free' else label+' plan')
+            button(debug,'Receive notification').click()
+            expect(state).to_contain_text('Notification received')
+            expect(active.get_by_text('New notification',exact=True)).to_be_visible()
+            button(debug,'Mark notifications read').click()
+            expect(state).to_contain_text('Default' if label=='Free' else label+' plan')
+            expect(flow).to_contain_text(label)
+            choose(page,'Screen','App · Settings')
+            choose(page,'Screen','App · Home')
+            expect(plan).to_contain_text(label)
+            expect(state).to_contain_text('Default' if label=='Free' else label+' plan')
+        choose(page,'Subscription plan','Pro')
+        expect(flow).to_contain_text('Pro')
+        expect(state).to_contain_text('Pro plan')
+        button(debug,'Receive notification').click()
+        expect(state).to_contain_text('Notification received')
+        button(active,'Open Settings').click()
+        button(active,'Back to Home').click()
+        expect(state).to_contain_text('Notification received')
+        expect(active.get_by_text('New notification',exact=True)).to_be_visible()
+        button(active,'Mark read').click()
+        expect(state).to_contain_text('Pro plan')
+        button(active,'Refresh activity').click()
+        expect(active.get_by_text('Activity synced')).to_be_visible()
+        for panel, action in [(debug,'Reset tweaks'), (page,'Reset session')]:
+            button(panel,action).click()
+            expect(flow).to_contain_text('Pro')
+            expect(plan).to_contain_text('Pro')
+            expect(active.locator('[data-ui="subscription-plan"] b')).to_have_text('Pro')
+            expect(active.locator('[data-ui="notification"]')).to_have_count(0)
+        button(debug,'Close Debug').click()
+        expect(page.locator('.ul-right')).to_be_visible()
+        button(page,'Open Debug').click()
+        expect(debug).to_be_visible()
+
+        button(page,'Canvas').first.click()
+        button(page,'Canvas: App').click()
+        page.get_by_role('menuitemradio',name='Website').click()
+        button(page,'Prototype').click()
+        choose(page,'Subscription plan','Team')
+        button(debug,'Receive notification').click()
+        expect(state).to_contain_text('Notification received')
+        button(active,'Settings').first.click()
+        button(active,'Back to Home').click()
+        expect(state).to_contain_text('Notification received')
+        button(debug,'Reset tweaks').click()
+        expect(active.locator('[data-ui="subscription-plan"] b')).to_have_text('Team')
+        button(active,'Mark read').click()
+        expect(state).to_contain_text('Team plan')
+        assert file.read_bytes()==before
+
+
+def check_canvas_device_scope(browser, folder):
+    file=sample(folder)
+    base=read(file)
+    base['devices'].append(dict(id='tablet-p',name='iPad',width=820,height=1180,profile='ipad-10'))
+    boardA=dict(id='a',name='Phone canvas',devices=['phone'],nodes=base['nodes'],edges=base['edges'],flows=base['flows'])
+    boardB=dict(id='b',name='Tablet canvas',devices=['tablet-p'],nodes=[],edges=[],flows=[])
+    base.update(nodes=[],edges=[],flows=[],boards=[boardA,boardB])
+    file.write_text(json.dumps(base),encoding='utf8')
+    with viewer(browser,folder) as page:
+        picker=page.get_by_role('combobox',name='Device viewport')
+        expect(picker).to_contain_text('Phone')
+        picker.click()
+        expect(page.get_by_role('option',name='iPad',exact=True)).to_have_count(0)
+        picker.press('Escape')
+        canvas_settings(page)
+        page.locator('summary').filter(has_text='Tablet').click()
+        page.get_by_role('checkbox',name=__import__('re').compile('^iPad')).first.click()
+        expect(page.get_by_role('dialog',name='Canvas settings').get_by_role('status')).to_have_text('Saved')
+        assert read(file)['boards'][0]['devices']==['phone','tablet-p']
+        assert read(file)['boards'][1]['devices']==['tablet-p']
+        button(page,'Close').click()
+        button(page,'Canvas: Phone canvas').click()
+        page.get_by_role('menuitemradio',name='Tablet canvas').click()
+        expect(picker).to_contain_text('iPad')
+        picker.click()
+        expect(page.get_by_role('option',name='Phone',exact=True)).to_have_count(0)
+        picker.press('Escape')
+        button(page,'Canvas: Tablet canvas').click()
+        page.get_by_role('menuitem',name='New canvas').click()
+        expect(button(page,'Create canvas')).to_be_disabled()
+        choose(page,'Initial device','Desktop')
+        button(page,'Create canvas').click()
+        expect(picker).to_contain_text('Desktop')
+        assert read(file)['boards'][-1]['devices']==['desktop']
+        assert read(file)['boards'][1]['devices']==['tablet-p']
+
+
+def check_device_explorer_focus(browser, folder):
+    shutil.copytree(ROOT / 'examples/fieldnotes', folder / 'fieldnotes')
+    project=folder/'fieldnotes/unified'
+    file=project/'uiloom.json'; before=file.read_bytes()
+    with viewer(browser,project) as page:
+        choose(page,'Device viewport','iPhone 16')
+        tree=page.locator('.ul-screen-tree')
+        row=tree.locator('[data-state-id="error"] .ul-tree-variant').first
+        expect(row).to_have_attribute('data-preview-id','phone-app-home-error')
+        expect(row.locator('xpath=../..').locator('.ul-tree-devices')).to_have_count(0)
+        camera=page.locator('.ul-world').get_attribute('style')
+        row.click()
+        expect(page.locator('[data-node-id="phone-app-home-error"]')).to_have_attribute('aria-current','true')
+        page.wait_for_timeout(350)
+        assert page.locator('.ul-world').get_attribute('style')!=camera
+        choose(page,'Device viewport','All viewports')
+        row=tree.locator('[data-state-id="error"] .ul-tree-variant').first
+        if row.get_attribute('aria-expanded')=='false':row.click()
+        device=tree.locator('[data-preview-id="tablet-p-app-home-error"]')
+        expect(device).to_be_visible()
+        device.click()
+        expect(page.locator('[data-node-id="tablet-p-app-home-error"]')).to_have_attribute('aria-current','true')
+        assert file.read_bytes()==before
+
+
+
+def check_feedback_lock(page, project, editor, save_button, edit=None):
+    draft = editor.input_value()
+    lock = project / '.agent-edit.json'
+    lock.write_text(json.dumps({'id':'12345678-abcd-abcd-abcd-123456789abc','startedAt':'2026-12-28T12:00:00Z'}),encoding='utf-8')
+    try:
+        expect(editor).to_have_value(draft)
+        expect(editor).not_to_be_editable()
+        expect(page.get_by_text('Agent editing', exact=True)).to_be_visible()
+        expect(editor).to_have_value(draft)
+        assert not save_button.count() or save_button.is_disabled()
+        if edit:
+            edit()
+    finally:
+        lock.unlink()
+    expect(page.get_by_text('Agent editing', exact=True)).to_have_count(0)
+    if edit:
+        expect(page.get_by_text('The project changed.', exact=False)).to_be_visible()
+        expect(editor).not_to_be_editable()
+    else:
+        expect(editor).to_be_editable()
+    expect(editor).to_have_value(draft)
+
+
+def check_suggestion_review(browser, folder):
+    shutil.copytree(ROOT / 'examples/fieldnotes', folder / 'fieldnotes')
+    project=folder/'fieldnotes/unified'; file=project/'uiloom.json'
+    def suggestion():
+        return next(v for v in read(file)['proposals'] if v['screen']=='app-account' and v['state']=='session-expired')
+    def state():
+        return next(v for s in read(file)['screens'] if s['id']=='app-account' for v in s['states'] if v['id']=='session-expired')
+    with viewer(browser,project) as page:
+        row=page.locator('.ul-screen-tree [data-screen-id="app-account"] .ul-tree-screen')
+        if row.get_attribute('aria-expanded')=='false':row.click()
+        info=page.locator('.ul-screen-tree [data-screen-id="app-account"] [data-state-id="session-expired"] .ul-suggestion-info')
+        expect(info).to_be_visible()
+        info.click()
+        dialog=page.get_by_role('dialog',name='Proposal review')
+        expect(dialog).to_contain_text('Account sessions may expire')
+        expect(dialog.get_by_role('heading',name='Proposal',exact=True)).to_be_visible()
+        comment=dialog.get_by_role('textbox',name='Your comment')
+        assert comment.evaluate('e=>getComputedStyle(e).resize')=='none'
+        comment.fill('word '*101)
+        expect(dialog.get_by_text('101 / 100 words')).to_be_visible()
+        expect(dialog.get_by_role('button',name='Approve',exact=True)).to_be_disabled()
+        comment.fill('Preserve the draft when signing in.')
+        page.keyboard.press('Escape')
+        info.click()
+        expect(comment).to_have_value('Preserve the draft when signing in.')
+        expect(dialog.get_by_text('6 / 100 words')).to_be_visible()
+        check_feedback_lock(page, project, comment, button(dialog,'Approve'))
+        dialog.get_by_role('button',name='Approve',exact=True).click()
+        expect(dialog.get_by_role('status')).to_contain_text('Awaiting implementation')
+        page.context.grant_permissions(['clipboard-read','clipboard-write'])
+        dialog.get_by_role('button',name='Copy instruction').click()
+        expect(dialog.get_by_role('button',name='Copied')).to_be_visible()
+        prompt=page.evaluate('navigator.clipboard.readText()')
+        assert 'Review only' in prompt and 'feedback proposal' in prompt and 'app-account session-expired' in prompt and 'site-account' not in prompt
+        page.wait_for_timeout(500)
+        assert suggestion()['decision']=='approved'
+        assert suggestion()['note']=='Preserve the draft when signing in.'
+        assert state()['status']=='unhandled'
+        dialog.get_by_role('button',name='Change decision').click()
+        dialog.get_by_role('button',name='Reject',exact=True).click()
+        expect(dialog.get_by_role('status')).to_have_text('Rejected')
+        page.wait_for_timeout(500)
+        assert suggestion()['decision']=='rejected'
+        assert state()['status']=='unhandled'
+        page.reload()
+        row=page.locator('.ul-screen-tree [data-screen-id="app-account"] .ul-tree-screen')
+        if row.get_attribute('aria-expanded')=='false':row.click()
+        info.click()
+        expect(page.get_by_role('dialog',name='Proposal review').get_by_role('status')).to_have_text('Rejected')
+        expect(comment).to_have_value('Preserve the draft when signing in.')
+        comment.fill('Still typing when another editor changes the scope.')
+        def replace_scope():
+            changed = read(file)
+            record = next(p for p in changed['proposals'] if p['screen']=='app-account')
+            record['proposal'] = 'Ask for sign-in without clearing drafts.'
+            file.write_text(json.dumps(changed), encoding='utf8')
+        check_feedback_lock(page, project, comment, button(dialog, 'Save comment'), replace_scope)
+        expect(button(dialog, 'Save comment')).to_be_disabled()
+        page.keyboard.press('Escape')
+        if row.get_attribute('aria-expanded')=='false':row.click()
+        expect(row.locator('..')).not_to_contain_text('Rejected')
+        info.click()
+        expect(dialog).to_contain_text('Ask for sign-in without clearing drafts.')
+        expect(button(dialog, 'Approve')).to_be_disabled()
+        button(dialog, 'Keep saved comment').click()
+        expect(button(dialog, 'Approve')).to_be_enabled()
+
+
+
+def check_design_note_handoff(browser,folder):
+    shutil.copytree(ROOT / 'examples/fieldnotes',folder/'fieldnotes')
+    project=folder/'fieldnotes/unified'; file=project/'uiloom.json'
+    with viewer(browser,project) as page:
+        choose(page,'Device viewport','iPhone 16')
+        tree=page.locator('.ul-screen-tree')
+        target=tree.locator('[data-preview-id="phone-app-home-default"]').first
+        target.click()
+        page.wait_for_timeout(400)
+        button(page,'Inspect element & add design note').click()
+        node=page.locator('[data-node-id="phone-app-home-default"]')
+        node.locator('.ul-note-target').click()
+        dialog=page.get_by_role('dialog',name='Add design note')
+        dialog.get_by_role('textbox',name='Design note').fill('Clarify the welcome heading.')
+        check_feedback_lock(page, project, dialog.get_by_role('textbox',name='Design note'), button(dialog,'Save note'))
+        dialog.get_by_role('button',name='Save note').click()
+        dialog=page.get_by_role('dialog',name='Edit design note')
+        expect(dialog.get_by_role('status')).to_have_text('Open')
+        page.context.grant_permissions(['clipboard-read','clipboard-write'])
+        dialog.get_by_role('button',name='Copy instruction').click()
+        expect(dialog.get_by_role('button',name='Copied')).to_be_visible()
+        prompt=page.evaluate('navigator.clipboard.readText()')
+        current=read(file)['boards'][0]['annotations'][-1]
+        assert 'Review only' in prompt and 'feedback show' in prompt and 'canvas-app '+current['id'] in prompt
+        dialog.get_by_label('Agent action').select_option('apply')
+        dialog.get_by_role('button',name='Copy instruction').click()
+        expect(dialog.get_by_role('button',name='Copied')).to_be_visible()
+        assert 'Apply only' in page.evaluate('navigator.clipboard.readText()')
+        dialog.get_by_role('button',name='Mark resolved').click()
+        expect(dialog.get_by_role('status')).to_have_text('Resolved')
+        assert any(n['status']=='resolved' for n in read(file)['boards'][0]['annotations'])
+        dialog.get_by_role('button',name='Reopen note').click()
+        expect(dialog.get_by_role('status')).to_have_text('Open')
+        assert any(n['status']=='open' for n in read(file)['boards'][0]['annotations'])
+
+
+
+def check_element_feedback(browser,folder):
+    project=folder/'.uiloom'
+    def command(*args):
+        return subprocess.check_output(['node',str(ROOT/'src/cli.mjs'),*args],cwd=folder,env={**os.environ,'UILOOM_HOME':str(folder/'registry')},encoding='utf8').strip()
+    command('init','Note audit')
+    file=project/'uiloom.json'
+    def change(top):
+        (project/'account.html').write_text(f"""<!DOCTYPE html><html><head><style>body{{margin:0}} button{{position:absolute;top:{top}px;left:40px;width:210px;height:74px}}.icon{{display:inline-block;vertical-align:middle}}</style></head><body><main data-component="SettingsPanel"><button id="save" data-ui="save-settings"><svg class="icon" height="40" width="40"><rect width="40" height="40" fill="cyan"/></svg> Save settings</button></main></body></html>""", encoding='utf8')
+    change(220)
+    sampledoc=dict(version=1,name='Note audit',platform='mobile',devices=[dict(id='phone',name='Phone',width=393,height=852)],screens=[dict(id='account',name='Account',source='account.html',renderer='html',devices=['phone'],states=[dict(id='default',name='Default',kind='default',status='implemented')])],nodes=[dict(id='account-phone',screen='account',state='default',device='phone',x=0,y=0)],edges=[],flows=[])
+    file.write_text(json.dumps(sampledoc),encoding='utf8')
+    with viewer(browser,project) as p:
+        node=p.locator('article[data-node-id="account-phone"]')
+        art=node.frame_locator('.ul-node-viewport iframe').last
+        button(p,'Inspect element & add design note').click()
+        art.locator('#save').wait_for()
+        p.wait_for_timeout(400)
+        def point(x,y):
+            r=node.locator('.ul-note-target').bounding_box()
+            p.mouse.click(r['x']+x*r['width']/393,r['y']+y*r['height']/852)
+        icon=art.locator('svg').evaluate('e=>e.getBoundingClientRect().x+5')
+        point(icon,257)
+        dialog=p.locator('.ul-annotation-popover')
+        expect(dialog.get_by_label('Note target')).to_have_value('#save')
+        expect(dialog.get_by_label('Note target')).to_contain_text('rect')
+        expect(dialog.get_by_label('Design note',exact=True)).to_be_focused()
+        p.keyboard.type('Move this button')
+        expect(dialog.get_by_label('Design note',exact=True)).to_have_value('Move this button')
+        point(300,740)
+        expect(dialog.get_by_label('Design note',exact=True)).to_have_value('')
+        p.keyboard.press('Escape')
+        button(p,'Nodes').click()
+        button(p,'Canvas').click()
+        button(p,'Feedback').click()
+        search=p.get_by_label('Search feedback')
+        search.fill('no matches here')
+        expect(p.get_by_text('Resume draft',exact=True)).to_have_count(0)
+        search.fill('Move this')
+        expect(p.get_by_text('No matching feedback',exact=True)).to_have_count(0)
+        p.get_by_text('Resume draft',exact=True).click()
+        expect(dialog.get_by_label('Design note',exact=True)).to_have_value('Move this button')
+        dialog.get_by_label('Note scope').select_option('component')
+        save(p,button(dialog,'Save note'))
+        button(p,'Close design note').click()
+        pin=node.locator('.ul-annotation-pin')
+        before=read(file)['annotations'][0]
+        assert before['scope']=='component' and before['element']['component']=='SettingsPanel'
+        change(548)
+        p.reload()
+        art.locator('#save').wait_for()
+        p.wait_for_function("""()=>parseFloat(document.querySelector('.ul-annotation-pin')?.style.top)>65""")
+        assert read(file)['annotations'][0]==before
+        pin.click()
+        expect(dialog).not_to_contain_text('Check target')
+        dialog.get_by_label('Reply',exact=True).fill('Keep the icon')
+        p.keyboard.press('Escape')
+        pin.click()
+        expect(dialog.get_by_label('Reply',exact=True)).to_have_value('Keep the icon')
+        save(p,button(dialog,'Post reply'))
+        button(p,'Close design note').click()
+        selected=json.loads(command('review','--notes'))[0]
+        assert selected['thread'][0]['author']=='user'
+        args=[selected[k] for k in ['workspace','canvas','id','revision']]
+        pin.click()
+        command('feedback','reply',*args,'verified','Checked the phone layout.')
+        expect(dialog).to_contain_text('Checked the phone layout.')
+        button(dialog,'Edit note').click()
+        dialog.get_by_label('Design note',exact=True).fill('Update the button position')
+        save(p,button(dialog,'Save note'))
+        assert read(file)['annotations'][0]['thread'][-1]['text']=='Move this button'
+        button(p,'Feedback').click()
+        p.get_by_text('Note · Awaiting agent',exact=True).click()
+        expect(dialog).to_contain_text('Checked the phone layout.')
+        button(p,'Close design note').click()
+        html=project/'account.html'
+        html.write_text(html.read_text().replace('id="save"','id="new-save"'),encoding='utf8')
+        p.reload()
+        art.locator('#new-save').wait_for()
+        pin.click()
+        expect(dialog).to_contain_text('Check target')
+        button(dialog,'Reattach').click()
+        p.wait_for_timeout(450)
+        point(160,585)
+        save(p,button(dialog,'Save note'))
+        after=read(file)['annotations'][0]
+        assert after['element']['selector']=='#new-save' and after['previousTargets'][0]['element']==before['element']
+        assert after['thread'][-1]['kind']=='reattach'
+        button(dialog,'Close design note').click()
+        p.get_by_role('button',name='Inspect Save settings',exact=True).click()
+        button(p,'Add note to element').press('Enter')
+        expect(p.get_by_role('dialog',name='Add design note')).to_be_visible()
+        expect(dialog.get_by_label('Design note',exact=True)).to_be_focused()
+        p.keyboard.type('mhr')
+        expect(dialog.get_by_label('Design note',exact=True)).to_have_value('mhr')
+
+
+def check_concurrent_feedback(browser,folder):
+    shutil.copytree(ROOT / 'examples/fieldnotes', folder / 'fieldnotes')
+    project=folder/'fieldnotes/unified'
+    file=project/'uiloom.json'
+    with viewer(browser,project) as page:
+        button(page,'Prototype').wait_for()
+        def cli(*args):
+            return subprocess.check_output(['node',str(ROOT/'src/cli.mjs'),*args,'--project','.'],cwd=project,env={**os.environ,'UILOOM_HOME':str(folder/'registry')},encoding='utf8')
+        button(page,'Feedback').click()
+        page.locator('.ul-feedback-row button').first.click()
+        dialog=page.locator('.ul-annotation-popover')
+        reply=dialog.get_by_label('Reply',exact=True)
+        reply.fill('On this phone only.')
+        current=json.loads(cli('review','--notes'))[0]
+        session=json.loads(cli('edit','begin','--workspace',current['workspace']))['id']
+        try:
+            expect(reply).not_to_be_editable()
+            args=[current[k] for k in ['workspace','canvas','id','revision']]
+            check=json.loads(cli('feedback','show',*args))
+            assert current['revision']==check['revision']
+            cli('feedback','reply',*args,'question','Which phone size?', '--session',session)
+        finally:
+            cli('edit','end',session)
+        expect(dialog).to_contain_text('The project changed.')
+        expect(reply).to_have_value('On this phone only.')
+        expect(reply).not_to_be_editable()
+        button(page,'Close design note').click()
+        page.wait_for_timeout(1200)
+        button(page,'Feedback').click()
+        page.get_by_text('Resume draft',exact=True).click()
+        expect(dialog).to_contain_text('Which phone size?')
+        expect(reply).to_have_value('On this phone only.')
+        save(page,button(dialog,'Post reply'))
+        assert [e['text'] for e in read(file)['boards'][0]['annotations'][0]['thread']][-2:]==['Which phone size?', 'On this phone only.']
+
+
+def check_feedback_panel(browser,folder):
+    shutil.copytree(ROOT / 'examples/fieldnotes',folder/'fieldnotes')
+    project=folder/'fieldnotes/unified'
+    with viewer(browser,project) as page:
+        page.context.grant_permissions(['clipboard-read','clipboard-write'])
+        button(page,'Canvas: App').click()
+        page.get_by_role('menuitemradio',name='Website').click()
+        button(page,'Feedback').click()
+        panel=page.locator('.ul-feedback')
+        # An undecided proposal immediately invalidates Apply without dropping items.
+        checks=panel.locator('.ul-feedback-row input')
+        checks.first.check()
+        panel.get_by_label('Agent action').select_option('apply')
+        checks.nth(2).check()
+        expect(panel.get_by_label('Agent action')).to_have_value('review')
+        expect(panel).to_contain_text('Decide on this proposal first')
+        expect(button(panel,'Copy instruction')).to_be_enabled()
+        checks.nth(2).uncheck()
+        expect(panel.get_by_label('Agent action')).to_have_value('review')
+        button(panel,'Notes').click()
+        expect(panel.locator('.ul-feedback-row')).to_have_count(2)
+        panel.get_by_label('Select all shown (2)').check()
+        panel.get_by_label('Agent action').select_option('apply')
+        button(panel,'Copy instruction').click()
+        expect(button(panel,'Copied')).to_be_visible()
+        prompt=page.evaluate('navigator.clipboard.readText()')
+        assert prompt.count('uiloom feedback show')==2 and 'keep-name' in prompt and 'focus-unit' in prompt and 'confirm-reset' not in prompt
+        panel.get_by_label('Search feedback').fill('expires')
+        expect(panel.locator('.ul-feedback-row')).to_have_count(1)
+        panel.locator('.ul-feedback-row button').click()
+        expect(button(page,'Canvas: App')).to_be_visible()
+        dialog=page.get_by_role('dialog',name='Edit design note')
+        expect(dialog).to_contain_text('app-account.jsx')
+        button(page,'Switch to Dark theme').click()
+        expect(dialog).not_to_be_visible()
+        expect(page.locator('.ul-annotation-pin')).to_have_count(0)
+        button(page,'Feedback').click()
+        panel.get_by_label('Search feedback').fill('expires')
+        panel.locator('.ul-feedback-row button').click()
+        expect(button(page,'Switch to Dark theme')).to_be_visible()
+        expect(dialog).to_be_visible()
+        button(dialog,'Proposal · App · Account / Session expired').click()
+        expect(page.get_by_role('dialog',name='Proposal review')).to_contain_text('Account sessions may expire')
+        page.keyboard.press('Escape')
+        button(page,'Feedback').click()
+        expect(panel.get_by_label('Search feedback')).to_have_value('expires')
+        panel.get_by_label('Search feedback').fill('')
+        panel.get_by_label('Feedback status').select_option('resolved')
+        panel.locator('.ul-feedback-row button').click()
+        expect(dialog).to_contain_text('Confirmed. This works for me.')
+        button(dialog,'Close design note').click()
+        button(page,'Canvas: App').click(button='right')
+        page.get_by_role('menuitem',name='Duplicate canvas').click()
+        duplicate=page.get_by_role('dialog',name='Duplicate canvas')
+        expect(duplicate.get_by_label('Include design notes and threads')).not_to_be_checked()
+        save(page,button(duplicate,'Duplicate canvas'))
+        boards=read(project/'uiloom.json')['boards']
+        assert len(boards)==3 and len(boards[0]['annotations'])==3 and not boards[-1].get('annotations')
+
+
+def check_fieldnotes_layout(browser,folder):
+    shutil.copytree(ROOT / 'examples/fieldnotes', folder / 'fieldnotes')
+    with viewer(browser, folder / 'fieldnotes/unified') as page:
+        # The probes finish independently. The first card can be ready while
+        # other cards still show the smaller heights from the manifest.
+        page.evaluate("""() => {
+            const heights = new WeakMap();
+            window.addEventListener('message', e => {
+                if (e.data?.type === 'uiloom:document-size' && e.source)
+                    heights.set(e.source, e.data.height);
+            });
+            window.previewsMeasured = () => {
+                const probes = [...document.querySelectorAll('.ul-measure-frame')];
+                return probes.length > 0 && probes.every(frame =>
+                    Math.abs(frame.parentElement.offsetHeight - heights.get(frame.contentWindow)) < 2);
+            };
+        }""")
+        button(page,'Canvas: App').click()
+        page.get_by_role('menuitemradio',name='Website').click()
+        for mode in ['Canvas', 'Nodes']:
+            button(page, mode).first.click()
+            cards = page.locator('article[data-node-id]')
+            expect(cards).to_have_count(26)
+            page.wait_for_function("() => window.previewsMeasured()")
+            if mode == 'Nodes':
+                # The shell reserves a title above the preview and a small inset below.
+                assert cards.evaluate_all("""els => els.every(el => {
+                    const viewport = el.querySelector('.ul-node-viewport');
+                    return el.offsetHeight - viewport.offsetTop - viewport.offsetHeight === 8;
+                })""")
+            overlaps = cards.evaluate_all("""els => {
+                const overlaps = [];
+                for (const [i, a] of els.entries()) for (const b of els.slice(i+1)) {
+                    const x = a.getBoundingClientRect(), y = b.getBoundingClientRect();
+                    if (x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom)
+                        overlaps.push([a.dataset.nodeId, b.dataset.nodeId]);
+                }
+                return overlaps;
+            }""")
+            assert not overlaps, overlaps
+
+
+def check_agent_edit_lock(browser,folder):
+    shutil.copytree(ROOT / 'examples/fieldnotes',folder/'fieldnotes')
+    project=folder/'fieldnotes/unified'; file=project/'uiloom.json'; before=file.read_bytes()
+    lock=project/'.agent-edit.json'
+    with viewer(browser,project) as page:
+        organize=button(page,'Organize screen previews')
+        expect(organize).to_be_enabled()
+        lock.write_text(json.dumps({'id':'12345678-abcd-abcd-abcd-123456789abc','startedAt':'2026-12-28T12:00:00Z'}),encoding='utf-8')
+        expect(page.get_by_text('Agent editing',exact=True)).to_be_visible()
+        expect(organize).to_be_disabled()
+        expect(button(page,'Workspace settings')).to_be_disabled()
+        button(page,'Prototype').click()
+        expect(page.get_by_role('group',name='Prototype control',exact=True)).to_be_visible()
+        assert file.read_bytes()==before
+        lock.unlink()
+        expect(page.get_by_text('Agent editing',exact=True)).to_have_count(0)
+        button(page,'Canvas').click()
+        expect(button(page,'Organize screen previews')).to_be_enabled()
+
+
+def check_desktop_review(browser,folder):
+    shutil.copytree(ROOT/'examples/fieldnotes',folder/'fieldnotes')
+    with viewer(browser,folder/'fieldnotes/unified') as p:
+        p.set_viewport_size({'width':1440,'height':900})
+        button(p,'Fit to Canvas (F)').click()
+        pin=p.locator('.ul-annotation-pin').first
+        art=p.locator('[data-node-id="phone-app-home-default"] .ul-node-viewport')
+        before=art.bounding_box()['width']
+        pin.click()
+        expect(button(p,'Close design note')).to_be_focused()
+        p.wait_for_timeout(420)
+        assert art.bounding_box()['width']>200
+        p.keyboard.press('Escape')
+        assert abs(art.bounding_box()['width']-before)<1
+        button(p,'Feedback').click()
+        panel=p.locator('.ul-feedback')
+        panel.locator('.ul-feedback-row button').last.press('Tab')
+        expect(panel).to_be_hidden()
+        expect(button(p,'Feedback')).to_be_focused()
+        button(p,'Feedback').click()
+        button(panel,'Proposals').click()
+        panel.locator('.ul-feedback-row button').first.click()
+        p.keyboard.press('Escape')
+        expect(button(p,'Feedback')).to_be_focused()
+        button(p,'Canvas: App').press('Enter')
+        expect(p.get_by_role('menuitemradio',name='App')).to_be_focused()
+        p.keyboard.press('Escape')
+        expect(button(p,'Canvas: App')).to_be_focused()
+        button(p,'Assets').click()
+        asset=button(p,'Preview fieldnotes-mark')
+        asset.press('Shift+F10')
+        expect(p.get_by_role('menuitem',name='Preview image')).to_be_focused()
+        p.keyboard.press('ArrowDown')
+        expect(p.get_by_role('menuitem',name='Copy asset path')).to_be_focused()
+        p.keyboard.press('Escape')
+        expect(asset).to_be_focused()
+        button(p,'Screens').click()
+        button(p,'Zoom to Selection (Z)').click()
+        p.wait_for_timeout(400)
+        p.set_viewport_size({'width':1024,'height':720})
+        p.wait_for_timeout(310)
+        rect=art.bounding_box()
+        assert rect['x']+rect['width']<=p.locator('.ul-right').bounding_box()['x']
+        assert rect['y']+rect['height']<=p.locator('.ul-docks').bounding_box()['y']
+        button(p,'Nodes').first.click()
+        inputs=p.locator('.ul-right button[aria-label^="Remove input from"]').evaluate_all('els=>els.map(e=>e.ariaLabel)')
+        assert inputs and len(set(inputs))==len(inputs)
+        button(p,'Prototype').click()
+        for w in (1199,1200,1208,1224,1240,1260):
+            p.set_viewport_size({'width':w,'height':810})
+            assert button(p,'Workspace settings').bounding_box()['width']>=32
+        button(p,'Workspace settings').click()
+        p.get_by_role('tab',name='Shortcuts').click()
+        button(p,'Change Hand shortcut').click()
+        p.keyboard.press('v')
+        warning=p.get_by_role('alert').filter(has_text='already assigned to Pointer')
+        expect(warning).to_be_in_viewport()
+        p.keyboard.press('Escape')
+        p.keyboard.press('Escape')
+        button(p,'Canvas').click()
+        button(p,'Canvas: App').click()
+        p.get_by_role('menuitemradio',name='Website').click()
+        button(p,'Prototype').click()
+        choose(p,'State','Refresh failed')
+        frame=p.locator('.ul-prototype-device iframe').first.content_frame
+        jump=frame.get_by_role('button',name='Refresh failed · View journal')
+        expect(jump).to_be_visible()
+        jump.press('Enter')
+        expect(frame.locator('.pf-web-journal')).to_be_focused()
+        expect(frame.locator('.pf-activity')).to_be_in_viewport()
+
+
+def check_desktop_recovery(browser,folder):
+    file=folder/'uiloom.json'
+    file.write_text('{',encoding='utf-8')
+    with subprocess.Popen(['node','--input-type=module','-e',SERVER,str(folder)],cwd=ROOT,
+                          stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,
+                          creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)) as server:
+        p=browser.new_page(viewport={'width':1280,'height':720})
+        try:
+            p.goto(server.stdout.readline().strip()+'/index.html')
+            expect(button(p,'Retry')).to_be_visible()
+            assert file.read_text()=='{'
+            file.unlink()
+            button(p,'Retry').click()
+            p.get_by_role('textbox',name='Project name').fill('Review project')
+            button(p,'Create workspace').click()
+            for mode in ['Canvas','Nodes','Prototype']:
+                button(p,mode).first.click()
+                expect(button(p,'Copy starter instruction')).to_be_visible()
+            p.reload()
+            expect(button(p,'Copy starter instruction')).to_be_visible()
+        finally:
+            p.close()
+            server.stdin.close()
+
+
 if __name__ == '__main__':
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch(headless=True, executable_path=os.environ.get('UILOOM_CHROMIUM'))
         try:
-            for check in [check_review, check_flows, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition, check_preview_themes, check_html_theme_only, check_single_theme]:
+            for check in [check_review, check_flows, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition, check_preview_themes, check_html_theme_only, check_single_theme, check_responsive_test_presets, check_multiplex_debug, check_canvas_device_scope, check_device_explorer_focus, check_suggestion_review, check_design_note_handoff, check_element_feedback, check_concurrent_feedback, check_feedback_panel, check_agent_edit_lock, check_fieldnotes_layout, check_desktop_review, check_desktop_recovery]:
                 with tempfile.TemporaryDirectory(prefix='uiloom-browser-') as directory:
                     check(chromium, Path(directory))
                 print(check.__name__, 'passed')

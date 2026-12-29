@@ -10,10 +10,17 @@ for (const demo of ['unified', 'mobile', 'desktop', 'website']) {
     const root = fileURLToPath(new URL(`../examples/fieldnotes/${demo}/`, import.meta.url));
     const manifest = await readManifest(root);
     assert.deepEqual(graphWarnings(manifest), []);
+    if (demo === 'unified') {
+      for (const screen of manifest.screens.filter(s=>s.id.endsWith('-home'))) {
+        const kind = id => screen.variants.find(v=>v.id===id).kind;
+        for (const id of ['default','plan-pro','plan-team']) assert.equal(kind(id),'default');
+        assert.equal(kind('notification'),'custom');
+      }
+    }
     for (const board of manifest.boards ?? [manifest]) {
       const nodes = new Map(board.nodes.map(node => [node.id, node]));
       const edges = new Map(board.edges.map(edge => [edge.id, edge]));
-      assert.equal(board.flows.length, manifest.devices.length);
+      assert.deepEqual(new Set(board.flows.map(flow => nodes.get(flow.start).device)), new Set(board.nodes.map(node => node.device)));
       for (const flow of board.flows) {
         const routes = flow.edges.map(id => edges.get(id));
         const start = nodes.get(flow.start);

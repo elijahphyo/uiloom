@@ -34,23 +34,23 @@ export function ExplorerToolbar({value,onChange,presentation='artboards',onlyAss
   {!['artboards','assets'].includes(active[0])&&<div className="ul-explorer-section-heading"><h3>{active[1]}</h3>{counts?.[value]!==undefined&&<small aria-label={counts[value]+' '+active[1].toLowerCase()}>{counts[value]}</small>}<span>{active[2]}</span></div>}
  </>;
 }
-export function ScreenTreeHeading({review,count,query,onQuery}){
+export function ScreenTreeHeading({review,count,query,onQuery,onSearchCommit}){
  const [help,setHelp]=useState(false),helpId=useId(),noun=review?'screens':'nodes';
  return <>
   <div className="ul-explorer-section-heading ul-screen-tree-heading" tabIndex={0} aria-label={(review?'Screens':'Nodes')+' actions; right-click or Shift+F10 for menu'}>
    <h3>{review?'Screens':'Nodes'}</h3><small aria-label={count+' '+noun}>{count}</small><span className="ul-tree-heading-spacer"/>
-   <ExplorerSearch label={'Search '+noun} value={query} onChange={onQuery}/>
+   <ExplorerSearch label={'Search '+noun} value={query} onChange={onQuery} onSubmit={onSearchCommit}/>
    {review&&<ChromeTooltip label="Screen and state types"><button type="button" className="ul-screen-help" aria-label="Screen and state types" aria-expanded={help} aria-controls={help?helpId:undefined} onClick={()=>setHelp(v=>!v)} onKeyDown={e=>{if(e.key==='Escape')setHelp(false)}}>?</button></ChromeTooltip>}
   </div>
   {review&&help&&createPortal(<div onKeyDown={e=>e.stopPropagation()} style={{display:'contents'}}><ChromeDialog title="Screen and state types" onClose={()=>setHelp(false)}><div className="ul-screen-type-help" id={helpId}><h3>Screen types</h3><dl className="ul-type-legend">{SCREEN_TYPES.map(type=><div key={type.id}><dt><ScreenTypeGlyph surface={type.id}/>{type.name}</dt><dd>{type.description}</dd></div>)}</dl><h3>State types</h3><dl className="ul-state-legend">{STATE_TYPES.map(type=><div key={type.id}><dt><StateTypeGlyph kind={type.id}/>{type.name}</dt><dd>{type.description}</dd></div>)}</dl><p>Agents can name meaningful states and reuse the same screen/state definition across all device previews. Different preview sizes do not create different states.</p></div></ChromeDialog></div>,document.querySelector('.ul-workspace'))}
  </>;
 }
 /** Search is collapsed by default; activate with mouse or keyboard, Esc clears and closes. */
-export function ExplorerSearch({label,value,onChange,placeholder=label,children}){
+export function ExplorerSearch({label,value,onChange,onSubmit,placeholder=label,children}){
  const [open,setOpen]=useState(!!value),input=useRef(null),trigger=useRef(null);
  const close=()=>{onChange('');setOpen(false);requestAnimationFrame(()=>trigger.current?.focus({preventScroll:true}))};
  useEffect(()=>{if(open)input.current?.focus({preventScroll:true})},[open]);
  return <div className="ul-explorer-search-row" data-search-open={open}>
-  {open?<div className="ul-explorer-search"><ExplorerIcon name="search"/><input ref={input} aria-label={label} placeholder={placeholder} value={value} onChange={e=>onChange(e.target.value)} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}}}/><ChromeTooltip label="Close search"><button type="button" aria-label="Close search" onClick={close}><ExplorerIcon name="close"/></button></ChromeTooltip></div>:<ChromeTooltip label={label}><button ref={trigger} type="button" className="ul-explorer-search-trigger" aria-label={label} aria-expanded={false} onClick={()=>setOpen(true)}><ExplorerIcon name="search"/></button></ChromeTooltip>}{children}
+  {open?<div className="ul-explorer-search"><ExplorerIcon name="search"/><input ref={input} aria-label={label} placeholder={placeholder} value={value} onChange={e=>onChange(e.target.value)} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Enter'&&onSubmit){e.preventDefault();e.stopPropagation();onSubmit()}}}/><ChromeTooltip label="Close search"><button type="button" aria-label="Close search" onClick={close}><ExplorerIcon name="close"/></button></ChromeTooltip></div>:<ChromeTooltip label={label}><button ref={trigger} type="button" className="ul-explorer-search-trigger" aria-label={label} aria-expanded={false} onClick={()=>setOpen(true)}><ExplorerIcon name="search"/></button></ChromeTooltip>}{children}
  </div>;
 }

@@ -1,10 +1,10 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {sharedFields} from './session.mjs';
-const initial={name:'Alex Morgan',alerts:true,quiet:false,weeklyHours:12.5,confirmReset:false,activityStatus:'ready',activityResult:'success'};
+const initial={name:'Alex Morgan',alerts:true,quiet:false,weeklyHours:12.5,confirmReset:false,activityStatus:'ready',activityResult:'success',plan:'free',notificationCount:0};
 function post(type,patch){
  if(window.parent!==window)window.parent.postMessage({type,...(patch&&{patch})},'*');
 }
-function localFields({name,alerts,quiet,weeklyHours,...local}={}){return local}
+function localFields({name,alerts,quiet,weeklyHours,plan,notificationCount,...local}={}){return local}
 function fixtureData(fixture,previous){
  return {...initial,...localFields(fixture),...sharedFields(fixture),...sharedFields(previous)};
 }
@@ -57,6 +57,7 @@ export function useFieldnotes({fixture={},navigate,variant}) {
    if(event.source!==window.parent||event.data?.type!=='uiloom:session')return;
    const shared=sharedFields(event.data.state);
    if(Object.keys(shared).length)setRecord(previous=>({...previous,data:{...previous.data,...shared}}));
+   if(event.data.changedKey==='notificationCount'&&shared.notificationCount===0&&window.__UILOOM__?.variant==='notification')navigate('notification-cleared');
   }
   window.addEventListener('message',receive);
   post('uiloom:ready');
@@ -76,7 +77,23 @@ export function useFieldnotes({fixture={},navigate,variant}) {
   const shared=sharedFields(patch);
   setRecord(previous=>({...previous,data:{...previous.data,...localFields(patch),...shared}}));
   if(Object.keys(shared).length)post('uiloom:state',shared);
+  if(shared.notificationCount===0&&window.__UILOOM__?.variant==='notification')navigate('notification-cleared');
  };
+ // Navigation can remount Home with unread messages already in the session.
+ // Enter the shared notification state for both restored counts and new events.
+ useEffect(()=>{
+  if(!['app-home','site-home'].includes(window.__UILOOM__?.screen))return;
+  if(['default','plan-pro','plan-team'].includes(variant)&&data.notificationCount>0)navigate('notification-received');
+ },[variant,data.notificationCount,navigate]);
+ const eventCount=useRef(data.notificationCount);eventCount.current=data.notificationCount;
+ useEffect(()=>{
+  function eventAction(event){const key=event.detail?.key;if(!['receive-notification','read-notifications'].includes(key))return;
+   const notificationCount=key==='read-notifications'?0:Math.min(99,eventCount.current+1);eventCount.current=notificationCount;
+   const patch={notificationCount};setRecord(previous=>({...previous,data:{...previous.data,...patch}}));post('uiloom:state',patch);
+   if(notificationCount===0&&window.__UILOOM__?.variant==='notification')navigate('notification-cleared');
+  }
+  window.addEventListener('uiloom:event',eventAction);return()=>window.removeEventListener('uiloom:event',eventAction);
+ },[]);
  const reset=useResetDialog(data.confirmReset,update,navigate);
  return {data,update,navigate,reset,goBack:()=>navigate('back')};
 }

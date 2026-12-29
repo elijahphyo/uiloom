@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFile} from 'node:child_process';
+import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {promisify} from 'node:util';
+import {fileURLToPath} from 'node:url';
+import {validateManifest} from '../src/uiloom-model.mjs';
+import {feedbackIndex} from '../src/feedback.mjs';
+
+const sample=JSON.parse(await readFile(new URL('../examples/fieldnotes/unified/uiloom.json',import.meta.url)));
+const cli=fileURLToPath(new URL('../src/cli.mjs',import.meta.url));
+async function setup(t){
+  const root=await mkdtemp(path.join(tmpdir(),'uiloom-feedback-')),workspace=path.join(root,'.uiloom');
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const command=async(cwd,...args)=>(await promisify(execFile)(process.execPath,[cli,...args],{cwd,env:{...process.env,UILOOM_HOME:path.join(root,'registry')}})).stdout;
+  const call=(...args)=>command(root,...args);
+  await call('init','Feedback test');
+  const file=path.join(workspace,'uiloom.json');
+  const write=doc=>writeFile(file,JSON.stringify(doc));
+  await write(sample);
+  return {root,workspace,call,command,read:async()=>JSON.parse(await readFile(file)),write};
+}
+test('feedback schema keeps original evidence and rejects inconsistent records',()=>{
+  const doc=structuredClone(sample),note=doc.boards[0].annotations[0];
+  note.previousTargets=[{x:.2,y:.4,element:note.element,context:note.context}];
+  const saved=validateManifest(doc);
+  assert.deepEqual(validateManifest(saved).boards[0].annotations,doc.boards[0].annotations);
+  for(const change of [n=>n.context.width=-1,n=>n.scope='everywhere',n=>n.previousTargets[0].y=3,n=>n.thread[0].author='user',n=>n.thread.push(n.thread[0]),n=>n.links=[{screen:'app-home',state:'unknown'}]]){
+    const bad=structuredClone(doc);change(bad.boards[0].annotations[0]);assert.throws(()=>validateManifest(bad));
+  }
+});
+test('scoped feedback isolates workspaces, canvases and sessions across the whole thread',async t=>{
+  const {root,workspace,call,command,read,write}=await setup(t);
+  const other=path.join(root,'alternate');await mkdir(other);
+  const otherFile=path.join(other,'uiloom.json');await writeFile(otherFile,JSON.stringify(sample));
+  await assert.rejects(command(other,'review','--notes'),/Standalone/);
+  const [pin]=JSON.parse(await call('review','--notes'));
+  const args=n=>[n.workspace,n.canvas,n.id,n.revision];
+  assert.equal(pin.revision,(await feedbackIndex(workspace)).notes[0].revision);
+  assert.equal(pin.label,'Needs clarification');
+  assert.equal(pin.context.source,'app-home.jsx');
+  await assert.rejects(command(other,'feedback','show',...args(pin),'--project','.'),/Workspace mismatch/);
+  await assert.rejects(call('edit','begin','--workspace',pin.workspace,'--project',other),/Workspace mismatch/);
+  await assert.rejects(call('feedback','show',pin.workspace,'canvas-website',pin.id,pin.revision),/changed or is missing/);
+  assert.deepEqual(JSON.parse(await readFile(otherFile)),sample);
+  const doc=await read();
+  doc.boards[0].annotations[0].text='Updated request';
+  await write(doc);
+  await assert.rejects(call('feedback','reply',...args(pin),'reply','Stale answer'),/changed/);
+  const [fresh]=JSON.parse(await call('review','--notes'));
+  assert.deepEqual(JSON.parse(await call('feedback','show',...args(fresh))),fresh);
+  const session=JSON.parse(await call('edit','begin'));
+  await assert.rejects(call('feedback','reply',...args(fresh),'reply','Other writer'),/already active/);
+  await assert.rejects(call('feedback','reply',...args(fresh),'reply','Other writer','--session','wrong'),/session changed/);
+  const blocked=JSON.parse(await call('feedback','reply',...args(fresh),'blocked','Missing guidance','--session',session.id));
+  assert.equal(blocked.label,'Blocked');
+  await call('edit','end',session.id);
+  await assert.rejects(call('feedback','resolve',...args(blocked),'Done'),/verification/);
+  const linked=JSON.parse(await call('feedback','link',...args(blocked),'app-account','session-expired'));
+  assert.equal(linked.links[0].screen,'app-account');
+  const verified=JSON.parse(await call('feedback','reply',...args(linked),'verified','Checked the phone in light mode.'));
+  assert.equal(verified.label,'Ready for review');
+  assert.equal(verified.status,'open');
+  await assert.rejects(call('feedback','resolve',...args(linked),'Outdated'),/changed/);
+  const closed=JSON.parse(await call('feedback','resolve',...args(verified),'Delegated by user'));
+  assert.equal(closed.status,'resolved');
+  assert.equal(JSON.parse(await call('review','--resolved')).find(n=>n.id===pin.id).revision,closed.revision);
+  const reopened=JSON.parse(await call('feedback','reopen',...args(closed),'Another pass'));
+  assert.equal(reopened.text,'Updated request');
+  assert.equal(reopened.thread.length,6);
+  assert.equal(reopened.label,'Agent replied');
+  assert.equal((await read()).boards[0].annotations[1].text,doc.boards[0].annotations[1].text);
+});
+test('interrupted verification stays discoverable and a raw comment change invalidates acknowledgment',async t=>{
+  const {call,read,write}=await setup(t);
+  const [pending]=JSON.parse(await call('review','--pending'));
+  const ids=[pending.screen,pending.state];
+  const approved=JSON.parse(await call('review','--decide',...ids,pending.revision,'approved','Keep draft.'));
+  const index=JSON.parse(await call('review','--notes'))[0];
+  const record=JSON.parse(await call('feedback','proposal',index.workspace,...ids,approved.revision));
+  assert.equal(record.decision,'approved');
+  const doc=await read();
+  doc.screens.find(s=>s.id===pending.screen).states.find(s=>s.id===pending.state).status='implemented';
+  await write(doc);
+  const queue=async()=>JSON.parse(await call('review','--proposals'))[0];
+  assert.equal((await queue()).status,'implemented');
+  await call('review','--ack',...ids,approved.revision);
+  assert.match(await call('review','--proposals'),/No pending/);
+  const changed=await read();
+  changed.proposals.find(p=>p.screen===pending.screen).note='Also preserve the email.';
+  await write(changed);
+  const latest=await queue();
+  assert.equal(latest.acknowledged,false);
+  assert.equal(latest.history.at(-1).note,'Keep draft.');
+  assert.notEqual(latest.revision,approved.revision);
+});

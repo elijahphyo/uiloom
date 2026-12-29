@@ -1,55 +1,55 @@
 /* Compact workspace chrome: the project rail owns identity, a single context bar and tool dock keep the canvas open. */
-.ul-workspace .ul-top{left:8px;right:8px;top:8px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"leading modes actions";height:auto;align-items:start;gap:6px}
+.ul-workspace .ul-top{left:8px;right:8px;top:8px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"leading modes actions";height:auto;align-items:start;gap:var(--gap-icon)}
 .ul-workspace.ul-left-open .ul-top{left:calc(var(--left-sheet-width) + 8px)}
-@media(min-width:1181px){.ul-workspace.ul-left-open:not(.ul-moodboard) .ul-top{grid-template-columns:minmax(0,1fr) auto minmax(320px,1fr)}}
-.ul-top .ul-top-leading{grid-area:leading;display:flex;min-width:0;align-items:start;gap:3px}
-.ul-workspace .ul-top .ul-chip{min-height:38px;padding:2px;border-radius:8px}
-.ul-workspace .ul-top .ul-modes{grid-area:modes;justify-self:center;min-width:0;max-width:100%;gap:1px}
-.ul-workspace .ul-modes button{min-width:0;min-height:32px;padding:4px 10px;font-size:13px;border-radius:5px}
+@media(min-width:1200px){.ul-workspace.ul-left-open:not(.ul-moodboard) .ul-top{grid-template-columns:minmax(0,1fr) auto minmax(320px,1fr)}}
+.ul-top .ul-top-leading{grid-area:leading;display:flex;min-width:0;align-items:start;gap:var(--gap-icon)}
+.ul-workspace .ul-top .ul-chip{min-height:38px;padding:var(--space-1);border-radius:var(--radius-control)}
+.ul-workspace .ul-top .ul-modes{grid-area:modes;justify-self:center;min-width:0;max-width:100%;gap:0}
+.ul-workspace .ul-modes button{min-width:0;min-height:32px;padding:var(--space-1) var(--space-2);font-size:var(--type-label);border-radius:var(--radius-control)}
 .ul-workspace .ul-top .ul-top-right{grid-area:actions;min-width:0;max-width:100%;justify-self:end;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:0}
-.ul-control-group{display:flex;align-items:center;gap:1px;min-width:0;flex-wrap:wrap;padding:0 3px}
+.ul-control-group{display:flex;align-items:center;gap:0;min-width:0;flex-wrap:wrap;padding:0 var(--space-1)}
 .ul-control-group+.ul-control-group{border-left:1px solid var(--ul-glass-line,var(--ui-chrome-border))}
-.ul-workspace .ul-control-group>button,.ul-workspace .ul-compact-leading>button{min-height:32px;min-width:32px;padding:4px 6px;font-size:13px;gap:4px;border-radius:5px}
+.ul-workspace .ul-control-group>button,.ul-workspace .ul-compact-leading>button{min-height:32px;min-width:32px;padding:var(--space-1) var(--space-1);font-size:var(--type-label);gap:var(--gap-icon);border-radius:var(--radius-control)}
 .ul-workspace .ul-control-group>button svg,.ul-workspace .ul-compact-leading>button svg{width:17px;height:17px}
-.ul-workspace .ul-top .ul-compact-leading{min-width:0;max-width:100%;display:flex;gap:1px;align-items:center}
+.ul-workspace .ul-top .ul-compact-leading{min-width:0;max-width:100%;display:flex;gap:0;align-items:center}
 .ul-project-label,.ul-board-select{min-width:0;position:relative}
 .ul-workspace .ul-project-label{padding:0;gap:0;height:auto;min-width:0}
-.ul-workspace .ul-project-label button{max-width:100%;min-width:0;min-height:30px;justify-content:flex-start;gap:6px;padding:4px 7px}
+.ul-workspace .ul-project-label button{max-width:100%;min-width:0;min-height:30px;justify-content:flex-start;gap:var(--gap-icon);padding:var(--space-1) var(--space-2)}
 .ul-project-label button span{min-width:0;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ul-project-label button>svg,.ul-board-select>button svg{flex:none;color:var(--ui-chrome-muted)}
 .ul-workspace .ul-project-label button img{width:21px;height:21px;flex:none}
-.ul-workspace .ul-compact-leading .ul-project-label button{width:32px;min-height:32px;padding:4px;justify-content:center}
+.ul-workspace .ul-compact-leading .ul-project-label button{width:32px;min-height:32px;padding:var(--space-1);justify-content:center}
 .ul-workspace .ul-compact-leading .ul-project-label button img{width:23px;height:23px}
 .ul-compact-leading .ul-project-label button span,.ul-compact-leading .ul-project-label button>svg{display:none}
-.ul-workspace .ul-compact-leading .ul-board-select{max-width:min(145px,calc(100vw - 100px));border-left:1px solid var(--ul-glass-line,var(--ui-chrome-border));padding-left:2px}
-.ul-workspace .ul-board-select>button{min-width:0;max-width:100%;min-height:30px;padding:4px 7px;justify-content:space-between;gap:5px;font-size:12px}
+.ul-workspace .ul-compact-leading .ul-board-select{max-width:min(145px,calc(100vw - 100px));border-left:1px solid var(--ul-glass-line,var(--ui-chrome-border));padding-left:var(--space-1)}
+.ul-workspace .ul-board-select>button{min-width:0;max-width:100%;min-height:30px;padding:var(--space-1) var(--space-2);justify-content:space-between;gap:var(--gap-icon);font-size:var(--type-caption)}
 .ul-board-select>button .ul-board-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ul-workspace .ul-board-select>button svg{width:15px;height:15px}
-.ul-workspace .ul-compact-leading .ul-board-select>button{min-height:32px;font-size:13px}
+.ul-workspace .ul-compact-leading .ul-board-select>button{min-height:32px;font-size:var(--type-label)}
 .ul-workspace .ul-compact-leading .ul-board-select>button>svg{width:17px;height:17px}
 .ul-workspace .ul-compact-leading .ul-board-select>button>svg:first-child{display:none}
 .ul-workspace .ul-top-leading .ul-board-select .ul-view-picker{left:0;right:auto;max-width:calc(100vw - 24px)}
 .ul-workspace .ul-sheet,.ul-workspace .ul-edge-toggle{top:var(--ul-chrome-top,54px)}
 .ul-workspace .ul-mood-stage{top:var(--ul-chrome-top,54px)}
 /* Project identity in the rail, canvas selector stays in the global toolbar. */
-.ul-workspace .ul-sheet.ul-project-panel{top:0;padding-top:8px;border-top:0;border-top-right-radius:0}
-.ul-workspace .ul-project-panel>.ul-explorer-project-header{position:relative;z-index:3;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0 0 8px;margin:0 0 8px;min-height:0;overflow:visible}
-.ul-rail-project-row{display:flex;align-items:center;gap:5px;min-width:0}
+.ul-workspace .ul-sheet.ul-project-panel{top:0;padding-top:var(--space-2);border-top:0;border-top-right-radius:0}
+.ul-workspace .ul-project-panel>.ul-explorer-project-header{position:relative;z-index:3;display:flex;flex-direction:column;align-items:stretch;gap:var(--gap-icon);padding:0 0 var(--space-2);margin:0 0 var(--space-2);min-height:0;overflow:visible}
+.ul-rail-project-row{display:flex;align-items:center;gap:var(--gap-icon);min-width:0}
 .ul-rail-project-row>.ul-project-label{flex:1;min-width:0}
-.ul-workspace .ul-rail-project-row>.ul-project-label button{width:100%;min-height:32px;padding:4px 3px;font-size:13px;font-weight:650}
-.ul-workspace .ul-rail-project-row>button{width:29px;min-height:29px;padding:5px;flex:none;color:var(--ui-chrome-muted)}
+.ul-workspace .ul-rail-project-row>.ul-project-label button{width:100%;min-height:32px;padding:var(--space-1) var(--space-1);font-size:var(--type-label);font-weight:650}
+.ul-workspace .ul-rail-project-row>button{width:29px;min-height:29px;padding:var(--space-1);flex:none;color:var(--ui-chrome-muted)}
 /* A single bottom strip, with separators instead of independent oversized floating capsules. */
-.ul-workspace .ul-docks{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;left:var(--left-dock);right:var(--right-dock);bottom:9px;width:max-content;max-width:calc(100% - var(--left-dock) - var(--right-dock));margin-inline:auto;padding:2px;gap:0;background:var(--ul-glass-sheen,none),var(--ul-glass-surface,var(--ui-chrome-surface));border:1px solid var(--ul-glass-line,var(--ui-chrome-border));border-radius:8px;box-shadow:var(--ul-glass-shadow,0 3px 12px #08090b45);pointer-events:auto;backdrop-filter:blur(12px) saturate(115%)}
-.ul-workspace .ul-docks:has(.ul-dock),.ul-workspace:is(.ul-left-open,.ul-right-open) .ul-docks:has(.ul-dock){padding:2px}
-.ul-workspace .ul-docks .ul-dock,.ul-workspace:is(.ul-left-open,.ul-right-open) .ul-docks .ul-dock{position:static;left:auto;right:auto;bottom:auto;transform:none;width:auto;max-width:100%;min-height:32px;min-width:0;flex-direction:row;flex-wrap:wrap;flex:0 1 auto;align-items:center;justify-content:center;gap:1px;padding:0 3px;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;z-index:auto}
+.ul-workspace .ul-docks{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;left:var(--left-dock);right:var(--right-dock);bottom:9px;width:max-content;max-width:calc(100% - var(--left-dock) - var(--right-dock));margin-inline:auto;padding:var(--space-1);gap:0;background:var(--ul-glass-sheen,none),var(--ul-glass-surface,var(--ui-chrome-surface));border:1px solid var(--ul-glass-line,var(--ui-chrome-border));border-radius:var(--radius-control);box-shadow:var(--ul-glass-shadow,0 3px 12px #08090b45);pointer-events:auto;backdrop-filter:blur(12px) saturate(115%)}
+.ul-workspace .ul-docks:has(.ul-dock),.ul-workspace:is(.ul-left-open,.ul-right-open) .ul-docks:has(.ul-dock){padding:var(--space-1)}
+.ul-workspace .ul-docks .ul-dock,.ul-workspace:is(.ul-left-open,.ul-right-open) .ul-docks .ul-dock{position:static;left:auto;right:auto;bottom:auto;transform:none;width:auto;max-width:100%;min-height:32px;min-width:0;flex-direction:row;flex-wrap:wrap;flex:0 1 auto;align-items:center;justify-content:center;gap:0;padding:0 var(--space-1);border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;z-index:auto}
 .ul-workspace .ul-docks .ul-dock:nth-child(2):not(:last-child),.ul-workspace:is(.ul-left-open,.ul-right-open) .ul-docks .ul-dock:nth-child(2):not(:last-child){position:static;left:auto;bottom:auto;transform:none;width:auto;max-width:100%;flex-direction:row}
 .ul-workspace .ul-docks .ul-dock+.ul-dock{border-left:1px solid var(--ul-glass-line,var(--ui-chrome-border))}
-.ul-workspace .ul-docks .ul-dock button{min-height:32px;min-width:32px;padding:4px;gap:3px;border-radius:5px}
+.ul-workspace .ul-docks .ul-dock button{min-height:32px;min-width:32px;padding:var(--space-1);gap:var(--gap-icon);border-radius:var(--radius-control)}
 .ul-workspace .ul-docks .ul-dock button svg{width:17px;height:17px}
-.ul-workspace .ul-docks .ul-dock>span{font-size:12px;min-width:33px;text-align:center;font-variant-numeric:tabular-nums}
-.ul-workspace .ul-reopen{left:var(--left-dock);right:var(--right-dock);width:max-content;max-width:calc(100% - var(--left-dock) - var(--right-dock));margin-inline:auto;bottom:9px;min-height:32px;font-size:13px}
-@media(max-width:1180px){
- .ul-workspace .ul-top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"leading modes" "actions actions";gap:4px}
+.ul-workspace .ul-docks .ul-dock>span{font-size:var(--type-caption);min-width:33px;text-align:center;font-variant-numeric:tabular-nums}
+.ul-workspace .ul-reopen{left:var(--left-dock);right:var(--right-dock);width:max-content;max-width:calc(100% - var(--left-dock) - var(--right-dock));margin-inline:auto;bottom:9px;min-height:32px;font-size:var(--type-label)}
+@media(max-width:1199px){
+ .ul-workspace .ul-top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"leading modes" "actions actions";gap:var(--gap-icon)}
  .ul-workspace.ul-left-open .ul-top{grid-template-columns:minmax(0,1fr);grid-template-areas:"modes" "actions"}
  .ul-workspace.ul-moodboard .ul-top{grid-template-areas:"leading modes"}
  .ul-workspace.ul-moodboard.ul-left-open .ul-top{grid-template-columns:minmax(0,1fr);grid-template-areas:"modes"}
@@ -58,22 +58,22 @@
  .ul-workspace .ul-sheet.ul-project-panel{top:0}
 }
 @media(max-width:720px){
- .ul-workspace .ul-top,.ul-workspace.ul-left-open .ul-top{left:7px;right:7px;top:7px;grid-template-columns:minmax(0,1fr);grid-template-areas:"leading" "modes" "actions";gap:4px}
+ .ul-workspace .ul-top,.ul-workspace.ul-left-open .ul-top{left:7px;right:7px;top:7px;grid-template-columns:minmax(0,1fr);grid-template-areas:"leading" "modes" "actions";gap:var(--gap-icon)}
  .ul-workspace.ul-left-open .ul-top{grid-template-areas:"modes" "actions"}
  .ul-workspace.ul-moodboard .ul-top{grid-template-areas:"leading" "modes"}
  .ul-workspace.ul-moodboard.ul-left-open .ul-top{grid-template-columns:minmax(0,1fr);grid-template-areas:"modes"}
  .ul-workspace .ul-top .ul-top-leading{justify-content:flex-start}
  .ul-workspace .ul-top .ul-top-right{justify-self:center;justify-content:center}
- .ul-workspace .ul-modes button{padding-inline:8px}
+ .ul-workspace .ul-modes button{padding-inline:var(--space-2)}
  .ul-workspace .ul-sheet,.ul-workspace .ul-sheet.ul-project-panel,.ul-workspace .ul-mood-stage{top:var(--ul-chrome-top,136px)}
  .ul-workspace .ul-docks .ul-dock+.ul-dock{border-left:0}
  .ul-workspace .ul-docks .ul-dock button{min-width:31px}
 }
 @media(max-width:400px){
- .ul-workspace .ul-modes button{padding-inline:7px;font-size:12px}
- .ul-control-group{padding:0 1px}
- .ul-workspace .ul-control-group>button{min-width:29px;padding:4px;font-size:12px}
- .ul-workspace .ul-rail-project-row>.ul-project-label button{font-size:11px;gap:4px}
+ .ul-workspace .ul-modes button{padding-inline:var(--space-2);font-size:var(--type-caption)}
+ .ul-control-group{padding:0 0}
+ .ul-workspace .ul-control-group>button{min-width:29px;padding:var(--space-1);font-size:var(--type-caption)}
+ .ul-workspace .ul-rail-project-row>.ul-project-label button{font-size:var(--type-caption);gap:var(--gap-icon)}
  .ul-workspace .ul-rail-project-row>.ul-project-label button svg{display:none}
 }
 
@@ -89,11 +89,11 @@
 
 /* Canvas selection belongs to the central mode group, not the Explorer or leading chip. */
 .ul-workspace .ul-top .ul-modes{flex-wrap:wrap;justify-content:center}
-.ul-workspace .ul-modes>.ul-board-select{max-width:142px;border-left:1px solid var(--ul-glass-line,var(--ui-chrome-border));padding-left:3px;margin-left:3px}
-.ul-workspace .ul-modes>.ul-board-select>button{min-height:32px;padding:4px 7px;font-size:13px}
+.ul-workspace .ul-modes>.ul-board-select{max-width:142px;border-left:1px solid var(--ul-glass-line,var(--ui-chrome-border));padding-left:var(--space-1);margin-left:var(--space-1)}
+.ul-workspace .ul-modes>.ul-board-select>button{min-height:32px;padding:var(--space-1) var(--space-2);font-size:var(--type-label)}
 .ul-workspace .ul-modes>.ul-board-select>button>svg:first-child{display:none}
 .ul-workspace .ul-modes .ul-board-select .ul-view-picker{left:auto;right:0;max-width:calc(100vw - 24px)}
-@media(max-width:400px){.ul-workspace .ul-modes>.ul-board-select{max-width:104px}.ul-workspace .ul-modes>.ul-board-select>button{padding:4px;font-size:12px;gap:3px}}
+@media(max-width:400px){.ul-workspace .ul-modes>.ul-board-select{max-width:104px}.ul-workspace .ul-modes>.ul-board-select>button{padding:var(--space-1);font-size:var(--type-caption);gap:var(--gap-icon)}}
 
 /* Menu glyphs use a fixed 16px column so action labels align consistently. */
 .ul-workspace :is(.ul-canvas-menu,.ul-board-menu) [role^="menuitem"]>svg,.ul-workspace .ul-docks .ul-dock .ul-organize-menu [role^="menuitem"]>svg{width:16px;height:16px;flex:0 0 16px}

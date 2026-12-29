@@ -48,6 +48,8 @@ You can reopen the workspace anytime with `uiloom start`, even without an active
 
 ## Workspace
 
+UILoom is designed for desktop editing and review. Preview phone, tablet, desktop and web layouts inside the workspace. See the [interface specification](instructions/references/interface-design.md) for spacing, typography, grid and accessibility decisions.
+
 Four views, one project. Each view has a distinct job in the design process.
 
 **&#128444; Moodboard** &middot; Collect visual references in the shared asset library. Paste, import, organize, and arrange them on one infinite board.
@@ -77,7 +79,7 @@ Four views, one project. Each view has a distinct job in the design process.
 
 </details>
 
-**&#9654; Prototype** &middot; Test real interactions, navigation and device previews at their logical sizes.
+**&#9654; Prototype** &middot; Test real interactions and navigation at the selected design size, or switch to another device preset for responsive testing without modifying the design.
 
 <details>
 <summary>View Prototype screenshot</summary>
@@ -96,7 +98,9 @@ Your agent authors the screens, reusable components and assets with UILoom's des
 
 ### 2. Review
 
-Test interactions, explore the responsive views, and attach feedback to the actual selected UI element. Keep visual references organized in Moodboard, and iterate until the design is ready.
+Test interactions, explore responsive views and attach design notes to actual elements. In Canvas, choose the note tool or select an element in the Elements tree. Confirm the target and scope, then save. Open **Feedback** to search notes and proposals across canvases, resume drafts, reply or reopen a conversation.
+
+Choose **Review** for a read-only assessment or **Apply** to request prototype changes. Select **Copy instruction** and paste into your coding agent. The instruction identifies the workspace and exact saved revisions. For a batch, select the rows and check the count first. The agent can ask questions or post verification results in the same thread. You normally close the note. A linked proposal still requires a separate decision.
 
 ### 3. Handoff
 
@@ -111,6 +115,9 @@ Explicitly approve the design, then ask your agent to implement it in your targe
 | `uiloom stop [name]` | Stop the selected workspace server. |
 | `uiloom remove [name]` | Confirm deletion of that project’s UILoom workspace. |
 | `uiloom uninstall` | Remove the global CLI only; preserve projects. |
+| `uiloom review` | List outstanding proposal decisions and open design notes; the agent runs this when asked. |
+| `uiloom edit begin` / `uiloom edit end <id>` | Acquire or release an agent editing session for direct design edits. |
+| `uiloom edit status` / `uiloom edit recover <id>` | Inspect a session; recover a stopped agent only with interactive confirmation. |
 | `uiloom validate` | Check the manifest, implemented source paths and journey warnings without opening the workspace. |
 | `uiloom instructions design` | Read the design authoring guidance. |
 | `uiloom instructions handoff` | Read the approved-design implementation guidance. |
@@ -120,11 +127,35 @@ Explicitly approve the design, then ask your agent to implement it in your targe
 
 **Component libraries:** Reuse real React components from an existing library or project. Optional Tailwind v4 compilation supports shadcn/ui and other Tailwind-based libraries without bundling them or forcing Tailwind on plain CSS projects. See [component authoring and styling](instructions/references/react.md#reuse-existing-component-libraries-optional).
 
-For theme-aware projects, a single top-toolbar button switches between Light and Dark without duplicating screens or workflow states. Try the [Fieldnotes theme example](examples/fieldnotes/themes) with `uiloom start --project examples/fieldnotes/themes` from a cloned repository. The actual prototype source owns both themes; single-theme projects need no additional setup or theme control.
+For theme-aware projects, a theme toggle switches between Light and Dark without duplicating screens or workflow states. Try the [Fieldnotes theme example](examples/fieldnotes/themes) with `uiloom start --project examples/fieldnotes/themes` from a cloned repository. The actual prototype source owns both themes; single-theme projects need no additional setup or theme control.
 
-Use `uiloom validate --project <directory>` to check an explicit design workspace. Verify interactions in the viewer after validation. The [state guide](instructions/references/manifest.md#state-kinds) explains when to choose a screen, named variant or local interaction.
+Use `uiloom validate --project <directory>` to check an explicit design workspace. Verify interactions in the viewer after validation. The [state guide](instructions/references/manifest.md#state-kinds) explains when to choose a screen, named state or local interaction.
 
-The short `AGENTS.md` block directs agents to the relevant instruction command only when needed. Full instructions are bundled in the npm package and are not copied into each project.
+The managed `AGENTS.md` block directs agents to the relevant instruction command only when needed. Keep custom instructions outside the reserved managed markers; an unrecognized block is preserved rather than overwritten. Full instructions are bundled in the npm package and are not copied into each project.
+
+<details>
+<summary>Agent-facing review commands and safeguards</summary>
+
+These are terminal commands for the agent, not separate skills:
+
+| Command | Purpose |
+| :--- | :--- |
+| `uiloom review --proposals` / `--notes` | Narrow the active queue to decisions or notes. |
+| `uiloom review --resolved` | Find closed threads and their current revisions. |
+| `uiloom review --pending` | List proposals awaiting a user's explicit decision. |
+| `uiloom review --history <screen-id>` | List state IDs, decisions and current review tokens for a screen. |
+| `uiloom review --decide <screen> <state> <revision> <decision> [comment]` | Record an explicit approval or rejection with the current revision. |
+| `uiloom review --ack <screen> <state> <revision>` | Acknowledge a handled decision after verification or rejection. |
+| `uiloom review --defer <screen> <state> <revision>` | Explicitly defer approved, unhandled work. |
+| `uiloom feedback show <workspace> <canvas> <note> <revision>` | Read one exact note and its thread. |
+| `uiloom feedback proposal <workspace> <screen> <state> <revision>` | Read one exact proposal. |
+| `uiloom feedback reply`, `link`, `resolve`, `reopen` | Update one thread with revision checks. See the [feedback workflow](instructions/design.md#work-through-a-note). |
+
+Review commands protect the intended initialized project context rather than silently selecting a different project. Project-local authoring and feedback processing are guided by the managed `AGENTS.md`; there is no separate skill installation. `uiloom edit begin` locks supported browser writes during direct source edits. The agent releases its session before waiting for approval, on cancellation, or after verification. Recovery is interactive and must only be used once the previous agent stops. Direct filesystem writers must cooperate with the session; it is not an OS permission boundary.
+
+See [design instructions](instructions/design.md) for the complete review/edit workflow and [manifest contract](instructions/references/manifest.md) for stored metadata.
+
+</details>
 
 ### CLI lifecycle
 
@@ -132,7 +163,7 @@ The short `AGENTS.md` block directs agents to the relevant instruction command o
 - **Server ports:** Start picks a free port automatically. Use `--port <number>` for a preferred port; a busy explicit port produces a clear message. An already running project reuses its existing URL. Use `--project <path>` to open an explicit design workspace.
 - **Updates:** Start checks for a new release and prompts before installing it. Declining or being offline does not prevent launch. `uiloom update` updates the global CLI and refreshes registered projects' managed guidance without launching servers. Stop running workspaces before a terminal update.
 - **In the workspace:** Open **Settings > About & updates**, then **Update & relaunch**. After confirmation, UILoom replaces the current server on the same port. Stop other running workspaces first.
-- **Project safety:** Updates replace only the versioned, UILoom-managed AGENTS.md block. Designs, assets, notes, custom skills and user instructions remain intact. Remove deletes the selected .uiloom directory only after confirmation; Uninstall removes the global CLI and preserves projects.
+- **Project safety:** Updates replace only the versioned, UILoom-managed AGENTS.md block. Designs, assets, notes, custom skills and user instructions remain intact. Remove deletes the selected .uiloom directory only after confirmation and refuses active editing sessions; Uninstall removes the global CLI and preserves projects. Do not approve a shared CLI update while an agent is working.
 
 For a project-local installation, use its package manager to update the CLI before refreshing guidance.
 
@@ -142,7 +173,10 @@ For a project-local installation, use its package manager to update the CLI befo
 my-project/
 |-- AGENTS.md
 |-- .uiloom/
-|   |-- uiloom.json
+|   |-- .project.json      # Project identity
+|   |-- uiloom.json        # Design and review metadata
+|   |-- uiloom.config.json # Optional renderer configuration
+|   |-- .agent-edit.json   # Transient active session only (do not commit)
 |   |-- moodboard.json       # Created when references are added
 |   |-- screens/
 |   |-- components/
@@ -212,9 +246,12 @@ Launch the included Fieldnotes demo for local development:
 node src/cli.mjs start --project examples/fieldnotes/unified
 ```
 
+Open **Canvas → Feedback** to try three example threads. Review the weekly total question, follow the display-name note to its session-expiry proposal, or choose Resolved to inspect the reset confirmation. These are sample conversations. Use a copy when experimenting with saves.
+
 Fieldnotes demonstrates all eight state kinds on both App and Web. Try these paths in **Prototype**.
 
-- On Home, choose a **Refresh outcome** in **Preview settings**, then refresh. Retry from a failed or partial refresh simulates a successful recovery.
+- Choose a Free, Pro or Team flow in **Prototype control**. These named Default states share the same Home screen. Use **Debug** to receive a notification, visit Settings, return Home and mark it read. Resetting Debug keeps the selected plan.
+- On Home, choose a **Refresh outcome** in **Debug > Data**, then refresh. Retry from a failed or partial refresh simulates a successful recovery.
 - In **Settings**, change **Reminders** or **Quiet hours**. Open **Your account → Reset preferences**. This opens **Confirm reset**, a Custom state shared across device sizes. Cancel keeps your choices. Reset turns reminders on and quiet hours off while preserving your display name.
 
 The demo is available in the source repository and excluded from the published package. Use a copy for experiments that modify its design.
@@ -252,4 +289,4 @@ Copyright &copy; 2026 UILoom contributors.
 
 UILoom is licensed under the [GNU Affero General Public License, version 3 only (AGPL-3.0-only)](LICENSE). The corresponding source and build instructions are available in this repository.
 
-Using UILoom to create or review your own designs and applications does not by itself place your project under the AGPL. If you copy UILoom's actual code, examples, templates, or assets, the applicable licenses for those materials still apply. The generated managed guidance in your own project's `AGENTS.md` can be copied, adapted, and distributed freely without applying UILoom's AGPL to your project. Third-party assets retain their own terms.
+Using UILoom to create or review your own designs and applications does not by itself place your project under the AGPL. If you copy UILoom's actual code, examples, templates, or assets, the applicable licenses for those materials still apply. The generated managed guidance in your own project can be copied, adapted, and distributed freely without applying UILoom's AGPL to your project. Third-party assets retain their own terms.

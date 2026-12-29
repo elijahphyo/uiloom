@@ -2,6 +2,8 @@ import http from 'node:http';
 import { createProject } from './project.mjs';
 import { installAnnotationBridge } from './annotation-bridge.mjs';
 import { installVariantBridge } from './variant-bridge.mjs';
+import {DEVICE_PRESETS} from './device-presets.mjs';
+import {adaptSafeAreaCSS,adaptSafeAreaHTML} from './preview-safe-area.mjs';
 import { readInventory, readInventoryPreview } from './inventory.mjs';
 import { revealAsset } from './reveal-asset.mjs';
 import { installedVersion,checkInstalledUpdate } from './updates.mjs';
@@ -14,17 +16,19 @@ import { mkdir, readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import {feedbackIndex} from './feedback.mjs';
 import { projectSnapshot, savedTag, readManifest, manifestFilename, writeManifest, resolveRender, resolveRouteEntry, validTweakValue } from './uiloom-model.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const runtimeHash = createHash('sha256');
-for (const file of ['serve.mjs', 'workspace.mjs', 'inventory.mjs', 'reveal-asset.mjs', 'updates.mjs', 'version-order.mjs', 'update-relaunch.mjs', 'relaunch-helper.mjs', 'assets.mjs', 'uiloom-model.mjs', 'screen-types.mjs', 'annotation-model.mjs', 'annotation-bridge.mjs', 'variant-bridge.mjs', 'react/client.jsx', 'project.mjs', 'react/compile.mjs', 'react/tailwind.mjs', 'viewer/index.html', 'viewer/uiloom.css', 'viewer/app.bundle.js', '../assets/uiloom-icon.svg']) {
+for (const file of ['serve.mjs', 'agent-edit.mjs', 'feedback.mjs', 'review-model.mjs', 'device-presets.mjs', 'preview-safe-area.mjs', 'workspace.mjs', 'inventory.mjs', 'reveal-asset.mjs', 'updates.mjs', 'version-order.mjs', 'update-relaunch.mjs', 'relaunch-helper.mjs', 'assets.mjs', 'uiloom-model.mjs', 'screen-types.mjs', 'annotation-model.mjs', 'annotation-bridge.mjs', 'variant-bridge.mjs', 'react/client.jsx', 'project.mjs', 'react/compile.mjs', 'react/tailwind.mjs', 'viewer/index.html', 'viewer/uiloom.css', 'viewer/app.bundle.js', '../assets/uiloom-icon.svg']) {
   runtimeHash.update(await readFile(path.join(here, file)));
 }
 runtimeHash.update(await readFile(path.join(here,'..','package.json')).catch(()=>Buffer.alloc(0)));
 const runtime = runtimeHash.digest('hex');
 import { identity,projects,register,portFor } from './project-registry.mjs';
 const workspaceId = (root) => createHash('sha256').update(root).digest('hex');
+import {editStatus,requireEditable} from './agent-edit.mjs';
 const serverPath = '/__uiloom/server';
 const types = {
   '.css': 'text/css; charset=utf-8', '.gif': 'image/gif', '.html': 'text/html; charset=utf-8',
@@ -36,13 +40,15 @@ const types = {
 };
 
 // Runs inside a graph preview, not the workspace. No manifest writes or source reloads.
-function installTweakBridge(validValue) {
-  const definitions = window.__UILOOM__?.tweaks ?? [];
-  if (!definitions.length) return;
+function installTweakBridge(validValue,allowEvents=true) {
+  const all=window.__UILOOM__?.tweaks??[],definitions=all.filter(t=>t.type!=='event');
+  if (!all.length) return;
   let values = Object.freeze(Object.fromEntries(definitions.map(t => [t.key,t.default])));
   window.__UILOOM_TWEAKS__ = values;
   window.addEventListener('message',event => {
-    if (window.parent === window || event.source !== window.parent || event.origin !== location.origin || event.data?.type !== 'uiloom:session') return;
+    if (window.parent === window || event.source !== window.parent || event.origin !== location.origin ) return;
+    if(event.data?.type==='uiloom:event'){if(!allowEvents)return;const definition=all.find(t=>t.type==='event'&&t.key===event.data.key&&(!t.screen||t.screen===window.__UILOOM__?.screen)&&(!t.screens||t.screens.includes(window.__UILOOM__?.screen))&&(!t.variants||t.variants.includes(window.__UILOOM__?.variant)));if(definition)window.dispatchEvent(new CustomEvent('uiloom:event',{detail:Object.freeze({key:definition.key})}));return;}
+    if(event.data?.type!=='uiloom:session')return;
     const state = event.data.state;
     if (!state || typeof state !== 'object' || Array.isArray(state)) return;
     const next = Object.fromEntries(definitions.map(t => [t.key, !Object.hasOwn(state,t.key) ? t.default : validValue(t,state[t.key]) ? state[t.key] : values[t.key]]));
@@ -53,14 +59,15 @@ function installTweakBridge(validValue) {
   });
 }
 // Simulates CSS insets only inside an active Prototype renderer; native browser env() is unchanged.
-function installDeviceBridge() {
+function installDeviceBridge(presets=[]) {
   const viewport = window.__UILOOM__?.viewport;
   if (!viewport) return;
   const {width,height}=viewport;
+  const profile=window.__UILOOM__?.deviceProfile;let originalFont=null,baseFont=16;
   const surface=window.__UILOOM__?.surface??'app';
   const sides=['top','bottom','left','right'];
-  function snapshot(safeArea,statusBar,cutout,browserBar,overlayClearanceTop,overlayClearanceBottom,overlayObstructionTop,overlayObstructionBottom,touchSimulation) {
-    return Object.freeze({width,height,safeArea:Object.freeze(safeArea),statusBar,cutout,browserBar,overlayClearanceTop,overlayClearanceBottom,overlayObstructionTop,overlayObstructionBottom,touchSimulation});
+  function snapshot(safeArea,statusBar,cutout,browserBar,overlayClearanceTop,overlayClearanceBottom,overlayObstructionTop,overlayObstructionBottom,touchSimulation,textScale=100,reduceMotion=false,geometry=viewport,simProfile=profile) {
+    return Object.freeze({width:geometry.width,height:geometry.height,safeArea:Object.freeze(safeArea),statusBar,cutout,browserBar,overlayClearanceTop,overlayClearanceBottom,overlayObstructionTop,overlayObstructionBottom,touchSimulation,textScale,reduceMotion,profile:simProfile?.id??null,devicePixelRatio:simProfile?.dpr??window.devicePixelRatio,simulatedPointer:(simProfile?.touch??touchSimulation)?'coarse':'fine',posture:simProfile?.posture??null,hinge:simProfile?.hinge??null});
   }
   let current=snapshot({top:0,bottom:0,left:0,right:0},false,'none','none',0,0,0,0,false);
   let leadingSpacer=null,terminalSpacer=null;
@@ -113,6 +120,9 @@ function installDeviceBridge() {
     const anchored=geometryChanged?scrollEndAnchor():null;
     current=next;
     window.__UILOOM_DEVICE__=current;
+    const root=document.documentElement;root.dataset.uiloomPointer=current.simulatedPointer;root.dataset.uiloomReducedMotion=String(current.reduceMotion);root.style.setProperty('--uiloom-device-pixel-ratio',String(current.devicePixelRatio));
+    for(const k of ['x','y','width','height']){if(current.hinge)root.style.setProperty('--uiloom-hinge-'+k,current.hinge[k]+'px');else root.style.removeProperty('--uiloom-hinge-'+k);}
+    if(notify){if(originalFont===null){originalFont={value:root.style.getPropertyValue('font-size'),priority:root.style.getPropertyPriority('font-size')};baseFont=parseFloat(getComputedStyle(root).fontSize)||16;}if(current.textScale!==100)root.style.setProperty('font-size',baseFont*current.textScale/100+'px','important');else if(originalFont.value)root.style.setProperty('font-size',originalFont.value,originalFont.priority);else root.style.removeProperty('font-size');}
     for (const side of sides) document.documentElement.style.setProperty(`--uiloom-safe-area-${side}`,`${current.safeArea[side]}px`);
     document.documentElement.style.setProperty('--uiloom-overlay-clearance-top',`${current.overlayClearanceTop}px`);
     document.documentElement.style.setProperty('--uiloom-overlay-clearance-bottom',`${current.overlayClearanceBottom}px`);
@@ -129,9 +139,11 @@ function installDeviceBridge() {
   window.addEventListener('message',event=>{
     if(window.parent===window||event.source!==window.parent||event.origin!==location.origin||event.data?.type!=='uiloom:device')return;
     const d=event.data.device;
-    if(!d||d.width!==width||d.height!==height||typeof d.statusBar!=='boolean'||!['none','notch','island'].includes(d.cutout)||!d.safeArea||typeof d.safeArea!=='object'||Array.isArray(d.safeArea))return;
+    if(!d)return;const simProfile=d.profile?presets.find(p=>p.id===d.profile):profile;if(d.profile&&!simProfile)return;const geometry=d.profile?simProfile:viewport,{width,height}=geometry;
+    if(d.width!==width||d.height!==height||typeof d.statusBar!=='boolean'||!['none','notch','island','hole'].includes(d.cutout)||!d.safeArea||typeof d.safeArea!=='object'||Array.isArray(d.safeArea))return;
     const browserBar=d.browserBar??'none';
     if(d.touchSimulation!=null&&typeof d.touchSimulation!=='boolean')return;
+    const textScale=[100,125,150,200].includes(d.textScale)?d.textScale:100,reduceMotion=d.reduceMotion===true;
     const touchSimulation=d.touchSimulation===true&&Math.max(width,height)<=1300;
     const overlayClearanceTop=d.overlayClearanceTop??0,overlayClearanceBottom=d.overlayClearanceBottom??0;
     const overlayObstructionTop=d.overlayObstructionTop??0,overlayObstructionBottom=d.overlayObstructionBottom??0;
@@ -140,8 +152,8 @@ function installDeviceBridge() {
     const safeArea=Object.fromEntries(sides.map(side=>[side,d.safeArea[side]]));
     if(!sides.every(side=>Number.isFinite(safeArea[side])&&safeArea[side]>=0&&safeArea[side]<=Math.min(256,(side==='top'||side==='bottom')?height:width)))return;
     if(safeArea.top+safeArea.bottom>=height||safeArea.left+safeArea.right>=width)return;
-    if(current.statusBar===d.statusBar&&current.cutout===d.cutout&&current.browserBar===browserBar&&current.overlayClearanceTop===overlayClearanceTop&&current.overlayClearanceBottom===overlayClearanceBottom&&current.overlayObstructionTop===overlayObstructionTop&&current.overlayObstructionBottom===overlayObstructionBottom&&current.touchSimulation===touchSimulation&&sides.every(side=>current.safeArea[side]===safeArea[side]))return;
-    apply(snapshot(safeArea,d.statusBar,d.cutout,browserBar,overlayClearanceTop,overlayClearanceBottom,overlayObstructionTop,overlayObstructionBottom,touchSimulation),true);
+    if(current.width===width&&current.height===height&&current.profile===(simProfile?.id??null)&&current.statusBar===d.statusBar&&current.cutout===d.cutout&&current.browserBar===browserBar&&current.overlayClearanceTop===overlayClearanceTop&&current.overlayClearanceBottom===overlayClearanceBottom&&current.overlayObstructionTop===overlayObstructionTop&&current.overlayObstructionBottom===overlayObstructionBottom&&current.touchSimulation===touchSimulation&&current.textScale===textScale&&current.reduceMotion===reduceMotion&&sides.every(side=>current.safeArea[side]===safeArea[side]))return;
+    apply(snapshot(safeArea,d.statusBar,d.cutout,browserBar,overlayClearanceTop,overlayClearanceBottom,overlayObstructionTop,overlayObstructionBottom,touchSimulation,textScale,reduceMotion,geometry,simProfile),true);
   });
 }
 // Optional pointer-to-scroll emulation in live mobile/tablet Prototype only.
@@ -426,6 +438,7 @@ export function createServer(directory,{relaunch=null}={}) {
         }
         if(request.method!=='POST')return response.writeHead(405).end();
         if(request.headers.origin!=='http://'+request.headers.host||request.headers['content-type']?.split(';')[0]!=='application/json')return json(response,403,{error:'Same-origin JSON confirmation required.'});
+        await requireEditable(root);
         if(!relaunch)return json(response,409,{error:unsupportedUpdate});
         const input=await body(request,1024),listenPort=server.address().port;
         const status=await relaunch.begin(input,{directory:root,port:listenPort,close:async()=>{
@@ -452,9 +465,14 @@ export function createServer(directory,{relaunch=null}={}) {
         const result=await checkInstalledUpdate();
         return json(response,200,relaunch?await relaunch.authorize(result):result);
       }
+      if(pathname==='/__uiloom/edit-status'&&request.method==='GET'){
+        response.setHeader('Cache-Control','no-store');
+        await queue.catch(()=>{});
+        return json(response,200,await editStatus(root));
+      }
       if (pathname === '/__uiloom/updates' && request.method === 'GET') {
         response.setHeader('Cache-Control', 'no-store');
-        return json(response,200,await project.updates(Number(url.searchParams.get('since')) || 0));
+        return json(response,200,{...await project.updates(Number(url.searchParams.get('since')) || 0),agentEditing:await editStatus(root)});
       }
       if (pathname === '/__uiloom/reload' && request.method === 'POST') {
         if (request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) return json(response,403,{error:'Cross-origin reload is not allowed.'});
@@ -475,7 +493,7 @@ export function createServer(directory,{relaunch=null}={}) {
           const html=await compileComponentPreview(root,file,fixture);
           return response.writeHead(200,headers).end(html);
         } catch {
-          return response.writeHead(200,headers).end('<!doctype html><p style="font:13px system-ui;color:#69717c">Preview could not build. Check imports or provide a component preview file.</p>');
+          return response.writeHead(200,headers).end('<!doctype html><html lang="en"><title>Preview unavailable</title><body style="margin:0;padding:16px;background:#191f28;color:#eef2f8;font:.875rem/1.5 system-ui"><p role="alert" style="margin:0">Preview could not build. Check imports or provide a component preview file.</p></body></html>');
         }
       }
       if (pathname === '/__uiloom/inventory-preview') {
@@ -503,6 +521,7 @@ export function createServer(directory,{relaunch=null}={}) {
         if(request.headers['content-type']?.split(';')[0]!=='application/json')return json(response,415,{error:'JSON Moodboard request required.'});
         const input=await body(request,512000);
         const operation=queue.catch(()=>{}).then(async()=>{
+          await requireEditable(root);
           const available=new Set((await readInventory(root)).assets.filter(item=>item.preview).map(item=>item.path));
           const current=await readMoodBoard(root);
           if(expected!==undefined&&expected!==moodBoardTag(current)){const error=new Error('Moodboard changed elsewhere. Reload the current references and try again.');error.code='STALE_MOODBOARD';throw error;}
@@ -533,7 +552,7 @@ export function createServer(directory,{relaunch=null}={}) {
         const input=await body(request,2048);
         if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length!==2||
           typeof input.path!=='string'||input.confirm!==true)return json(response,400,{error:'Confirm permanent deletion of one asset.'});
-        const operation=queue.catch(()=>{}).then(()=>deleteAsset(root,input.path));
+        const operation=queue.catch(()=>{}).then(async()=>{await requireEditable(root);return deleteAsset(root,input.path)});
         queue=operation;return json(response,200,await operation);
       }
       if (pathname === '/__uiloom/assets') {
@@ -543,6 +562,7 @@ export function createServer(directory,{relaunch=null}={}) {
         if(request.headers['content-type']?.split(';')[0]!=='application/json')return json(response,415,{error:'JSON asset request required.'});
         const input=await body(request,Math.ceil(maxAssetBytes/3)*4+4096);
         const operation=queue.catch(()=>{}).then(async()=>{
+          await requireEditable(root);
           if(input?.action==='folder')return createAssetFolder(root,input.folder);
           if(input?.action==='upload')return uploadAsset(root,input);
           throw new Error('Unknown asset action.');
@@ -550,10 +570,15 @@ export function createServer(directory,{relaunch=null}={}) {
         queue=operation;
         return json(response,201,await operation);
       }
+      if(pathname==='/__uiloom/feedback'&&request.method==='GET'){
+        response.setHeader('Cache-Control','no-store');
+        return json(response,200,await feedbackIndex(root));
+      }
       if(pathname==='/__uiloom/identity'&&request.method==='GET'){
         const info=await identity(root);return json(response,200,info?{...info,location:path.dirname(root)}:null);
       }
       if (pathname === '/__uiloom/project') {
+        response.setHeader('X-UILoom-Workspace', workspaceId(root));
         response.setHeader('Cache-Control', 'no-store');
         if (request.method === 'GET') {
           const {manifest,tag} = await projectSnapshot(root);
@@ -566,6 +591,7 @@ export function createServer(directory,{relaunch=null}={}) {
         if (expected === undefined && request.headers.origin) return json(response,428,{error:'Reload UILoom to get the current project revision.'});
         const input = await body(request, 8_000_000);
         const operation = queue.catch(() => {}).then(async () => {
+          await requireEditable(root);
           const info=await identity(root);
           if(info&&typeof input.name==='string'&&input.name.trim()!==info.name&&(await projects()).some(p=>p.id!==info.id&&p.name.toLowerCase()===input.name.trim().toLowerCase()))throw new Error('Project name already exists. Choose a unique name.');
           const manifest = await writeManifest(root, input, expected);
@@ -595,8 +621,8 @@ export function createServer(directory,{relaunch=null}={}) {
         const variantBridge=!passive&&match.renderer==='html'&&(match.liveVariants||match.context.theme)?`<script data-uiloom-variant-bridge>(${installVariantBridge.toString()})((next,ack,previous)=>{if(typeof window.uiloomApplyVariant==='function'){const {allowedVariants:_,allowedThemes:__,...context}=next;if(window.uiloomApplyVariant(context)===false)return false;}else if(next.variant!==previous.variant)return false;ack();});</script>`:'';
         const themeSetup=match.context.theme?`document.documentElement.dataset.uiloomTheme=${JSON.stringify(match.context.theme)};document.documentElement.style.colorScheme=${JSON.stringify(match.context.theme)};`:'';
         const setup = `<base href="${base}"><script>window.__UILOOM__=${serialized};</script>${themeSetup?`<script>${themeSetup}</script>`:''}${navigation}${variantBridge}`;
-        const tweakBridge = match.context.tweaks?.length ? `<script data-uiloom-tweak-bridge>(${installTweakBridge.toString()})(${validTweakValue.toString()});</script>` : '';
-        const deviceBridge = !passive ? `<script data-uiloom-device-bridge>(${installDeviceBridge.toString()})();</script>` : '';
+        const tweakBridge = match.context.tweaks?.length ? `<script data-uiloom-tweak-bridge>(${installTweakBridge.toString()})(${validTweakValue.toString()},${!passive});</script>` : '';
+        const deviceBridge = !passive ? `<style>html[data-uiloom-reduced-motion=true] *,html[data-uiloom-reduced-motion=true] *::before,html[data-uiloom-reduced-motion=true] *::after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0ms!important;scroll-behavior:auto!important}</style><script data-uiloom-device-bridge>(${installDeviceBridge.toString()})(${JSON.stringify(DEVICE_PRESETS)});</script>` : '';
         const touchBridge = !passive ? `<script data-uiloom-touch-bridge>(${installTouchSimulation.toString()})();</script>` : '';
         const scrollBridge = !passive && match.context.surface === 'web' ? `<script data-uiloom-scroll-bridge>(${installScrollBridge.toString()})();</script>` : '';
         const statusToneBridge = !passive && (match.context.surface === 'web'||match.context.theme) ? `<script data-uiloom-status-tone-bridge>(${installStatusToneBridge.toString()})();</script>` : '';
@@ -604,7 +630,7 @@ export function createServer(directory,{relaunch=null}={}) {
         const annotationBridge = passive && !url.searchParams.has('__board_measure') ? `<script data-uiloom-annotation-bridge>(${installAnnotationBridge.toString()})();</script>` : '';
         const freeze = passive ? '<style id="uiloom-preview-freeze">*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}</style>' +
           '<script data-uiloom-preview-bridge>document.addEventListener("contextmenu",event=>event.preventDefault(),{capture:true});window.addEventListener("message",event=>{if(window.parent===window||event.source!==window.parent||event.origin!==location.origin||event.data?.type!=="uiloom:preview-active"||typeof event.data.active!=="boolean")return;const style=document.getElementById("uiloom-preview-freeze");if(style)style.media=event.data.active?"not all":"all";});</script>' : '';
-        const html = page.toString('utf8');
+        const html = adaptSafeAreaHTML(page.toString('utf8'));
         const content = /<head(?:\s[^>]*)?>/i.test(html) ? html.replace(/<head(?:\s[^>]*)?>/i, tag=>tag+setup+tweakBridge+deviceBridge+touchBridge+scrollBridge+statusToneBridge+freeze+measureBridge+annotationBridge) : setup+tweakBridge+deviceBridge+touchBridge+scrollBridge+statusToneBridge+freeze+measureBridge+annotationBridge+html;
         response.writeHead(200, {'Content-Type':types['.html'],'Cache-Control':'no-store','Content-Security-Policy':"sandbox allow-scripts; frame-ancestors 'self'"}).end(content);
         return;
@@ -615,7 +641,7 @@ export function createServer(directory,{relaunch=null}={}) {
         return response.writeHead(200, {
           'Content-Type': types[path.extname(pathname)], 'Access-Control-Allow-Origin': 'null',
           'Cache-Control': 'private, max-age=31536000, immutable',
-        }).end(asset);
+        }).end(path.extname(pathname)==='.css'?adaptSafeAreaCSS(Buffer.from(asset).toString('utf8')):asset);
       }
       if (pathname === serverPath && request.method === 'GET') {
         response.setHeader('Cache-Control', 'no-store');
@@ -648,8 +674,9 @@ export function createServer(directory,{relaunch=null}={}) {
       const content=await readFile(file);
       const headers={'Content-Type':types[extension],'Cache-Control':'no-store'};
       if(!viewerFiles.has(relative)&&['.html','.svg'].includes(extension))headers['Content-Security-Policy']="sandbox allow-scripts; frame-ancestors 'self'";
-      response.writeHead(200,headers).end(content);
+      response.writeHead(200,headers).end(extension==='.css'&&!viewerFiles.has(relative)?adaptSafeAreaCSS(content.toString('utf8')):content);
     } catch (error) {
+      if(error.code==='AGENT_EDITING')return json(response,423,{error:error.message});
       if (error.code === 'STALE_PROJECT') return json(response,412,{error:error.message});
       if (error.code === 'STALE_MOODBOARD') return json(response,412,{error:error.message});
       if (['POST','PUT'].includes(request.method) || request.url.startsWith('/__uiloom/')) json(response, error.code === 'ENOENT' ? 404 : 400, { error: error.message });
