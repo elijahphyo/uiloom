@@ -579,3 +579,16 @@ kbd { display: inline-block; padding: 0 var(--space-1); border: 1px solid var(--
 
 /* Match Prototype device chrome without changing artboard geometry or input. */
 .ul-canvas-device-chrome{position:absolute;left:0;top:0;overflow:hidden;z-index:3;pointer-events:none}.ul-canvas-device-chrome *{pointer-events:none!important}.ul-canvas-viewport-edge{position:absolute;bottom:0;left:0;right:0;border-bottom:1px dashed #77859a;z-index:5;pointer-events:none}
+
+/* Viewport backing is not screen content. Avoid bright fractional-pixel seams. */
+.ul-node-viewport,.ul-node-viewport>iframe,.ul-device-screen,.ul-device-screen>iframe{background:transparent}
+.ul-board-menu-row{display:flex;align-items:center;gap:0;border-radius:var(--radius-control)}
+.ul-board-menu-row:hover,.ul-board-menu-row:focus-within{background:var(--ui-chrome-hover)}
+.ul-board-menu-row:has(>[aria-checked=true]){background:var(--ul-active);box-shadow:inset 0 0 0 1px #7ba8f5}
+.ul-workspace .ul-board-menu-row>button{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.ul-workspace .ul-board-menu-row:has(>[aria-checked=true])>button{color:#d8e8ff}
+.ul-workspace .ul-board-menu-row>button:focus-visible{outline:2px solid #82aef5;outline-offset:-2px}
+.ul-board-menu-row>[role=menuitemradio]{flex:1;min-width:0}
+.ul-board-menu-row>[role=menuitem]{flex:none;width:var(--target-tool);min-width:var(--target-tool);justify-content:center!important;padding:0!important}
+.ul-board-menu-row>[role=menuitem]:hover{color:#fff}
+.ul-chrome-hidden .ul-device-status,.ul-chrome-hidden .ul-home-indicator,.ul-chrome-hidden .ul-browser-chrome,.ul-chrome-hidden .ul-browser-collapsed,.ul-chrome-hidden .ul-safari-status-background,.ul-chrome-hidden .ul-browser-popup,.ul-chrome-hidden .ul-physical-hinge{visibility:hidden!important;pointer-events:none!important}

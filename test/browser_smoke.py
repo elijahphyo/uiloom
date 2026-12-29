@@ -47,6 +47,8 @@ def button(page, name):
 
 def canvas_settings(page):
     page.get_by_role('button',name=__import__('re').compile('^Canvas: ')).click()
+    active=page.get_by_role('menuitemradio',checked=True)
+    active.locator('..').get_by_role('menuitem',name=__import__('re').compile('^Canvas actions: ')).click()
     page.get_by_role('menuitem',name='Canvas settings',exact=True).click()
 
 
@@ -1165,11 +1167,54 @@ def check_canvas_device_parity(browser, folder):
         assert read(project/'uiloom.json')==before
 
 
+def check_canvas_context_and_chrome(browser,folder):
+    shutil.copytree(ROOT / 'examples/fieldnotes',folder/'fieldnotes')
+    project=folder/'fieldnotes/unified';before=read(project/'uiloom.json')
+    with viewer(browser,project) as p:
+        picker=button(p,'Canvas: App')
+        picker.click()
+        menu=p.get_by_role('menu',name='Canvas',exact=True)
+        row=menu.get_by_role('menuitemradio',name='App',exact=True)
+        row.click(button='right')
+        context=p.get_by_role('menu',name='Canvas context actions')
+        expect(menu).to_be_visible()
+        expect(context).to_be_visible()
+        for name in ['Rename canvas','Duplicate canvas','Delete canvas','Export canvas JSON','Canvas settings']:
+            expect(context.get_by_role('menuitem',name=name)).to_be_visible()
+        p.keyboard.press('Escape')
+        expect(context).to_have_count(0)
+        expect(menu).to_be_visible()
+        menu.get_by_role('menuitem',name='Canvas actions: App').click()
+        expect(context).to_be_visible()
+        with p.expect_download() as download:
+            context.get_by_role('menuitem',name='Export canvas JSON').click()
+        exported=read(Path(download.value.path()))
+        assert len(exported['boards'])==1 and exported['boards'][0]['id']=='canvas-app'
+        assert read(project/'uiloom.json')==before
+        node=p.locator('[data-node-id="phone-app-home-default"]')
+        f=node.locator('iframe').first.content_frame
+        expect(f.locator('html')).to_have_css('--uiloom-safe-area-top','59px')
+        expect(node.locator('.ul-device-cutout')).to_be_visible()
+        button(p,'Hide device chrome').click()
+        expect(node.locator('.ul-device-cutout')).to_be_hidden()
+        expect(f.locator('html')).to_have_css('--uiloom-safe-area-top','59px')
+        button(p,'Prototype').click()
+        frame=p.locator('.ul-prototype-device iframe').content_frame
+        expect(frame.locator('html')).to_have_css('--uiloom-safe-area-top','59px')
+        expect(p.locator('.ul-prototype-device .ul-device-cutout')).to_be_hidden()
+        button(p,'Show device chrome').click()
+        expect(p.locator('.ul-prototype-device .ul-device-cutout')).to_be_visible()
+        expect(frame.locator('html')).to_have_css('--uiloom-safe-area-top','59px')
+        assert frame.locator('html').evaluate("el=>!window.dispatchEvent(new WheelEvent('wheel',{ctrlKey:true,cancelable:true}))")
+        assert frame.locator('html').evaluate("el=>window.dispatchEvent(new WheelEvent('wheel',{ctrlKey:false,cancelable:true}))")
+        assert read(project/'uiloom.json')==before
+
+
 if __name__ == '__main__':
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch(headless=True, executable_path=os.environ.get('UILOOM_CHROMIUM'))
         try:
-            for check in [check_review, check_flows, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition, check_preview_themes, check_html_theme_only, check_single_theme, check_responsive_test_presets, check_multiplex_debug, check_canvas_device_scope, check_device_explorer_focus, check_suggestion_review, check_design_note_handoff, check_element_feedback, check_concurrent_feedback, check_feedback_panel, check_agent_edit_lock, check_fieldnotes_layout, check_desktop_review, check_desktop_recovery, check_canvas_device_parity]:
+            for check in [check_review, check_flows, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition, check_preview_themes, check_html_theme_only, check_single_theme, check_responsive_test_presets, check_multiplex_debug, check_canvas_device_scope, check_device_explorer_focus, check_suggestion_review, check_design_note_handoff, check_element_feedback, check_concurrent_feedback, check_feedback_panel, check_agent_edit_lock, check_fieldnotes_layout, check_desktop_review, check_desktop_recovery, check_canvas_device_parity, check_canvas_context_and_chrome]:
                 with tempfile.TemporaryDirectory(prefix='uiloom-browser-') as directory:
                     check(chromium, Path(directory))
                 print(check.__name__, 'passed')

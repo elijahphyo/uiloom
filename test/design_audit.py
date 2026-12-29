@@ -36,6 +36,8 @@ CHECKS = r"""()=>{
    }
    if([...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&s.opacity!=='0'&&!el.matches('button:disabled,button:disabled *')){
      if(size>0&&size<11.99)errors.push('text '+label(el)+' '+size);
+     // Hardware status text overlays the iframe, not its parent shell.
+     if(el.matches('.ul-device-status .ul-device-time'))continue;
      const c=color(s.color);if(!c)continue;
      const b=bg(el),a=blend(c,b),contrast=(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
      if(contrast<(size>=24||size>=18.67&&Number(s.fontWeight)>=700?3:4.5))errors.push('contrast '+label(el)+' '+c.slice(0,3).join('.')+' on '+b.map(Math.round).join('.')+' '+contrast.toFixed(2))
@@ -53,6 +55,26 @@ def check_workspace(browser,folder):
         def report(name):
             page.wait_for_timeout(350)
             for problem in page.evaluate(CHECKS):issues.setdefault(problem,[]).append(name)
+            status = page.locator('.ul-prototype-device .ul-device-time')
+            if status.count() and status.is_visible():
+                # Compare the actual source background at the time label position.
+                # The preview is sandboxed; Playwright evaluates in its own frame.
+                iframe = page.locator('.ul-prototype-device iframe').first
+                r,t = iframe.bounding_box(),status.bounding_box()
+                if r and t:
+                    foreground = status.evaluate("el=>getComputedStyle(el).color")
+                    contrast = iframe.content_frame.locator('html').evaluate(r'''(el,{x,y,foreground})=>{
+                      const rgb=s=>s.startsWith('rgb')?s.match(/[\d.]+/g).map(Number):null;
+                      const layers=[];let node=document.elementFromPoint(innerWidth*x,innerHeight*y);
+                      while(node){const c=rgb(getComputedStyle(node).backgroundColor);if(c)layers.push(c);node=node.parentElement;}
+                      const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+                      let bg=dark?[18,18,18]:[255,255,255];
+                      for(const c of layers.reverse()){const a=c[3]??1;bg=bg.map((b,i)=>c[i]*a+b*(1-a));}
+                      const lum=c=>c.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+                      const a=lum(rgb(foreground)),b=lum(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+                    }''',dict(x=(t['x']+t['width']/2-r['x'])/r['width'],y=(t['y']+t['height']/2-r['y'])/r['height'],foreground=foreground))
+                    if contrast<4.5:issues.setdefault(f'status overlay contrast {contrast:.2f}',[]).append(name)
+
         for w,h in [(1024,768),(1280,800),(1580,1020),(1920,1080)]:
             page.set_viewport_size({'width':w,'height':h})
             for mode in ['Canvas','Nodes','Moodboard','Prototype']:

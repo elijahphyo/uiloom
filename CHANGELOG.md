@@ -6,9 +6,16 @@ Notable changes to UILoom, grouped by release. Entries focus on changes that aff
 
 ## [0.3.0-alpha.2] - 2026-12-30
 
+### Added
+
+- Canvas actions available from right-click and a three-dot menu.
+- Device chrome visibility toggle without changing safe-area spacing.
+
 ### Fixed
 
 - Canvas and Nodes now use the same simulated app device insets and noninteractive hardware chrome as Prototype, without changing authored viewport sizes or canvas positions. Full-page Web previews retain natural document height and mark the initial viewport boundary.
+- Reduced bright frame seams at fractional zoom and guarded accidental Ctrl-wheel zoom in Prototype.
+- Shortened the README.
 
 ## [0.3.0-alpha.1] - 2026-12-28
 
