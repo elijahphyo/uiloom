@@ -1135,11 +1135,41 @@ def check_desktop_recovery(browser,folder):
             server.stdin.close()
 
 
+def check_canvas_device_parity(browser, folder):
+    shutil.copytree(ROOT / 'examples/fieldnotes', folder / 'fieldnotes')
+    project=folder/'fieldnotes/unified'
+    before=read(project/'uiloom.json')
+    with viewer(browser, project) as p:
+        node=p.locator('[data-node-id="phone-app-home-default"]')
+        def snapshot(iframe):
+            f=iframe.first.content_frame
+            expect(f.locator('html')).to_have_css('--uiloom-safe-area-top','59px')
+            values=f.locator('html').evaluate("el=>({w:innerWidth,h:innerHeight,safe:window.__UILOOM_DEVICE__?.safeArea})")
+            assert values['w']==393 and values['h']==852 and values['safe']==dict(top=59,bottom=34,left=0,right=0),values
+            return values
+        expect(node.locator('.ul-canvas-device-chrome .ul-device-cutout')).to_be_visible()
+        canvas=snapshot(node.locator('iframe'))
+        button(p,'Nodes').first.click()
+        expect(node.locator('.ul-canvas-device-chrome .ul-home-indicator')).to_be_visible()
+        assert snapshot(node.locator('iframe'))==canvas
+        expect(node).to_have_attribute('aria-current','true')
+        button(p,'Prototype').click()
+        expect(p.locator('.ul-prototype-device .ul-device-cutout')).to_be_visible()
+        assert snapshot(p.locator('.ul-prototype-device iframe'))==canvas
+        button(p,'Canvas').click()
+        button(p,'Canvas: App').click()
+        p.get_by_role('menuitemradio',name='Website').click()
+        p.wait_for_function("()=>document.querySelector('.ul-canvas-viewport-edge')!==null")
+        expect(p.locator('.ul-canvas-device-chrome .ul-browser-chrome')).to_have_count(0)
+        assert p.locator('.ul-canvas-device-chrome').count()>0
+        assert read(project/'uiloom.json')==before
+
+
 if __name__ == '__main__':
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch(headless=True, executable_path=os.environ.get('UILOOM_CHROMIUM'))
         try:
-            for check in [check_review, check_flows, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition, check_preview_themes, check_html_theme_only, check_single_theme, check_responsive_test_presets, check_multiplex_debug, check_canvas_device_scope, check_device_explorer_focus, check_suggestion_review, check_design_note_handoff, check_element_feedback, check_concurrent_feedback, check_feedback_panel, check_agent_edit_lock, check_fieldnotes_layout, check_desktop_review, check_desktop_recovery]:
+            for check in [check_review, check_flows, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition, check_preview_themes, check_html_theme_only, check_single_theme, check_responsive_test_presets, check_multiplex_debug, check_canvas_device_scope, check_device_explorer_focus, check_suggestion_review, check_design_note_handoff, check_element_feedback, check_concurrent_feedback, check_feedback_panel, check_agent_edit_lock, check_fieldnotes_layout, check_desktop_review, check_desktop_recovery, check_canvas_device_parity]:
                 with tempfile.TemporaryDirectory(prefix='uiloom-browser-') as directory:
                     check(chromium, Path(directory))
                 print(check.__name__, 'passed')

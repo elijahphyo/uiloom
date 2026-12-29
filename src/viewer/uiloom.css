@@ -576,3 +576,6 @@ kbd { display: inline-block; padding: 0 var(--space-1); border: 1px solid var(--
 .ul-suggestion-comment .ul-comment-over-limit,.ul-suggestion-review .ul-comment-over-limit{color:#d66c6c}.ul-suggestion-comment textarea[aria-invalid=true]{border-color:#d66c6c}
 
 .ul-agent-edit-banner{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:25;display:flex;gap:var(--gap-related);align-items:center;padding:var(--space-2) var(--space-3);border:1px solid var(--ui-chrome-border);background:var(--ui-chrome-surface);border-radius:var(--radius-control);color:var(--ui-chrome-text);box-shadow:0 3px 12px #0003;pointer-events:none;font-size:var(--type-caption)}.ul-agent-edit-banner span{font-size:var(--type-caption)}.ul-agent-editing .ul-add-preview,.ul-agent-editing .ul-tree-implicit-place,.ul-agent-editing [aria-label="Undo"],.ul-agent-editing [aria-label="Redo"],.ul-agent-editing [aria-label="Workspace settings"],.ul-agent-editing .ul-annotation-pin{pointer-events:none;opacity:.45}
+
+/* Match Prototype device chrome without changing artboard geometry or input. */
+.ul-canvas-device-chrome{position:absolute;left:0;top:0;overflow:hidden;z-index:3;pointer-events:none}.ul-canvas-device-chrome *{pointer-events:none!important}.ul-canvas-viewport-edge{position:absolute;bottom:0;left:0;right:0;border-bottom:1px dashed #77859a;z-index:5;pointer-events:none}

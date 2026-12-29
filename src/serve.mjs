@@ -3,6 +3,7 @@ import { createProject } from './project.mjs';
 import { installAnnotationBridge } from './annotation-bridge.mjs';
 import { installVariantBridge } from './variant-bridge.mjs';
 import {DEVICE_PRESETS} from './device-presets.mjs';
+import {deviceAppearance,previewDevicePayload} from './device-preview.mjs';
 import {adaptSafeAreaCSS,adaptSafeAreaHTML} from './preview-safe-area.mjs';
 import { readInventory, readInventoryPreview } from './inventory.mjs';
 import { revealAsset } from './reveal-asset.mjs';
@@ -21,7 +22,7 @@ import { projectSnapshot, savedTag, readManifest, manifestFilename, writeManifes
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const runtimeHash = createHash('sha256');
-for (const file of ['serve.mjs', 'agent-edit.mjs', 'feedback.mjs', 'review-model.mjs', 'device-presets.mjs', 'preview-safe-area.mjs', 'workspace.mjs', 'inventory.mjs', 'reveal-asset.mjs', 'updates.mjs', 'version-order.mjs', 'update-relaunch.mjs', 'relaunch-helper.mjs', 'assets.mjs', 'uiloom-model.mjs', 'screen-types.mjs', 'annotation-model.mjs', 'annotation-bridge.mjs', 'variant-bridge.mjs', 'react/client.jsx', 'project.mjs', 'react/compile.mjs', 'react/tailwind.mjs', 'viewer/index.html', 'viewer/uiloom.css', 'viewer/app.bundle.js', '../assets/uiloom-icon.svg']) {
+for (const file of ['serve.mjs', 'agent-edit.mjs', 'feedback.mjs', 'review-model.mjs', 'device-presets.mjs', 'device-preview.mjs', 'preview-safe-area.mjs', 'workspace.mjs', 'inventory.mjs', 'reveal-asset.mjs', 'updates.mjs', 'version-order.mjs', 'update-relaunch.mjs', 'relaunch-helper.mjs', 'assets.mjs', 'uiloom-model.mjs', 'screen-types.mjs', 'annotation-model.mjs', 'annotation-bridge.mjs', 'variant-bridge.mjs', 'react/client.jsx', 'project.mjs', 'react/compile.mjs', 'react/tailwind.mjs', 'viewer/index.html', 'viewer/uiloom.css', 'viewer/app.bundle.js', '../assets/uiloom-icon.svg']) {
   runtimeHash.update(await readFile(path.join(here, file)));
 }
 runtimeHash.update(await readFile(path.join(here,'..','package.json')).catch(()=>Buffer.alloc(0)));
@@ -58,8 +59,8 @@ function installTweakBridge(validValue,allowEvents=true) {
     window.dispatchEvent(new CustomEvent('uiloom:tweaks',{detail:values}));
   });
 }
-// Simulates CSS insets only inside an active Prototype renderer; native browser env() is unchanged.
-function installDeviceBridge(presets=[]) {
+// Simulates CSS insets inside each renderer; native browser env() is unchanged.
+function installDeviceBridge(presets=[],initial=null) {
   const viewport = window.__UILOOM__?.viewport;
   if (!viewport) return;
   const {width,height}=viewport;
@@ -69,7 +70,7 @@ function installDeviceBridge(presets=[]) {
   function snapshot(safeArea,statusBar,cutout,browserBar,overlayClearanceTop,overlayClearanceBottom,overlayObstructionTop,overlayObstructionBottom,touchSimulation,textScale=100,reduceMotion=false,geometry=viewport,simProfile=profile) {
     return Object.freeze({width:geometry.width,height:geometry.height,safeArea:Object.freeze(safeArea),statusBar,cutout,browserBar,overlayClearanceTop,overlayClearanceBottom,overlayObstructionTop,overlayObstructionBottom,touchSimulation,textScale,reduceMotion,profile:simProfile?.id??null,devicePixelRatio:simProfile?.dpr??window.devicePixelRatio,simulatedPointer:(simProfile?.touch??touchSimulation)?'coarse':'fine',posture:simProfile?.posture??null,hinge:simProfile?.hinge??null});
   }
-  let current=snapshot({top:0,bottom:0,left:0,right:0},false,'none','none',0,0,0,0,false);
+  let current=initial&&initial.width===width&&initial.height===height?snapshot(initial.safeArea,initial.statusBar,initial.cutout,initial.browserBar,initial.overlayClearanceTop,initial.overlayClearanceBottom,initial.overlayObstructionTop,initial.overlayObstructionBottom,false,100,false):snapshot({top:0,bottom:0,left:0,right:0},false,'none','none',0,0,0,0,false);
   let leadingSpacer=null,terminalSpacer=null;
   function makeSpacer(position){
     const spacer=document.createElement('div');
@@ -622,7 +623,9 @@ export function createServer(directory,{relaunch=null}={}) {
         const themeSetup=match.context.theme?`document.documentElement.dataset.uiloomTheme=${JSON.stringify(match.context.theme)};document.documentElement.style.colorScheme=${JSON.stringify(match.context.theme)};`:'';
         const setup = `<base href="${base}"><script>window.__UILOOM__=${serialized};</script>${themeSetup?`<script>${themeSetup}</script>`:''}${navigation}${variantBridge}`;
         const tweakBridge = match.context.tweaks?.length ? `<script data-uiloom-tweak-bridge>(${installTweakBridge.toString()})(${validTweakValue.toString()},${!passive});</script>` : '';
-        const deviceBridge = !passive ? `<style>html[data-uiloom-reduced-motion=true] *,html[data-uiloom-reduced-motion=true] *::before,html[data-uiloom-reduced-motion=true] *::after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0ms!important;scroll-behavior:auto!important}</style><script data-uiloom-device-bridge>(${installDeviceBridge.toString()})(${JSON.stringify(DEVICE_PRESETS)});</script>` : '';
+        const defaultDevice=manifest.devices.find(d=>d.id===match.context.device);
+        const initialDevice=passive&&match.context.surface==='app'&&defaultDevice?previewDevicePayload(defaultDevice,deviceAppearance(defaultDevice,{},match.context.surface),match.context.surface,null,true):null;
+        const deviceBridge = (!passive||match.context.surface==='app') ? `<style>html[data-uiloom-reduced-motion=true] *,html[data-uiloom-reduced-motion=true] *::before,html[data-uiloom-reduced-motion=true] *::after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0ms!important;scroll-behavior:auto!important}</style><script data-uiloom-device-bridge>(${installDeviceBridge.toString()})(${JSON.stringify(DEVICE_PRESETS)},${JSON.stringify(initialDevice)});</script>` : '';
         const touchBridge = !passive ? `<script data-uiloom-touch-bridge>(${installTouchSimulation.toString()})();</script>` : '';
         const scrollBridge = !passive && match.context.surface === 'web' ? `<script data-uiloom-scroll-bridge>(${installScrollBridge.toString()})();</script>` : '';
         const statusToneBridge = !passive && (match.context.surface === 'web'||match.context.theme) ? `<script data-uiloom-status-tone-bridge>(${installStatusToneBridge.toString()})();</script>` : '';

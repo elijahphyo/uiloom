@@ -196,7 +196,7 @@ test('graph preview exposes only declared validated session tweak values, withou
   assert.deepEqual(await readManifest(root),saved);
 });
 
-test('only live preview accepts valid simulated device safe-area messages from its same-origin parent', async t => {
+test('live and passive previews accept validated simulated device safe-area messages from their same-origin parent', async t => {
   const root=await mkdtemp(path.join(tmpdir(),'uiloom-device-'));
   await mkdir(path.join(root,'screens'));await writeFile(path.join(root,'screens/home.html'),'<!doctype html><html><head></head><body>Home</body></html>');
   const server=createServer(root);await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));

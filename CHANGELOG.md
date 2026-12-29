@@ -4,6 +4,12 @@
 
 Notable changes to UILoom, grouped by release. Entries focus on changes that affect the design, review, and handoff workflow.
 
+## [0.3.0-alpha.2] - 2026-12-30
+
+### Fixed
+
+- Canvas and Nodes now use the same simulated app device insets and noninteractive hardware chrome as Prototype, without changing authored viewport sizes or canvas positions. Full-page Web previews retain natural document height and mark the initial viewport boundary.
+
 ## [0.3.0-alpha.1] - 2026-12-28
 
 ### Added
