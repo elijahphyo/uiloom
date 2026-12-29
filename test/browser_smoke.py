@@ -492,14 +492,14 @@ def check_responsive_test_presets(browser, folder):
         picker=page.get_by_role('combobox',name='Device viewport')
         assert picker.locator('.ul-select-leading-icon').count()==1
         picker.click()
-        expect(page.get_by_role('option',name='iPhone 16 Pro',exact=True)).to_have_count(0)
+        expect(page.get_by_role('option',name='iPhone 16 Pro / 17 / 17 Pro',exact=True)).to_have_count(0)
         expect(page.get_by_role('listbox').get_by_role('group',name='Phone')).to_be_visible()
         picker.press('Escape')
         button(page,'Prototype').click()
         active=page.frame_locator('.ul-prototype-device iframe').first
         note=active.get_by_role('textbox',name='Draft')
         note.fill('keep this')
-        choose(page,'Test device','iPhone 16 Pro')
+        choose(page,'Test device','iPhone 16 Pro / 17 / 17 Pro')
         expect(note).to_have_value('keep this')
         assert active.locator('html').evaluate('()=>[innerWidth,innerHeight]')==[402,874]
         expect(active.locator('body')).to_have_css('padding-top','62px')
@@ -1195,18 +1195,36 @@ def check_canvas_context_and_chrome(browser,folder):
         f=node.locator('iframe').first.content_frame
         expect(f.locator('html')).to_have_css('--uiloom-safe-area-top','59px')
         expect(node.locator('.ul-device-cutout')).to_be_visible()
+        expect(node.locator('.ul-device-time')).to_have_css('color','rgb(17, 21, 27)')
+        # Actual background can differ from the selected theme.
+        f.locator('body').evaluate("el=>{const shade=document.createElement('div');shade.id='test-status-shade';shade.style.cssText='position:fixed;inset:0 0 auto;height:59px;background:#111;z-index:999999';el.append(shade)}")
+        expect(node.locator('.ul-device-time')).to_have_css('color','rgb(255, 255, 255)')
+        f.locator('#test-status-shade').evaluate("el=>el.style.background='#fff'")
+        expect(node.locator('.ul-device-time')).to_have_css('color','rgb(17, 21, 27)')
+        f.locator('#test-status-shade').evaluate("el=>el.remove()")
+        button(p,'Switch to Dark theme').click()
+        expect(node.locator('.ul-device-time')).to_have_css('color','rgb(255, 255, 255)')
+        button(p,'Nodes').click()
+        expect(node.locator('.ul-device-time')).to_have_css('color','rgb(255, 255, 255)')
+        button(p,'Canvas').click()
+        button(p,'Switch to Light theme').click()
+        expect(node.locator('.ul-device-time')).to_have_css('color','rgb(17, 21, 27)')
         button(p,'Hide device chrome').click()
         expect(node.locator('.ul-device-cutout')).to_be_hidden()
         expect(f.locator('html')).to_have_css('--uiloom-safe-area-top','59px')
         button(p,'Prototype').click()
         frame=p.locator('.ul-prototype-device iframe').content_frame
         expect(frame.locator('html')).to_have_css('--uiloom-safe-area-top','59px')
-        expect(p.locator('.ul-prototype-device .ul-device-cutout')).to_be_hidden()
-        button(p,'Show device chrome').click()
         expect(p.locator('.ul-prototype-device .ul-device-cutout')).to_be_visible()
+        expect(button(p,'Show device chrome')).to_have_count(0)
+        expect(button(p,'Hide device chrome')).to_have_count(0)
         expect(frame.locator('html')).to_have_css('--uiloom-safe-area-top','59px')
         assert frame.locator('html').evaluate("el=>!window.dispatchEvent(new WheelEvent('wheel',{ctrlKey:true,cancelable:true}))")
         assert frame.locator('html').evaluate("el=>window.dispatchEvent(new WheelEvent('wheel',{ctrlKey:false,cancelable:true}))")
+        button(p,'Canvas').click()
+        expect(node.locator('.ul-device-cutout')).to_be_hidden()
+        button(p,'Show device chrome').click()
+        expect(node.locator('.ul-device-cutout')).to_be_visible()
         assert read(project/'uiloom.json')==before
 
 

@@ -300,7 +300,7 @@ function installScrollBridge(){
 // Read-only representative CSS background contrast hint for workspace-drawn status icons.
 function installStatusToneBridge(){
   const context=window.__UILOOM__;
-  if((context?.surface!=='web'&&!context?.theme)||window.parent===window)return;
+  if(!context||window.parent===window)return;
   let pending=false,lastTone=null,lastVariant=null,lastTheme=null;
   function color(value){
     if(value==='transparent')return [0,0,0,0];
@@ -628,7 +628,7 @@ export function createServer(directory,{relaunch=null}={}) {
         const deviceBridge = (!passive||match.context.surface==='app') ? `<style>html[data-uiloom-reduced-motion=true] *,html[data-uiloom-reduced-motion=true] *::before,html[data-uiloom-reduced-motion=true] *::after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0ms!important;scroll-behavior:auto!important}</style><script data-uiloom-device-bridge>(${installDeviceBridge.toString()})(${JSON.stringify(DEVICE_PRESETS)},${JSON.stringify(initialDevice)});</script>` : '';
         const touchBridge = !passive ? `<script data-uiloom-touch-bridge>(${installTouchSimulation.toString()})();</script><script data-uiloom-zoom-guard>if(window.parent!==window)window.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false,capture:true});</script>` : '';
         const scrollBridge = !passive && match.context.surface === 'web' ? `<script data-uiloom-scroll-bridge>(${installScrollBridge.toString()})();</script>` : '';
-        const statusToneBridge = !passive && (match.context.surface === 'web'||match.context.theme) ? `<script data-uiloom-status-tone-bridge>(${installStatusToneBridge.toString()})();</script>` : '';
+        const statusToneBridge = (!passive || (match.context.surface==='app' && initialDevice?.statusBar && !url.searchParams.has('__board_measure'))) ? `<script data-uiloom-status-tone-bridge>(${installStatusToneBridge.toString()})();</script>` : '';
         const measureBridge = passive && url.searchParams.has('__board_measure') && match.context.surface === 'web' ? `<script data-uiloom-document-measure>(${installDocumentMeasureBridge.toString()})();</script>` : '';
         const annotationBridge = passive && !url.searchParams.has('__board_measure') ? `<script data-uiloom-annotation-bridge>(${installAnnotationBridge.toString()})();</script>` : '';
         const freeze = passive ? '<style id="uiloom-preview-freeze">*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}</style>' +

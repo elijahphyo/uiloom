@@ -4,6 +4,15 @@
 
 Notable changes to UILoom, grouped by release. Entries focus on changes that affect the design, review, and handoff workflow.
 
+## [0.3.0-alpha.3] - 2026-12-30
+
+### Fixed
+
+- Canvas and Nodes status icons adapt to the actual rendered background.
+- Device chrome visibility uses an eye icon and affects Canvas and Nodes only; Prototype retains configured hardware chrome.
+- Grouped iPhone 17 models with equivalent logical display presets.
+- Clarified safe-area and hardware-chrome authoring guidance.
+
 ## [0.3.0-alpha.2] - 2026-12-30
 
 ### Added

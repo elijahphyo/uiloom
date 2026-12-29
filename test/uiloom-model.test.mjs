@@ -341,13 +341,13 @@ test('live web scroll observation coalesces trusted root and nested scroll delta
   assert.deepEqual(await readManifest(rootPath),validateManifest(m));
 });
 
-test('status icon tone hint uses live web solid CSS backgrounds, coalesces updates, and never samples passive frames',async t=>{
+test('status icon tone hint samples live screens and app previews with status chrome',async t=>{
   const rootPath=await mkdtemp(path.join(tmpdir(),'uiloom-status-tone-'));await mkdir(path.join(rootPath,'screens'));await writeFile(path.join(rootPath,'screens/home.html'),'<!doctype html><html><head></head><body>Home</body></html>');
   const m=fixture();m.product='mixed';m.screens[0].surface='web';m.screens.push({...structuredClone(m.screens[0]),id:'app',name:'App',surface:'app'});
   const server=createServer(rootPath);await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));
   const origin=`http://127.0.0.1:${server.address().port}`;assert.equal((await fetch(origin+'/__uiloom/project',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)})).status,200);
   const url=origin+'/__uiloom/render?screen=home&variant=default&device=desktop';
-  assert.doesNotMatch(await(await fetch(url+'&__board_preview')).text(),/data-uiloom-status-tone-bridge/);assert.doesNotMatch(await(await fetch(url.replace('screen=home','screen=app'))).text(),/data-uiloom-status-tone-bridge/);
+  assert.doesNotMatch(await(await fetch(url+'&__board_preview')).text(),/data-uiloom-status-tone-bridge/);assert.match(await(await fetch(url.replace('screen=home','screen=app'))).text(),/data-uiloom-status-tone-bridge/);
   const html=await(await fetch(url)).text(),bridge=html.match(/<script data-uiloom-status-tone-bridge>(.*?)<\/script>/s)[1];
   const messages=[],tasks=[],listeners={},windowListeners={};
   const transparent={backgroundColor:'transparent',opacity:'1'},section={backgroundColor:'rgb(240, 240, 240)',opacity:'1'},body={backgroundColor:'rgb(255, 255, 255)',opacity:'1'},docRoot={backgroundColor:'transparent',opacity:'1',colorScheme:'light'};
