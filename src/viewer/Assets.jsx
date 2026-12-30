@@ -234,7 +234,7 @@ export function MoodBoard({readOnly=false,revision,onRefresh,onPreview,folder,on
     }
     e.preventDefault();initialFit.current=false;
     if(modified)zoomAt(Math.exp(-e.deltaY*.004),e.clientX,e.clientY);else{const c=cameraRef.current;setCameraNow({...c,x:c.x-e.deltaX,y:c.y-e.deltaY})}
-  };el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel)},[]);
+  };el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel)},[readOnly]);
   async function add(paths,dropPoint=null){
     if(readOnly)return;
     if(!loaded.current)return;
@@ -372,7 +372,7 @@ export function MoodBoard({readOnly=false,revision,onRefresh,onPreview,folder,on
     {menu&&createPortal(<div ref={menuRef} className="ul-mood-context ul-menu" role="menu" aria-label={menu.path?'Reference actions':'Moodboard actions'} style={{left:menu.x,top:menu.y,right:'auto'}} onPointerDown={e=>e.stopPropagation()} onContextMenu={e=>{e.preventDefault();e.stopPropagation()}} onKeyDown={moveMenuFocus}>
       {menu.path?<><button role="menuitem" onClick={()=>action(()=>preview(menu.path))}><Glyph name="eye"/><span>Preview image</span></button><button role="menuitem" onClick={()=>copyAssetPath(menu.path)}><Glyph name="copy"/><span>Copy asset path</span></button>{writable(menu.path)&&<button role="menuitem" onClick={()=>revealAssetPath(menu.path)}><Glyph name="reveal"/><span>Reveal in file manager</span></button>}<button role="menuitem" title="Keeps the original asset file" onClick={()=>action(()=>remove(menu.path))}><Glyph name="remove"/><span>Remove from board (keeps file)</span></button>{writable(menu.path)&&<button role="menuitem" className="ul-asset-delete-action" onClick={()=>action(()=>setDeletePath(menu.path))}><Glyph name="trash"/><span>Delete asset</span></button>}</>:<button role="menuitem" disabled={busy||!ready} onClick={()=>action(()=>picker.current?.click())}><Glyph name="plus"/><span>Add reference image...</span></button>}
     </div>,document.querySelector('.ul-workspace'))}
-    <div className="ul-mood-tools" onPointerDown={e=>e.stopPropagation()}><button title="Zoom out" aria-label="Moodboard zoom out" onClick={()=>zoomAt(.8)}><Glyph name="minus"/></button><span>{Math.round(camera.scale*100)}%</span><button title="Zoom in" aria-label="Moodboard zoom in" onClick={()=>zoomAt(1.25)}><Glyph name="plus"/></button><button title="Fit references" aria-label="Fit Moodboard" onClick={fit}><Glyph name="fit"/></button></div>
+    <div className="ul-mood-tools" inert={readOnly} aria-hidden={readOnly} onPointerDown={e=>e.stopPropagation()}><button title="Zoom out" aria-label="Moodboard zoom out" onClick={()=>zoomAt(.8)}><Glyph name="minus"/></button><span>{Math.round(camera.scale*100)}%</span><button title="Zoom in" aria-label="Moodboard zoom in" onClick={()=>zoomAt(1.25)}><Glyph name="plus"/></button><button title="Fit references" aria-label="Fit Moodboard" onClick={fit}><Glyph name="fit"/></button></div>
     <small className="ul-mood-hint">Drag to pan &middot; Ctrl + scroll to zoom &middot; Ctrl + V to paste</small>
     {busy&&<div className="ul-mood-status" role="status">Importing images...</div>}{error&&<div className="ul-mood-status ul-asset-error" role="alert">{error}</div>}
   </section>

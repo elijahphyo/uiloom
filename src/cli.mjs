@@ -13,7 +13,8 @@ import { installedVersion,checkInstalledUpdate } from './updates.mjs';
 
 const entry = fileURLToPath(import.meta.url);
 import { register,resolveLocal,projects,isRegistryWorkspace,saveRecord,forget,running,stopServer,identity,portFor,assertNoOtherServers } from './project-registry.mjs';
-import {beginEdit,endEdit,editStatus,requireEditable} from './agent-edit.mjs';
+import {beginEdit,endEdit,editStatus,reportEditProgress,requireEditable} from './agent-edit.mjs';
+import {AGENT_ACTIVITY_ENABLED} from './agent-activity.mjs';
 import {feedbackCommand,feedbackProject,feedbackNotes,saveFeedback} from './feedback.mjs';
 import {proposalFor} from './review-model.mjs';
 import {reviewRevision} from './uiloom-model.mjs';
@@ -34,7 +35,7 @@ const commands=[
  ['init <name>','Initialize a named project'],['list','List projects and running status'],
  ['start [name]','Open a project'],['stop [name]','Stop the project server'],
  ['update','Update CLI and managed guidance'],['remove [name]','Remove a project after confirmation'],
- ['uninstall','Uninstall only the global CLI'],['review [name]','List outstanding proposals and design notes'],['review --proposals [name]','List unacknowledged proposal decisions'],['review --notes [name]','List open design notes'],['review --resolved [name]','Find resolved notes and their revisions'],['review --pending [name]','List proposals awaiting user decision'],['review --decide <screen> <state> <revision> <decision> [comment]','Record an explicit user decision'],['review --history <screen>','List state IDs and decisions for one screen'],['review --ack <screen> <state> <revision>','Acknowledge a handled decision'],['edit begin','Begin an agent editing session'],['edit status','Check agent editing status'],['edit end <id>','End your editing session'],['edit recover <id>','Recover a stopped editing session after confirmation'],['validate','Validate the design workspace'],
+ ['uninstall','Uninstall only the global CLI'],['review [name]','List outstanding proposals and design notes'],['review --proposals [name]','List unacknowledged proposal decisions'],['review --notes [name]','List open design notes'],['review --resolved [name]','Find resolved notes and their revisions'],['review --pending [name]','List proposals awaiting user decision'],['review --decide <screen> <state> <revision> <decision> [comment]','Record an explicit user decision'],['review --history <screen>','List state IDs and decisions for one screen'],['review --ack <screen> <state> <revision>','Acknowledge a handled decision'],['edit begin','Begin an agent editing session'],['edit status','Check agent editing status'],...(AGENT_ACTIVITY_ENABLED?[['edit progress <id> <message> [preview-id] [element-id]','Report your current activity and optional preview target']]:[]),['edit end <id>','End your editing session'],['edit recover <id>','Recover a stopped editing session after confirmation'],['validate','Validate the design workspace'],
  ['instructions design|handoff','Read managed instructions'],['check-update','Check the installed release channel'],['help','Show this guide']
 ];
 async function help(){
@@ -254,9 +255,9 @@ if(args[0]==='--serve'&&process.send&&args.length>=2&&args.length<=3){
    const {workspace}=await reviewProject();
    console.log(JSON.stringify(await feedbackCommand(workspace,rest,session),null,2));
   }
-  else if(command==='edit'&&['begin','status','end','recover'].includes(rest[0])){
+  else if(command==='edit'&&['begin','status','end','recover','progress'].includes(rest[0])){
    const project=await reviewProject(),action=rest[0],sessionId=rest[1];
-   if(['begin','status'].includes(action)&&rest.length!==1||['end','recover'].includes(action)&&rest.length!==2)throw Error('Invalid edit command. Run uiloom help.');
+   if(['begin','status'].includes(action)&&rest.length!==1||['end','recover'].includes(action)&&rest.length!==2||action==='progress'&&![3,4,5].includes(rest.length))throw Error('Invalid edit command. Run uiloom help.');
    if(action==='begin'){
     const session=await beginEdit(project.workspace);
     const port=await portForProject(project.workspace);
@@ -266,6 +267,7 @@ if(args[0]==='--serve'&&process.send&&args.length>=2&&args.length<=3){
     }
     console.log(JSON.stringify(session));
    }else if(action==='status'){const session=await editStatus(project.workspace);console.log(session?JSON.stringify(session):'Workspace is editable.')}
+   else if(action==='progress'){if(!AGENT_ACTIVITY_ENABLED)throw Error('Invalid edit command. Run uiloom help.');console.log(JSON.stringify(await reportEditProgress(project.workspace,sessionId,rest[2],rest[3],rest[4])))}
    else if(action==='end'){await endEdit(project.workspace,sessionId);console.log('Workspace is editable.')}
    else{
     const current=await editStatus(project.workspace);

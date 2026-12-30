@@ -575,7 +575,12 @@ kbd { display: inline-block; padding: 0 var(--space-1); border: 1px solid var(--
 
 .ul-suggestion-comment .ul-comment-over-limit,.ul-suggestion-review .ul-comment-over-limit{color:#d66c6c}.ul-suggestion-comment textarea[aria-invalid=true]{border-color:#d66c6c}
 
-.ul-agent-edit-banner{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:25;display:flex;gap:var(--gap-related);align-items:center;padding:var(--space-2) var(--space-3);border:1px solid var(--ui-chrome-border);background:var(--ui-chrome-surface);border-radius:var(--radius-control);color:var(--ui-chrome-text);box-shadow:0 3px 12px #0003;pointer-events:none;font-size:var(--type-caption)}.ul-agent-edit-banner span{font-size:var(--type-caption)}.ul-agent-editing .ul-add-preview,.ul-agent-editing .ul-tree-implicit-place,.ul-agent-editing [aria-label="Undo"],.ul-agent-editing [aria-label="Redo"],.ul-agent-editing [aria-label="Workspace settings"],.ul-agent-editing .ul-annotation-pin{pointer-events:none;opacity:.45}
+.ul-agent-edit-banner{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);z-index:25;display:flex;gap:var(--gap-related);align-items:center;justify-content:center;min-height:42px;padding:var(--space-2) var(--space-4);background:var(--ui-chrome-surface);border:1px solid var(--ui-chrome-border);border-radius:var(--radius-control);box-shadow:0 4px 16px #0004;color:var(--ui-chrome-text);pointer-events:none;font-size:var(--type-label)}.ul-agent-edit-banner span{display:flex;align-items:baseline;gap:var(--gap-related);flex-wrap:wrap;justify-content:center}.ul-agent-edit-banner strong{font-weight:650}.ul-agent-edit-banner small{font-size:var(--type-caption);color:var(--ui-chrome-muted)}
+.ul-agent-edit-banner i{width:7px;height:7px;border-radius:50%;background:#8dbdff;box-shadow:0 0 8px #8dbdff66}
+.ul-agent-edit-edge{position:fixed;inset:0;box-shadow:inset 0 0 0 1px #8dbdff99,inset 0 0 16px #67a5ff38;z-index:2147483000;pointer-events:none}
+.ul-workspace.ul-agent-editing :is(.ul-top,.ul-sheet){opacity:.94}
+.ul-workspace.ul-agent-editing :is(.ul-docks,.ul-reopen,.ul-mood-tools),.ul-workspace.ul-agent-editing :is(.ul-docks,.ul-reopen,.ul-mood-tools) *{visibility:hidden!important;pointer-events:none!important}
+.ul-agent-editing .ul-add-preview,.ul-agent-editing .ul-tree-implicit-place,.ul-agent-editing [aria-label="Undo"],.ul-agent-editing [aria-label="Redo"],.ul-agent-editing [aria-label="Workspace settings"],.ul-agent-editing .ul-annotation-pin{pointer-events:none;opacity:.45}
 
 /* Match Prototype device chrome without changing artboard geometry or input. */
 .ul-canvas-device-chrome{position:absolute;left:0;top:0;overflow:hidden;z-index:3;pointer-events:none}.ul-canvas-device-chrome *{pointer-events:none!important}.ul-canvas-viewport-edge{position:absolute;bottom:0;left:0;right:0;border-bottom:1px dashed #77859a;z-index:5;pointer-events:none}
@@ -592,3 +597,9 @@ kbd { display: inline-block; padding: 0 var(--space-1); border: 1px solid var(--
 .ul-board-menu-row>[role=menuitem]{flex:none;width:var(--target-tool);min-width:var(--target-tool);justify-content:center!important;padding:0!important}
 .ul-board-menu-row>[role=menuitem]:hover{color:#fff}
 .ul-chrome-hidden .ul-device-status,.ul-chrome-hidden .ul-home-indicator,.ul-chrome-hidden .ul-browser-chrome,.ul-chrome-hidden .ul-browser-collapsed,.ul-chrome-hidden .ul-safari-status-background,.ul-chrome-hidden .ul-browser-popup,.ul-chrome-hidden .ul-physical-hinge{visibility:hidden!important;pointer-events:none!important}
+
+.ul-agent-editing .ul-toast{background:var(--ui-chrome-surface);border-color:var(--ui-chrome-border);color:var(--ui-chrome-text);box-shadow:0 4px 16px #0004;pointer-events:none}
+
+.ul-agent-cursor{position:absolute;z-index:24;pointer-events:none;display:flex;align-items:center;gap:var(--gap-icon);transition:left 420ms cubic-bezier(.22,.75,.25,1),top 420ms cubic-bezier(.22,.75,.25,1);filter:drop-shadow(0 2px 3px #0005)}
+.ul-agent-cursor span{background:#294b72;color:#edf6ff;border:1px solid #8dbdff80;border-radius:var(--radius-control);font-size:var(--type-caption);padding:var(--space-1) var(--space-2)}
+@media(prefers-reduced-motion:reduce){.ul-agent-cursor{transition:none}}

@@ -4,6 +4,14 @@
 
 Notable changes to UILoom, grouped by release. Entries focus on changes that affect the design, review, and handoff workflow.
 
+## [0.3.0-alpha.4] - 2026-12-30
+
+### Fixed
+
+- Keep workspace controls centered and preserve the canvas position when side panels change.
+- Organize Canvas previews by workflow or screen.
+- Simplify read-only editing mode and automatically reveal an unambiguously updated screen.
+
 ## [0.3.0-alpha.3] - 2026-12-30
 
 ### Fixed

@@ -1,6 +1,6 @@
 /* Compact workspace chrome: the project rail owns identity, a single context bar and tool dock keep the canvas open. */
 .ul-workspace .ul-top{left:8px;right:8px;top:8px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"leading modes actions";height:auto;align-items:start;gap:var(--gap-icon)}
-.ul-workspace.ul-left-open .ul-top{left:calc(var(--left-sheet-width) + 8px)}
+.ul-workspace.ul-left-open .ul-top{left:8px}
 @media(min-width:1200px){.ul-workspace.ul-left-open:not(.ul-moodboard) .ul-top{grid-template-columns:minmax(0,1fr) auto minmax(320px,1fr)}}
 .ul-top .ul-top-leading{grid-area:leading;display:flex;min-width:0;align-items:start;gap:var(--gap-icon)}
 .ul-workspace .ul-top .ul-chip{min-height:38px;padding:var(--space-1);border-radius:var(--radius-control)}
@@ -77,10 +77,10 @@
  .ul-workspace .ul-rail-project-row>.ul-project-label button svg{display:none}
 }
 
-/* Both strips use the same measured canvas-relative horizontal axis. */
+/* Both strips use the same full-workspace horizontal axis. */
 .ul-workspace .ul-top .ul-modes{transform:translateX(var(--ul-mode-shift,0px));transition:none}
 .ul-workspace .ul-docks,.ul-workspace .ul-reopen{transition:none}
-.ul-workspace[data-toolbar-aligned=true] .ul-docks,.ul-workspace[data-toolbar-aligned=true] .ul-reopen{left:var(--ul-toolbar-center);right:auto;margin-inline:0;transform:translateX(-50%)}
+.ul-workspace[data-toolbar-aligned=true] .ul-docks,.ul-workspace[data-toolbar-aligned=true] .ul-reopen{left:var(--ul-toolbar-center);right:auto;margin-inline:0;max-width:calc(100% - 16px);transform:translateX(-50%)}
 .ul-workspace.ul-moodboard{--ul-mood-stage-left:0px}
 .ul-workspace.ul-moodboard.ul-left-open{--ul-mood-stage-left:var(--left-dock)}
 .ul-workspace[data-toolbar-aligned=true] .ul-mood-tools{left:calc(var(--ul-toolbar-center) - var(--ul-mood-stage-left,0px));transform:translateX(-50%)}
@@ -97,3 +97,6 @@
 
 /* Menu glyphs use a fixed 16px column so action labels align consistently. */
 .ul-workspace :is(.ul-canvas-menu,.ul-board-menu) [role^="menuitem"]>svg,.ul-workspace .ul-docks .ul-dock .ul-organize-menu [role^="menuitem"]>svg{width:16px;height:16px;flex:0 0 16px}
+
+/* Debug remains clickable below the window-centered header. */
+.ul-workspace.ul-prototype .ul-debug-panel{top:var(--ul-chrome-top,54px)}

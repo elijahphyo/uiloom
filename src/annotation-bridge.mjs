@@ -107,6 +107,16 @@ export function installAnnotationBridge(){
   window.addEventListener('message',event=>{
     const data=event.data;
     if(event.source!==window.parent||event.origin!==location.origin||typeof data?.requestId!=='string'||data.requestId.length>80)return;
+    if(data.type==='uiloom:locate-agent-element'){
+      let rect=null;
+      try{
+        if(safe(data.element)){
+          const id=CSS.escape(data.element),matches=document.querySelectorAll('#'+id+', [data-ui="'+id+'"], [data-component="'+id+'"], [data-testid="'+id+'"], [data-test="'+id+'"]');
+          if(matches.length===1)rect=identify(matches[0]).rect??null;
+        }
+      }catch{}
+      window.parent.postMessage({type:'uiloom:agent-element-located',requestId:data.requestId,rect},event.origin);return;
+    }
     if(data.type==='uiloom:locate-elements'){
       if(Array.isArray(data.targets)&&data.targets.length<=64)
         window.parent.postMessage({type:'uiloom:elements-located',requestId:data.requestId,targets:data.targets.map(locate)},event.origin);

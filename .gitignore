@@ -29,3 +29,5 @@ uiloom.before-boards.json
 *.p12
 *.pfx
 .npmrc
+
+.agent-edit-progress-*.json

@@ -16,10 +16,12 @@ document.head.appendChild(glassStyle);
 document.addEventListener('contextmenu',event=>event.preventDefault(),{capture:true});
 const root=createRoot(document.getElementById('app'));
 let generation = 0, workspace;
-function openProject(project,tag,resume) {
+async function openProject(project,tag,resume) {
   document.title = 'UILoom · '+project.name;
   // A fresh undo history must never replay snapshots of an older registry.
-  root.render(<Workspace workspace={workspace} key={++generation} initial={project} initialTag={tag} resume={resume} onExternal={openProject}/>);
+  let initialAgentEditing={checking:true};
+  try{const lock=await fetch('/__uiloom/edit-status',{cache:'no-store'});if(lock.ok)initialAgentEditing=await lock.json()}catch{}
+  root.render(<Workspace initialAgentEditing={initialAgentEditing} workspace={workspace} key={++generation} initial={project} initialTag={tag} resume={resume} onExternal={openProject}/>);
 }
 function Setup(){
   return <main className="ul-workspace"><div className="ul-dots"/><div className="ul-modal">
@@ -54,7 +56,7 @@ async function launch(){
    if(response.status===404){document.title='UILoom setup';root.render(<Setup/>);return;}
    if(!response.ok)throw new Error((await response.json()).error??'Could not load workspace');
    const manifest=await response.json();
-   openProject(manifest,response.headers.get('ETag'));
+   await openProject(manifest,response.headers.get('ETag'));
  }catch(error){root.render(<ProjectLoadError key={++generation} message={error.message}/>);}
 
 }

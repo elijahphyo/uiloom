@@ -188,7 +188,8 @@ def check_review(browser, folder):
         expect(page.locator('.ul-node.ul-search-muted')).to_have_count(0)
         expect(page.locator('.ul-node.ul-search-match')).to_have_count(0)
         assert file.read_bytes()==before_search
-        save(page, button(page, 'Organize screen previews'))
+        button(page,'Organize screen previews').click()
+        save(page,page.get_by_role('menuitem',name='Organize by Screen'))
         assert len(read(file)['screens'][0]['states']) == 3
         button(page, 'Nodes').first.click()
         expect(button(page, 'Show wires')).to_have_attribute('aria-pressed', 'true')
@@ -1029,13 +1030,63 @@ def check_agent_edit_lock(browser,folder):
         expect(organize).to_be_enabled()
         lock.write_text(json.dumps({'id':'12345678-abcd-abcd-abcd-123456789abc','startedAt':'2026-12-28T12:00:00Z'}),encoding='utf-8')
         expect(page.get_by_text('Agent editing',exact=True)).to_be_visible()
-        expect(organize).to_be_disabled()
-        expect(button(page,'Workspace settings')).to_be_disabled()
-        button(page,'Prototype').click()
-        expect(page.get_by_role('group',name='Prototype control',exact=True)).to_be_visible()
+        expect(organize).to_have_count(0)
+        expect(page.locator('.ul-docks')).to_be_hidden()
+        expect(page.locator('.ul-docks')).to_have_attribute('inert','')
+        expect(page.locator('.ul-agent-edit-banner')).to_be_visible()
+        assert page.locator('.ul-agent-edit-banner').evaluate("el=>Math.abs(el.getBoundingClientRect().x+el.getBoundingClientRect().width/2-innerWidth/2)<2")
+        expect(page.locator('.ul-top')).to_have_attribute('inert','')
+        expect(page.locator('.ul-left')).to_be_visible()
+        expect(page.locator('.ul-world')).to_have_attribute('inert','')
+        for label in ['Switch to Dark theme','Workspace settings','Prototype']:
+            control=button(page,label)
+            assert control.evaluate("el=>el.disabled||!!el.closest('[inert]')")
+            control.evaluate("el=>el.click()")
+        expect(button(page,'Switch to Dark theme')).to_have_count(1)
+        expect(page.locator('.ul-world article').first).to_be_visible()
+        world=page.locator('.ul-world')
+        transform=world.evaluate("el=>el.style.transform")
+        page.mouse.move(700,450)
+        page.mouse.down()
+        page.mouse.move(760,500,steps=5)
+        page.mouse.up()
+        assert world.evaluate("el=>el.style.transform")!=transform
+        transform=world.evaluate("el=>el.style.transform")
+        page.mouse.wheel(0,100)
+        page.wait_for_timeout(200)
+        assert world.evaluate("el=>el.style.transform")!=transform
+        candidates=page.locator('.ul-screen-tree button[data-preview-id]:not([aria-pressed=true])')
+        preview_id=candidates.first.get_attribute('data-preview-id')
+        candidate=page.locator('.ul-screen-tree button[data-preview-id='+json.dumps(preview_id)+']')
+        candidate.click()
+        expect(candidate).to_have_attribute('aria-pressed','true')
+        page.wait_for_timeout(400)
+        transform=world.evaluate("el=>el.style.transform")
+        progress=project/'.agent-edit-progress-12345678-abcd-abcd-abcd-123456789abc.json'
+        progress.write_text(json.dumps({'message':'Hidden agent activity','target':'phone-app-account-default','element':'welcome-message','updatedAt':'2026-12-28T12:01:00Z'}),encoding='utf-8')
+        page.wait_for_timeout(900)
+        expect(page.locator('.ul-agent-cursor')).to_have_count(0)
+        expect(page.get_by_text('Agent editing',exact=True)).to_be_visible()
+        expect(page.get_by_text('Hidden agent activity',exact=True)).to_have_count(0)
+        assert world.evaluate("el=>el.style.transform")==transform
+        # The normal watcher, not experimental progress reports, drives focus.
+        source=project/'app-settings.jsx'
+        source.write_text(source.read_text(encoding='utf-8')+'\ndocument.documentElement.dataset.testEdited="settings";\n',encoding='utf-8')
+        expect(page.locator('.ul-screen-tree button[data-preview-id$="app-settings-default"][aria-pressed=true]')).to_have_count(1,timeout=15000)
+        source=project/'site-home.jsx'
+        source.write_text(source.read_text(encoding='utf-8')+'\ndocument.documentElement.dataset.testEdited="website";\n',encoding='utf-8')
+        expect(page.locator('.ul-board-label')).to_have_text('Website',timeout=15000)
+        page.wait_for_timeout(600)
+        expect(page.locator('.ul-screen-tree button[data-preview-id$="site-home-default"][aria-pressed=true]')).to_have_count(1,timeout=10000)
+        expect(page.locator('.ul-agent-cursor')).to_have_count(0)
+
+        assert page.locator('.ul-agent-edit-banner').evaluate("el=>getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)'")
+        page.keyboard.press('F1')
+        expect(page.get_by_role('dialog')).to_have_count(0)
         assert file.read_bytes()==before
         lock.unlink()
-        expect(page.get_by_text('Agent editing',exact=True)).to_have_count(0)
+        expect(page.locator('.ul-agent-edit-banner')).to_have_count(0)
+        expect(page.locator('.ul-agent-cursor')).to_have_count(0)
         button(page,'Canvas').click()
         expect(button(page,'Organize screen previews')).to_be_enabled()
 
@@ -1228,11 +1279,41 @@ def check_canvas_context_and_chrome(browser,folder):
         assert read(project/'uiloom.json')==before
 
 
+
+def check_centered_toolbar_and_canvas_organize(browser,folder):
+    shutil.copytree(ROOT/'examples/fieldnotes',folder/'fieldnotes')
+    project=folder/'fieldnotes/unified';file=project/'uiloom.json';before=read(file)
+    with viewer(browser,project) as p:
+        p.set_viewport_size({'width':1600,'height':1000})
+        for mode in ['Canvas','Nodes']:
+            button(p,mode).click()
+            if not p.locator('.ul-left').count():button(p,'Open Explorer').click()
+            if not p.locator('.ul-right').count():button(p,'Properties').click()
+            def snapshot():
+                p.wait_for_timeout(300)
+                r=p.evaluate("""()=>{const mid=s=>{const b=document.querySelector(s).getBoundingClientRect();return b.x+b.width/2};return {mode:mid('.ul-modes'),dock:mid('.ul-docks'),center:innerWidth/2,camera:document.querySelector('.ul-world').style.transform}}""")
+                assert abs(r['mode']-r['center'])<2 and abs(r['dock']-r['center'])<2,r
+                return r['camera']
+            camera=snapshot()
+            button(p,'Close properties').click();assert snapshot()==camera
+            button(p,'Close Explorer').click();assert snapshot()==camera
+            button(p,'Properties').click();assert snapshot()==camera
+        button(p,'Canvas').click()
+        button(p,'Organize screen previews').click()
+        expect(p.get_by_role('menuitem',name='Organize by Screen')).to_be_visible()
+        save(p,p.get_by_role('menuitem',name='Organize by Workflow'))
+        after=read(file)
+        assert before['screens']==after['screens']
+        for old,new in zip(before['boards'],after['boards']):
+            assert {n['id'] for n in old['nodes']}=={n['id'] for n in new['nodes']}
+            assert {(e['id'],e['from'],e['to'],e['action']) for e in old['edges']}=={(e['id'],e['from'],e['to'],e['action']) for e in new['edges']}
+            assert old.get('flows')==new.get('flows')
+
 if __name__ == '__main__':
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch(headless=True, executable_path=os.environ.get('UILOOM_CHROMIUM'))
         try:
-            for check in [check_review, check_flows, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition, check_preview_themes, check_html_theme_only, check_single_theme, check_responsive_test_presets, check_multiplex_debug, check_canvas_device_scope, check_device_explorer_focus, check_suggestion_review, check_design_note_handoff, check_element_feedback, check_concurrent_feedback, check_feedback_panel, check_agent_edit_lock, check_fieldnotes_layout, check_desktop_review, check_desktop_recovery, check_canvas_device_parity, check_canvas_context_and_chrome]:
+            for check in [check_review, check_flows, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition, check_preview_themes, check_html_theme_only, check_single_theme, check_responsive_test_presets, check_multiplex_debug, check_canvas_device_scope, check_device_explorer_focus, check_suggestion_review, check_design_note_handoff, check_element_feedback, check_concurrent_feedback, check_feedback_panel, check_agent_edit_lock, check_fieldnotes_layout, check_desktop_review, check_desktop_recovery, check_canvas_device_parity, check_canvas_context_and_chrome, check_centered_toolbar_and_canvas_organize]:
                 with tempfile.TemporaryDirectory(prefix='uiloom-browser-') as directory:
                     check(chromium, Path(directory))
                 print(check.__name__, 'passed')

@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {createServer} from '../src/serve.mjs';
-import {editStatus} from '../src/agent-edit.mjs';
+import {editStatus,reportEditProgress} from '../src/agent-edit.mjs';
 const run=promisify(execFile),cli=fileURLToPath(new URL('../src/cli.mjs',import.meta.url));
 test('agent editing lock blocks browser mutations across tabs and supports exact session release',async t=>{
  const project=await mkdtemp(path.join(tmpdir(),'uiloom-edit-'));t.after(()=>rm(project,{recursive:true,force:true}));
@@ -21,6 +21,12 @@ test('agent editing lock blocks browser mutations across tabs and supports exact
  const lock=JSON.parse((await call('edit','begin')).stdout);
  assert.equal((await editStatus(root)).id,lock.id);
  assert.equal((await (await fetch(origin+'/__uiloom/edit-status')).json()).id,lock.id);
+ await assert.rejects(call('edit','progress',lock.id,'Hidden command'),/Invalid edit command/i);
+ await assert.rejects(reportEditProgress(root,'wrong-id','Not allowed'),/session changed/i);
+ await reportEditProgress(root,lock.id,'Updating Home','phone-app-home-default','welcome-message');
+ assert.equal((await editStatus(root,{includeExperimentalProgress:true})).progress.element,'welcome-message');
+ assert.equal((await editStatus(root)).progress,undefined);
+ assert.equal((await (await fetch(origin+'/__uiloom/edit-status')).json()).progress,undefined);
  await assert.rejects(call('edit','begin'),/already active/);
  await assert.rejects(call('edit','end','wrong-id'),/session changed/i);
  const headers={'content-type':'application/json',origin,'if-match':cachedTag};
