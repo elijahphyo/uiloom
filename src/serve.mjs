@@ -596,7 +596,7 @@ export function createServer(directory,{relaunch=null}={}) {
           await requireEditable(root);
           const info=await identity(root);
           if(info&&typeof input.name==='string'&&input.name.trim()!==info.name&&(await projects()).some(p=>p.id!==info.id&&p.name.toLowerCase()===input.name.trim().toLowerCase()))throw new Error('Project name already exists. Choose a unique name.');
-          const manifest = await writeManifest(root, input, expected);
+          const manifest = await writeManifest(root, input, expected, ()=>requireEditable(root));
           if(info&&manifest.name!==info.name)await register(root,manifest.name,{explicit:true});
           response.setHeader('ETag',savedTag(manifest));
           await project.refreshManifest();

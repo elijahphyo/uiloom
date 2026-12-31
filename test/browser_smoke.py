@@ -1494,6 +1494,11 @@ def check_centered_toolbar_and_canvas_organize(browser,folder):
         button(p,'Canvas').click()
         button(p,'Organize screen previews').click()
         expect(p.get_by_role('menuitem',name='Organize by Screen')).to_be_visible()
+        save(p,p.get_by_role('menuitem',name='Organize by Screen'))
+        assert read(file)['screens']==before['screens']
+        save(p,button(p,'Undo'))
+        assert read(file)==before
+        button(p,'Organize screen previews').click()
         save(p,p.get_by_role('menuitem',name='Organize by Workflow'))
         after=read(file)
         assert before['screens']==after['screens']
@@ -1501,6 +1506,18 @@ def check_centered_toolbar_and_canvas_organize(browser,folder):
             assert {n['id'] for n in old['nodes']}=={n['id'] for n in new['nodes']}
             assert {(e['id'],e['from'],e['to'],e['action']) for e in old['edges']}=={(e['id'],e['from'],e['to'],e['action']) for e in new['edges']}
             assert old.get('flows')==new.get('flows')
+        # Organizing the App canvas keeps every screen's state envelope clear.
+        devices={d['id']:d for d in after['devices']}
+        groups={}
+        for n in after['boards'][0]['nodes']:
+            d=devices[n['device']]
+            groups.setdefault((n['device'],n['screen']),[]).append((n['x']-16,n['y']-68,n['x']+d['width']+16,n['y']+d['height']+16))
+        boxes=[(min(b[0] for b in bs),min(b[1] for b in bs),max(b[2] for b in bs),max(b[3] for b in bs)) for bs in groups.values()]
+        assert all(not (a[0]<b[2] and a[2]>b[0] and a[1]<b[3] and a[3]>b[1]) for i,a in enumerate(boxes) for b in boxes[i+1:])
+        button(p,'Flows').first.click()
+        expect(p.locator('.ul-state-envelope').first).to_be_visible()
+        save(p,button(p,'Undo'))
+        assert read(file)==before
 
 if __name__ == '__main__':
     with sync_playwright() as playwright:

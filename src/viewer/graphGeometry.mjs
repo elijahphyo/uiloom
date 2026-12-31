@@ -27,6 +27,13 @@ function edgeGeometry(m,e){
 function organizeWithWires(m,scope,flowId,layoutKind='workflow'){
  const next=organizeGraph(m,scope,n=>shell(m,n),flowId,e=>{const g=edgeGeometry(m,e);return g?{from:g.y-g.sourceBox.y+44,to:g.Y-g.targetBox.y+44}:null},layoutKind),ids=new Set(next.nodes.filter(n=>scope.includes(n.device)).map(n=>n.id)),affected=new Set(next.edges.filter(e=>ids.has(e.from)||ids.has(e.to)).map(e=>e.id)),routes=new Map();
  if(next===m)return m;measuredByManifest.set(next,measuredByManifest.get(m)??{});
+ // Flows projects automatic arrows from facing edges. Reorganizing explicitly
+ // resets affected layout routes rather than generating old right-to-left wires.
+ if(layoutKind==='workflow')return {...next,edges:next.edges.map(e=>{
+  if(!affected.has(e.id))return e;
+  const {routing,routePoints,waypoint,cornerRadius,...rest}=e;return rest;
+ })};
+
  const route=(items,boxes,contain=false)=>{const changed=items.filter(e=>affected.has(e.id)).map(e=>e.id);if(!changed.length)return;const result=organizeOrthogonalRoutes(items,boxes,changed,layoutKind,contain);for(const [id,points] of result.routes)routes.set(id,points)};
  for(const device of next.devices){const lane=next.nodes.filter(n=>n.device===device.id),laneIds=new Set(lane.map(n=>n.id)),items=next.edges.filter(e=>laneIds.has(e.from)).map(e=>edgeGeometry(next,e)).filter(Boolean),parts=connectedNodeGroups(next,lane),component=new Map();for(const [i,group] of parts.entries())for(const n of group)component.set(n.id,i);
   if(layoutKind==='artboard'){route(items,lane.map(n=>({...shell(next,n),id:n.id})));continue;}

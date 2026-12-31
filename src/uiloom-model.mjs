@@ -316,7 +316,7 @@ const serialize = manifest => JSON.stringify({...manifest,
 },null,2)+'\n';
 export const savedTag = manifest => contentTag(serialize(manifest));
 
-export async function writeManifest(root, input, expectedTag) {
+export async function writeManifest(root, input, expectedTag, beforeRetry) {
   const manifest = validateManifest(input);
   // Keep existing legacy approvals readable without creating new blank approvals.
   const blank=manifest.proposals?.filter(p=>p.decision==='approved'&&!p.proposal);
@@ -348,8 +348,17 @@ export async function writeManifest(root, input, expectedTag) {
   try {
     await writeFile(tmp,serialize(manifest),{flag:'wx'});
     // Compare inside the server write queue, including direct edits outside the watcher.
-    if (expectedTag !== undefined) check(await manifestBytes(root));
-    await rename(tmp,file);
+    for(let attempt=0;;attempt++){
+      if(expectedTag!==undefined)check(await manifestBytes(root));
+      try{await rename(tmp,file);break}
+      catch(error){
+        // A Windows preview reader or scanner can briefly deny replacement.
+        // Retry only guarded writes; recheck edit lock and revision each time.
+        if(process.platform!=='win32'||expectedTag===undefined||!beforeRetry||attempt===4||!['EPERM','EBUSY','EACCES'].includes(error.code))throw error;
+        await new Promise(resolve=>setTimeout(resolve,30*2**attempt));
+        await beforeRetry();
+      }
+    }
   } catch (error) { await unlink(tmp).catch(()=>{}); throw error; }
   return manifest;
 }

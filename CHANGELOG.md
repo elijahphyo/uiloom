@@ -4,6 +4,16 @@
 
 Notable changes to UILoom, grouped by release. Entries focus on changes that affect the design, review, and handoff workflow.
 
+## [0.3.0-alpha.6] - 2027-01-01
+
+### Changed
+
+- Organize by Workflow now groups each screen and its states in journey order, with automatic arrows.
+
+### Fixed
+
+- Retry transient Windows file replacement errors without bypassing edit locks or revision checks.
+
 ## [0.3.0-alpha.5] - 2027-01-01
 
 ### Performance
