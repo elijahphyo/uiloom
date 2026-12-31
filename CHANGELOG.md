@@ -4,6 +4,12 @@
 
 Notable changes to UILoom, grouped by release. Entries focus on changes that affect the design, review, and handoff workflow.
 
+## [0.3.0-alpha.7] - 2027-01-01
+
+### Added
+
+- Explicit live screen groups preserve a shared renderer and source-authored transitions across separate prototype screens.
+
 ## [0.3.0-alpha.6] - 2027-01-01
 
 ### Changed

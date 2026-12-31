@@ -409,8 +409,10 @@ test('live React and opted-in HTML receive validated same-source variants, not p
   await writeFile(path.join(rootPath,'screens/other.jsx'),'export default function Other(){return <p>Other</p>}');
   await writeFile(path.join(rootPath,'screens/plain.html'),'<!doctype html><p>Plain</p>');
   const m=variantFixture();m.screens.push({...fixture().screens[0],id:'plain',name:'Plain',source:'screens/plain.html'});
-  m.screens.push({...fixture().screens[0],id:'motion',name:'Motion',source:'screens/plain.html',liveVariants:true});
+  m.screens.push({...fixture().screens[0],id:'motion',name:'Motion',source:'screens/plain.html',liveVariants:true,liveGroup:'motion-app'});
+  m.screens.push({...fixture().screens[0],id:'motion-peer',name:'Motion peer',source:'screens/plain.html',liveVariants:true,liveGroup:'motion-app'});
   assert.equal(validateManifest(m).screens.at(-1).liveVariants,true);
+  assert.equal(validateManifest(m).screens.at(-1).liveGroup,'motion-app');
   assert.throws(()=>validateManifest({...m,screens:m.screens.map(s=>s.id==='motion'?{...s,liveVariants:'yes'}:s)}),/liveStates/);
 
   const server=createServer(rootPath);await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));
@@ -424,6 +426,8 @@ test('live React and opted-in HTML receive validated same-source variants, not p
   assert.equal(context(await render('plain','default')).allowedVariants,undefined);
   const html=await render('motion','default');
   assert.deepEqual(context(html).allowedVariants.map(v=>v.id),['default','loading']);
+  assert.deepEqual(context(html).allowedRoutes.map(r=>r.screen),['motion','motion-peer']);
+  assert.equal(context(await render('motion','default','&__board_preview')).allowedRoutes,undefined);
   assert.doesNotMatch(await render('motion','default','&__board_preview'),/data-uiloom-variant-bridge/);
   const script=html.match(/<script data-uiloom-variant-bridge>(.*?)<\/script>/s)[1];
   const messages=[],events=[],applied=[];let receive;
@@ -433,6 +437,7 @@ test('live React and opted-in HTML receive validated same-source variants, not p
   vm.runInNewContext(script,{window:win,location:{origin},structuredClone,CustomEvent,console});
   const request={type:'uiloom:variant-request',screen:'motion',variant:'loading',device:'desktop',requestId:'r1',fixture:{status:'forged'}};
   receive({source:parent,origin,data:request});assert.equal(messages.length,0);assert.equal(win.__UILOOM__.variant,'default');
+  receive({source:parent,origin,data:{...request,screen:'motion-peer',variant:'default',requestId:'peer-without-handler'}});assert.equal(messages.length,0);assert.equal(win.__UILOOM__.screen,'motion');
   win.uiloomApplyVariant=v=>applied.push(v);
   receive({source:{},origin,data:request});receive({source:parent,origin:'https://example.com',data:request});
   receive({source:parent,origin,data:{...request,variant:'blocked'}});receive({source:parent,origin,data:{...request,device:'other'}});
@@ -441,6 +446,8 @@ test('live React and opted-in HTML receive validated same-source variants, not p
   assert.equal(applied.length,1);assert.equal(applied[0].fixture.status,'loading');assert.equal(win.__UILOOM__.variant,'loading');
   assert.equal(messages[0].data.type,'uiloom:variant-ready');assert.equal(messages[0].data.requestId,'r1');assert.equal(events.length,1);
   receive({source:parent,origin,data:{...request,variant:'default',requestId:'r2'}});assert.equal(win.__UILOOM__.variant,'default');assert.equal(messages.length,2);
+  receive({source:parent,origin,data:{...request,screen:'plain',variant:'default',requestId:'forged-screen'}});assert.equal(win.__UILOOM__.screen,'motion');assert.equal(messages.length,2);
+  receive({source:parent,origin,data:{...request,screen:'motion-peer',variant:'loading',requestId:'peer'}});assert.equal(win.__UILOOM__.screen,'motion-peer');assert.equal(applied.at(-1).fixture.status,'loading');assert.equal(messages.at(-1).data.screen,'motion-peer');
 
 });
 function routeEntryFixture(){
@@ -521,3 +528,16 @@ test('preview theme is a validated screen capability, not a state or device dime
 });
 
 test('canvas device scopes are independent, compatible with legacy boards, and must include placed devices',()=>{const m=fixture();const graph={nodes:m.nodes,edges:m.edges,flows:m.flows};m.devices.push({id:'phone',name:'Phone',width:393,height:852});m.boards=[{id:'first',name:'First',devices:['desktop'],...graph},{id:'second',name:'Second',devices:['phone'],nodes:[],edges:[],flows:[]}];m.nodes=[];m.edges=[];m.flows=[];const doc=validateManifest(m);assert.deepEqual(doc.boards.map(b=>b.devices),[['desktop'],['phone']]);const bad=structuredClone(m);bad.boards[0].devices=['phone'];assert.throws(()=>validateManifest(bad));delete m.boards[0].devices;assert.equal(validateManifest(m).boards[0].devices,undefined);});
+
+
+test('live groups authorize only compatible implemented shared-source screens',()=>{
+  const m=variantFixture(),home=m.screens[0];home.liveGroup='app';
+  const make=(id,attrs={})=>({...structuredClone(home),id,name:id,...attrs});
+  m.screens.push(make('orders'),make('unrelated',{liveGroup:undefined}),make('different',{source:'screens/different.jsx'}),make('theme',{themes:['dark']}));
+  const doc=validateManifest(m),render=resolveRender(doc,'home','default','desktop');
+  assert.equal(doc.screens[0].liveGroup,'app');
+  assert.deepEqual(render.allowedRoutes.map(r=>r.screen),['home','orders']);
+  assert.deepEqual(render.allowedRoutes[1].variants.map(v=>v.id),['default','loading']);
+  assert.equal(resolveRender(doc,'unrelated','default','desktop').allowedRoutes,undefined);
+  assert.throws(()=>validateManifest({...m,screens:[{...home,liveVariants:false},...m.screens.slice(1)]}),/requires live states/);
+});

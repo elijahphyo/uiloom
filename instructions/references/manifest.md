@@ -37,6 +37,8 @@ Optional screen field `"themes": ["light", "dark"]` declares source-supported pr
 
 Optional screen field `"liveStates": true` enables same-source, same-screen live state transitions for HTML; React defaults to live states. An opted-in HTML source supplies the callback described in [renderer authoring](react.md). It is not a new state kind or animation preset.
 
+Optional `"liveGroup": "app-shell"` on separate screen definitions opts those screens into one persistent live renderer when their effective source, renderer, surface, supported device and theme declarations match. Each screen keeps its independent states, artboards, and authored navigation edges. React must accept `screen` and `fixture` props without keying the whole shell by screen; HTML must opt into live states and apply the new `screen` as well as `variant` in `uiloomApplyVariant`. Separate source files or groups still reload normally; passive previews remain independent.
+
 Use a registered action in `cart.jsx`.
 
 ```jsx

@@ -1519,11 +1519,38 @@ def check_centered_toolbar_and_canvas_organize(browser,folder):
         save(p,button(p,'Undo'))
         assert read(file)==before
 
+def check_live_screen_group(browser,folder):
+    (folder/'app.jsx').write_text("""import React,{useState} from 'react';
+export default function App({screen,fixture,navigate}){const [draft,setDraft]=useState('');window.sessionToken??=Math.random();return <main><h1>{fixture.title}</h1><label>Draft<input value={draft} onChange={e=>setDraft(e.target.value)}/></label><button onClick={()=>navigate(screen==='home'?'open':screen==='orders'?'leave':'back')}>{screen==='home'?'Open orders':screen==='orders'?'Open independent':'Back to Home'}</button></main>}
+""",encoding='utf8')
+    screens=[dict(id=id,name=label,renderer='react',source='app.jsx',liveGroup='app' if id!='other' else 'separate',devices=['phone'],actions=[dict(id=action,name=action)],states=[dict(id='default',name='Default',kind='default',status='implemented',fixture=dict(title=label))]) for id,label,action in [('home','Home','open'),('orders','Orders','leave'),('other','Independent','back')]]
+    nodes=[dict(id=id,screen=id,state='default',device='phone',x=i*500,y=0) for i,id in enumerate(['home','orders','other'])]
+    edges=[dict(id=e,**{'from':a,'to':b},action=action) for e,a,b,action in [('open','home','orders','open'),('leave','orders','other','leave'),('back','other','home','back')]]
+    (folder/'uiloom.json').write_text(json.dumps(dict(version=1,name='Live screens',platform='mobile',devices=[dict(id='phone',name='Phone',width=393,height=852)],screens=screens,nodes=nodes,edges=edges,flows=[dict(id='test',name='Test',start='home',edges=['open','leave','back'])])),encoding='utf8')
+    with viewer(browser,folder) as p:
+        button(p,'Prototype').click();f=p.locator('.ul-prototype-device iframe').first;q=f.content_frame
+        expect(q.get_by_role('heading',name='Home')).to_be_visible();q.get_by_label('Draft').fill('retained')
+        original=q.locator('main').evaluate('e=>window.sessionToken');url=f.get_attribute('src')
+        click_preview(p,f,q.get_by_role('button',name='Open orders'));expect(q.get_by_role('heading',name='Orders')).to_be_visible()
+        assert f.get_attribute('src')==url and q.locator('main').evaluate('e=>window.sessionToken')==original
+        expect(q.get_by_label('Draft')).to_have_value('retained')
+        click_preview(p,f,q.get_by_role('button',name='Open independent'));expect(q.get_by_role('heading',name='Independent')).to_be_visible()
+        assert f.get_attribute('src')!=url and q.locator('main').evaluate('e=>window.sessionToken')!=original
+        expect(q.get_by_label('Draft')).to_have_value('')
+    with viewer(browser,folder) as p:
+        button(p,'Flows').first.click();button(p,'Play').click();f=p.locator('.ul-live iframe').last;q=f.content_frame
+        expect(q.get_by_role('heading',name='Home')).to_be_visible();q.get_by_label('Draft').fill('flow draft');url=f.get_attribute('src');token=q.locator('main').evaluate('e=>window.sessionToken')
+        click_preview(p,f,q.get_by_role('button',name='Open orders'));expect(q.get_by_role('heading',name='Orders')).to_be_visible()
+        assert f.get_attribute('src')==url and q.locator('main').evaluate('e=>window.sessionToken')==token
+        expect(q.get_by_label('Draft')).to_have_value('flow draft')
+        button(p,'Previous visit').click();expect(q.get_by_role('heading',name='Home')).to_be_visible();expect(q.get_by_label('Draft')).to_have_value('flow draft');assert f.get_attribute('src')==url
+        button(p,'Next visit').click();expect(q.get_by_role('heading',name='Orders')).to_be_visible();assert f.get_attribute('src')==url
+
 if __name__ == '__main__':
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch(headless=True, executable_path=os.environ.get('UILOOM_CHROMIUM'))
         try:
-            for check in [check_review, check_flows, check_arrow_details, check_flow_playback, check_flow_guards, check_shared_path, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition, check_preview_themes, check_html_theme_only, check_single_theme, check_responsive_test_presets, check_multiplex_debug, check_canvas_device_scope, check_device_explorer_focus, check_suggestion_review, check_design_note_handoff, check_element_feedback, check_concurrent_feedback, check_feedback_panel, check_agent_edit_lock, check_fieldnotes_layout, check_desktop_review, check_desktop_recovery, check_canvas_device_parity, check_canvas_context_and_chrome, check_centered_toolbar_and_canvas_organize]:
+            for check in [check_review, check_flows, check_arrow_details, check_flow_playback, check_flow_guards, check_shared_path, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition, check_live_screen_group, check_preview_themes, check_html_theme_only, check_single_theme, check_responsive_test_presets, check_multiplex_debug, check_canvas_device_scope, check_device_explorer_focus, check_suggestion_review, check_design_note_handoff, check_element_feedback, check_concurrent_feedback, check_feedback_panel, check_agent_edit_lock, check_fieldnotes_layout, check_desktop_review, check_desktop_recovery, check_canvas_device_parity, check_canvas_context_and_chrome, check_centered_toolbar_and_canvas_organize]:
                 with tempfile.TemporaryDirectory(prefix='uiloom-browser-') as directory:
                     check(chromium, Path(directory))
                 print(check.__name__, 'passed')

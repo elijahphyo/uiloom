@@ -615,12 +615,12 @@ export function createServer(directory,{relaunch=null}={}) {
         if (!page) return json(response,404,{error:'Preview source is missing.'});
         const passive = url.searchParams.has('__board_preview');
         const entry = !passive ? resolveRouteEntry(manifest,match.context,url.searchParams) : null;
-        const context={...match.context,...(!passive&&(match.liveVariants||match.context.theme)&&{allowedVariants:match.allowedVariants}),...(!passive&&match.allowedThemes&&{allowedThemes:match.allowedThemes}),...(entry&&{entry})};
+        const context={...match.context,...(!passive&&(match.liveVariants||match.context.theme)&&{allowedVariants:match.allowedVariants}),...(!passive&&match.allowedThemes&&{allowedThemes:match.allowedThemes}),...(!passive&&match.allowedRoutes&&{allowedRoutes:match.allowedRoutes}),...(entry&&{entry})};
         const serialized = JSON.stringify(context).replaceAll('<','\\u003c').replaceAll('\u2028','\\u2028').replaceAll('\u2029','\\u2029');
         const parts = match.source.split('/').slice(0,-1).map(encodeURIComponent);
         const base = '/' + (parts.length ? parts.join('/')+'/' : '');
         const navigation = match.renderer === 'html' ? "<script>window.uiloomNavigate=action=>window.parent.postMessage({type:'uiloom:navigate',action},location.origin);</script>" : '';
-        const variantBridge=!passive&&match.renderer==='html'&&(match.liveVariants||match.context.theme)?`<script data-uiloom-variant-bridge>(${installVariantBridge.toString()})((next,ack,previous)=>{if(typeof window.uiloomApplyVariant==='function'){const {allowedVariants:_,allowedThemes:__,...context}=next;if(window.uiloomApplyVariant(context)===false)return false;}else if(next.variant!==previous.variant)return false;ack();});</script>`:'';
+        const variantBridge=!passive&&match.renderer==='html'&&(match.liveVariants||match.context.theme)?`<script data-uiloom-variant-bridge>(${installVariantBridge.toString()})((next,ack,previous)=>{if(typeof window.uiloomApplyVariant==='function'){const {allowedVariants:_,allowedThemes:__,allowedRoutes:___,...context}=next;if(window.uiloomApplyVariant(context)===false)return false;}else if(next.screen!==previous.screen||next.variant!==previous.variant)return false;ack();});</script>`:'';
         const themeSetup=match.context.theme?`document.documentElement.dataset.uiloomTheme=${JSON.stringify(match.context.theme)};document.documentElement.style.colorScheme=${JSON.stringify(match.context.theme)};`:'';
         const setup = `<base href="${base}"><script>window.__UILOOM__=${serialized};</script>${themeSetup?`<script>${themeSetup}</script>`:''}${navigation}${variantBridge}`;
         const tweakBridge = match.context.tweaks?.length ? `<script data-uiloom-tweak-bridge>(${installTweakBridge.toString()})(${validTweakValue.toString()},${!passive});</script>` : '';

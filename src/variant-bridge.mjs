@@ -1,20 +1,23 @@
 // The same state-transition protocol is used by both HTML and React preview adapters.
-// The parent can select only a server-authorized same-screen, same-source variant.
+// The parent can select only server-authorized same-source routes in this document.
 export function installVariantBridge(apply) {
   const initial=window.__UILOOM__;
   if(!Array.isArray(initial?.allowedVariants))return;
-  const allowed=new Map(initial.allowedVariants.map(v=>[v.id,structuredClone(v.fixture)]));
+  const routes=new Map([[initial.screen,initial.allowedVariants]]);
+  for(const route of initial.allowedRoutes??[])routes.set(route.screen,route.variants);
+  const allowed=new Map([...routes].map(([screen,variants])=>[screen,new Map(variants.map(v=>[v.id,structuredClone(v.fixture)]))]));
   const themes=Array.isArray(initial.allowedThemes)?new Set(initial.allowedThemes):null;
   const applyTheme=theme=>{if(theme){document.documentElement.dataset.uiloomTheme=theme;document.documentElement.style.colorScheme=theme;}};
   let context=initial,latest=null;
   window.addEventListener('message',event=>{
     if(window.parent===window||event.source!==window.parent||event.origin!==location.origin||event.data?.type!=='uiloom:variant-request')return;
     const m=event.data;
-    if(m.screen!==initial.screen||m.device!==initial.device||!allowed.has(m.variant)||typeof m.requestId!=='string'||!m.requestId.length||m.requestId.length>128)return;
+    const variants=allowed.get(m.screen);
+    if(m.device!==initial.device||!variants?.has(m.variant)||typeof m.requestId!=='string'||!m.requestId.length||m.requestId.length>128)return;
     const theme=m.theme??context.theme;
     if(themes?!themes.has(theme):m.theme!=null)return;
     const previous=context,{entry:_,...base}=context;
-    const next={...base,variant:m.variant,...(theme&&{theme}),fixture:structuredClone(allowed.get(m.variant))};
+    const next={...base,screen:m.screen,variant:m.variant,allowedVariants:routes.get(m.screen),...(theme&&{theme}),fixture:structuredClone(variants.get(m.variant))};
     const detail={screen:next.screen,variant:next.variant,device:next.device,...(theme&&{theme}),requestId:m.requestId};
     latest=m.requestId;let acknowledged=false;
     const ack=()=>{

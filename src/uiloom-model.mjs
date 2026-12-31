@@ -1,3 +1,4 @@
+import {liveGroupKey} from './live-screen.mjs';
 import { readFile, writeFile, rename, unlink } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
@@ -184,6 +185,7 @@ export function validateManifest(input) {
     const s = obj(value, 'screen');
     const renderer = choice(s.renderer, ['html', 'react'], 'renderer');
     const liveStates=aliased(s,'liveStates','liveVariants');if(liveStates!==undefined&&typeof liveStates!=='boolean')bad('liveStates must be boolean.');
+    const liveGroup=s.liveGroup==null?null:id(s.liveGroup,'live group');if(liveGroup&&!(liveStates??(renderer==='react')))bad('liveGroup requires live states.');
     const themes=s.themes==null?null:list(s.themes,'screen themes').map(t=>choice(t,['light','dark'],'theme'));
     if(themes&&(!themes.length||new Set(themes).size!==themes.length))bad('Screen themes must be unique and nonempty.');
     const surface = s.surface == null ? null : choice(s.surface,SURFACES,'screen surface');
@@ -209,7 +211,7 @@ export function validateManifest(input) {
     }
     const actions = list(s.actions ?? [], 'actions').map(value => { const a = obj(value, 'action'); str(a.name, 'action name'); return { id:id(a.id, 'action'), name:a.name }; });
     unique(actions, 'action');
-    return { id:id(s.id, 'screen'), name:str(s.name, 'screen name'), source, renderer, devices:supported, variants, actions,...(surface&&{surface}),...(liveStates!==undefined&&{liveVariants:liveStates}),...(themes&&{themes}) };
+    return { id:id(s.id, 'screen'), name:str(s.name, 'screen name'), source, renderer, devices:supported, variants, actions,...(surface&&{surface}),...(liveStates!==undefined&&{liveVariants:liveStates}),...(liveGroup&&{liveGroup}),...(themes&&{themes}) };
   });
   const screenMap = unique(screens, 'screen');
   const proposalKeys=new Set(),proposals=[];
@@ -374,7 +376,9 @@ export function resolveRender(manifest, screenId, variantId, deviceId, requested
   if(requestedTheme!=null&&!['light','dark'].includes(requestedTheme))return null;
   const theme=screen.themes?.includes(requestedTheme)?requestedTheme:screen.themes?.[0];
   const allowedVariants=liveVariants?screen.variants.filter(v=>v.status==='implemented'&&(v.source??screen.source)===source).map(v=>({id:v.id,fixture:v.fixture??{}})):theme?[{id:variant.id,fixture:variant.fixture??{}}]:[];
-  return {source,renderer:screen.renderer,liveVariants,allowedVariants,allowedThemes:screen.themes,context:{screen:screen.id,variant:variant.id,device:deviceId,viewport:{width:device.width,height:device.height},...(presetFor(device)&&{deviceProfile:presetFor(device)}),surface:surfaceFor(manifest,screen),...(theme&&{theme}),fixture:variant.fixture ?? {},...(manifest.tweaks?.length && {tweaks:manifest.tweaks})}};
+  const group=liveGroupKey(screen,source,surfaceFor(manifest,screen));
+  const allowedRoutes=group?manifest.screens.filter(s=>s.devices.includes(deviceId)&&liveGroupKey(s,source,surfaceFor(manifest,s))===group).map(s=>({screen:s.id,variants:s.variants.filter(v=>v.status==='implemented'&&(v.source??s.source)===source).map(v=>({id:v.id,fixture:v.fixture??{}}))})).filter(r=>r.variants.length):null;
+  return {source,renderer:screen.renderer,liveVariants,allowedVariants,...(allowedRoutes&&{allowedRoutes}),allowedThemes:screen.themes,context:{screen:screen.id,variant:variant.id,device:deviceId,viewport:{width:device.width,height:device.height},...(presetFor(device)&&{deviceProfile:presetFor(device)}),surface:surfaceFor(manifest,screen),...(theme&&{theme}),fixture:variant.fixture ?? {},...(manifest.tweaks?.length && {tweaks:manifest.tweaks})}};
 }
 
 // A route-entry hint is transient and only resolves a declared cross-screen edge in the selected board.
