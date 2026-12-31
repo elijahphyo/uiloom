@@ -18,7 +18,7 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import {feedbackIndex} from './feedback.mjs';
-import { projectSnapshot, savedTag, readManifest, manifestFilename, writeManifest, resolveRender, resolveRouteEntry, validTweakValue } from './uiloom-model.mjs';
+import { projectSnapshot, savedTag, renderManifestReader, manifestFilename, writeManifest, resolveRender, resolveRouteEntry, validTweakValue } from './uiloom-model.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const runtimeHash = createHash('sha256');
@@ -412,6 +412,7 @@ async function body(request, maximum = 256000) {
 export function createServer(directory,{relaunch=null}={}) {
   const root = path.resolve(directory);
   const project = createProject(root);
+  const readPreview = renderManifestReader(root);
   let queue = Promise.resolve();
   const server = http.createServer(async (request, response) => {
     try {
@@ -605,7 +606,7 @@ export function createServer(directory,{relaunch=null}={}) {
         return json(response, 200, await operation);
       }
       if (pathname === '/__uiloom/render' && request.method === 'GET') {
-        const manifest = await readManifest(root);
+        const manifest = await readPreview();
         const match = resolveRender(manifest, url.searchParams.get('screen'), url.searchParams.get('variant'), url.searchParams.get('device'), url.searchParams.get('theme'));
         if (!match) return json(response, 404, {error:'This screen variant is not implemented for that device.'});
         const sourceFile = await workspaceFile(root,match.source);

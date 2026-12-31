@@ -379,11 +379,12 @@ def check_desktop(browser, folder):
         button(page, 'Feedback').click()
         button(page, 'Add a design note').click()
         expect(page.locator('.ul-note-target').first).to_be_visible()
-        button(page, 'Nodes').click()
+        button(page, 'Flows').click()
         button(page, 'Fit to Canvas (F)').click()
         button(page, 'Prototype').click()
         page.set_viewport_size({'width':1024,'height':690})
-        button(page, 'Nodes').click()
+        button(page, 'Flows').click()
+        button(page, 'Stop').click()
         page.wait_for_function("""()=>{
             const left=document.querySelector('.ul-left')?.getBoundingClientRect().right;
             const right=document.querySelector('.ul-right')?.getBoundingClientRect().left;
@@ -393,14 +394,13 @@ def check_desktop(browser, folder):
                 return r.left>=left&&r.right<=right;
             });
         }""")
-        for kind in ['inputs','outputs']:
-            trigger = button(page, 'Add '+kind)
-            trigger.click()
-            page.keyboard.press('End')
-            expect(page.get_by_role('menuitem',name='Browse registered states')).to_be_focused()
-            page.keyboard.press('Escape')
-            expect(trigger).to_be_focused()
-            expect(page.locator('.ul-props-menu')).to_have_count(0)
+        search = page.get_by_role('searchbox', name='Search connections')
+        search.fill('continue')
+        page.get_by_role('button', name='Edit Continue to Payment · Phone').focus()
+        page.keyboard.press('Enter')
+        expect(button(page, 'Save connection')).to_be_visible()
+        button(page, 'Cancel').click()
+        expect(search).to_be_visible()
         assert read(file) == before
 
 

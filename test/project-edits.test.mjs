@@ -47,18 +47,21 @@ test('v1 taxonomy, named variants and documentation agree',async()=>{
   assert.throws(()=>validateManifest(m),/screens\[app\].*states\[open\].*state kind/);
 });
 
-test('selected output keeps its identity, scope, and layout across unrelated edits',()=>{
+test('selected action keeps its identity, scope, and layout across unrelated edits',()=>{
   const graph=doc();
   const edit={from:'home',action:'go',to:'menu',edgeId:'b'};
-  assert.equal(changeConnection(graph,edit,'first','new'),graph);
-  const changed=changeConnection(graph,{...edit,to:'site'},'first','new');
+  assert.equal(changeConnection(graph,edit,'second','new'),graph);
+  const changed=changeConnection(graph,{...edit,to:'site'},'second','new');
   assert.deepEqual(changed.edges[0],graph.edges[0]);
   assert.equal(changed.edges[1].to,'site');
   assert.deepEqual(changed.flows,graph.flows);
-  const rewired=changeConnection(graph,{...edit,edgeId:undefined},'first','new');
+  assert.throws(()=>changeConnection(graph,edit,'first','new'),/exact action/);
+  assert.throws(()=>changeConnection(graph,{...edit,edgeId:undefined},'first','new'),/exact action/);
+  assert.throws(()=>changeConnection(graph,{...edit,edgeId:undefined},'deleted','new'),/existing journey/);
+  const rewired=changeConnection(graph,{...edit,edgeId:'a'},'first','new');
   assert.equal(rewired.edges[0].waypoint,undefined);
   assert.equal(rewired.edges[1],graph.edges[1]);
-  assert.throws(()=>changeConnection(graph,{...edit,edgeId:undefined},undefined,'new'),/exact output/);
+  assert.throws(()=>changeConnection(graph,{...edit,edgeId:undefined},undefined,'new'),/exact action/);
   assert.deepEqual(compatibleFlows(graph,graph.nodes[1]).map(f=>f.id),['first']);
 });
 

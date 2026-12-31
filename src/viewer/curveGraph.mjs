@@ -6,7 +6,33 @@ export function curveGeometry(e,rank=0,count=1){const {x,y,X,Y}=e,dx=X-x,dy=Y-y,
  if(waypoint){const w=waypoint,d1=clamp(Math.hypot(w.x-x,w.y-y)*.36,35,260),d2=clamp(Math.hypot(X-w.x,Y-w.y)*.36,35,260),vx=X-x,vy=Y-y,length=Math.hypot(vx,vy)||1,tx=vx/length,ty=vy/length;return {segments:[[pt(x,y),pt(x+d1,y),pt(w.x-tx*d1,w.y-ty*d1),w],[w,pt(w.x+tx*d2,w.y+ty*d2),pt(X-d2,Y),pt(X,Y)]],handle:w};}
  return {segments:[[pt(x,y),a,b,pt(X,Y)]],handle:pt((x+3*a.x+3*b.x+X)/8,(y+3*a.y+3*b.y+Y)/8)};
 }
-export function curveGraph(items){return items.map(e=>{if(e.routing==='orthogonal')return {...e,...orthogonalGeometry(e)};const peers=items.filter(p=>p.from===e.from&&p.to===e.to),{segments,handle}=curveGeometry(e,peers.indexOf(e),peers.length);return {...e,path:'M'+text(segments[0][0])+segments.map(s=>' C'+s.slice(1).map(text).join(' ')).join(''),handle};});}
+// Rank in input order, including orthogonal siblings, without a peer scan per edge.
+export function curveGraph(items){
+ const groups=new Map();
+ const ranks=items.map(e=>{
+  if(!groups.has(e.from))groups.set(e.from,new Map());
+  const targets=groups.get(e.from);
+  if(!targets.has(e.to))targets.set(e.to,{count:0});
+  const group=targets.get(e.to);
+  return {rank:group.count++,group};
+ });
+ return items.map((e,i)=>{
+  if(e.routing==='orthogonal'){
+   const geometry=orthogonalGeometry(e);
+   return {...e,...geometry,bounds:wireBounds(geometry.points)};
+  }
+  const {rank,group}=ranks[i],{segments,handle}=curveGeometry(e,rank,group.count);
+  const path='M'+text(segments[0][0])+segments.map(s=>' C'+s.slice(1).map(text).join(' ')).join('');
+  return {...e,path,handle,bounds:wireBounds(segments.flat())};
+ });
+}
+
+// A cubic stays inside the hull of its controls. Endpoints alone would
+// incorrectly hide wires that bend back into the visible area.
+function wireBounds(points){
+ const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+ return {left:Math.min(...xs)-12,right:Math.max(...xs)+12,top:Math.min(...ys)-12,bottom:Math.max(...ys)+12};
+}
 
 // Keep authored route handles attached to their endpoints during node movement.
 // Drag updates use the original manifest, so displacement never accumulates.

@@ -4,6 +4,25 @@
 
 Notable changes to UILoom, grouped by release. Entries focus on changes that affect the design, review, and handoff workflow.
 
+## [0.3.0-alpha.5] - 2027-01-01
+
+### Performance
+
+- Large boards load previews only as needed and reduce offscreen rendering, keeping Canvas and Flows responsive.
+- Organizing layouts runs in the background; automatic arrow filtering reduces clutter on dense boards.
+
+### Changed
+
+- Replaced Nodes with Flows: screen artboards, collapsible states and directional connections.
+- Simplified journey controls and made Prototype playback independent of Flows.
+- Updated Fieldnotes and managed agent guidance (v5). Existing projects require no migration.
+
+### Fixed
+
+- Made connection edits safer across shared journeys and kept folded states selectable.
+- Improved feedback draft recovery and prevented offscreen previews from stealing focus.
+- Refined iPhone status-bar sizing and alignment without changing safe areas.
+
 ## [0.3.0-alpha.4] - 2026-12-30
 
 ### Fixed

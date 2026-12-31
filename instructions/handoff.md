@@ -1,5 +1,7 @@
 # UILoom Handoff
 
+Check the version printed by `uiloom instructions handoff` against `uiloom --version`. Use the references bundled with that release. Identify each approved journey by board, device and flow ID. Distinguish actions verified from the declared start from states inspected directly. Folded groups, arrow filters and test presets are local review preferences.
+
 Translate an approved UILoom design into the intended real technology without silently redesigning it. UILoom is the design source of truth; a rendered prototype alone is not an implementation approval. This workflow is instruction-only: it does not provide an exporter, code generator, automatic approval feature or a second UILoom viewer. This is the canonical handoff instruction set printed by `uiloom instructions handoff`, which includes its installed reference base. Describe the approved design and desired handoff/implementation; printing these instructions does not perform either action.
 
 ## Confirm scope and approval

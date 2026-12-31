@@ -29,6 +29,36 @@ for (const demo of ['unified', 'mobile', 'desktop', 'website']) {
           assert.equal(choices.length, 1, `${flow.id}: ${node.id} / ${action}`);
           return nodes.get(choices[0].to);
         };
+        // Focused journeys intentionally contain only their own authored actions.
+        // Keep the full plan journeys' original coverage assertions below.
+        if (demo === 'unified' && flow.id.endsWith('-refresh')) {
+          const loading = follow(start, 'refresh');
+          assert.equal(loading.variant, 'loading');
+          for (const kind of ['success','empty','error','partial','blocked']) {
+            const target = follow(loading, 'activity-' + kind);
+            assert.equal(target.variant, kind);
+            assert.equal(target.device, start.device);
+            if (kind !== 'blocked') assert.equal(follow(target, 'refresh'), loading);
+          }
+          continue;
+        }
+        if (demo === 'unified' && flow.id.endsWith('-notifications')) {
+          const notification = follow(start, 'notification-received');
+          assert.equal(notification.variant, 'notification');
+          assert.equal(follow(notification, 'notification-cleared'), start);
+          continue;
+        }
+        if (demo === 'unified' && flow.id.endsWith('-reset')) {
+          const settings = follow(start, 'settings');
+          const account = follow(settings, 'account');
+          const dialog = follow(account, 'open-reset');
+          assert.equal(dialog.variant, 'confirm-reset');
+          assert.equal(follow(dialog, 'cancel-reset'), account);
+          assert.equal(follow(dialog, 'confirm-reset'), account);
+          assert.equal(follow(account, 'back'), settings);
+          assert.equal(follow(settings, 'home'), start);
+          continue;
+        }
         const account = follow(start, 'account');
         const dialog = follow(account, 'open-reset');
         assert.equal(dialog.screen, account.screen);

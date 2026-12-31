@@ -575,208 +575,208 @@
           "id": "phone-app-home-default",
           "screen": "app-home",
           "device": "phone",
-          "x": -938.6000000000004,
-          "y": -1540,
+          "x": 1122,
+          "y": 0,
           "state": "default"
         },
         {
           "id": "phone-app-settings-default",
           "screen": "app-settings",
           "device": "phone",
-          "x": 2722.2,
-          "y": 121,
+          "x": 1813,
+          "y": 0,
           "state": "default"
         },
         {
           "id": "phone-app-account-default",
           "screen": "app-account",
           "device": "phone",
-          "x": 3594.8,
-          "y": 121,
+          "x": 2504,
+          "y": 0,
           "state": "default"
         },
         {
           "id": "phone-app-account-confirm-reset",
           "screen": "app-account",
           "device": "phone",
-          "x": 4501.4,
-          "y": 205,
+          "x": 2504,
+          "y": 1020,
           "state": "confirm-reset"
         },
         {
           "id": "phone-app-home-loading",
           "screen": "app-home",
           "device": "phone",
-          "x": 929.3999999999996,
-          "y": -386,
+          "x": 561,
+          "y": 0,
           "state": "loading"
         },
         {
           "id": "phone-app-home-empty",
           "screen": "app-home",
           "device": "phone",
-          "x": 1829.1999999999998,
-          "y": 726,
+          "x": 561,
+          "y": 1020,
           "state": "empty"
         },
         {
           "id": "phone-app-home-error",
           "screen": "app-home",
           "device": "phone",
-          "x": 1829.1999999999998,
-          "y": 1782,
+          "x": 1122,
+          "y": 1020,
           "state": "error"
         },
         {
           "id": "phone-app-home-partial",
           "screen": "app-home",
           "device": "phone",
-          "x": 1829.1999999999998,
-          "y": 2838,
+          "x": 0,
+          "y": 2040,
           "state": "partial"
         },
         {
           "id": "phone-app-home-blocked",
           "screen": "app-home",
           "device": "phone",
-          "x": 1829.1999999999998,
-          "y": 3894,
+          "x": 561,
+          "y": 2040,
           "state": "blocked"
         },
         {
           "id": "phone-app-home-success",
           "screen": "app-home",
           "device": "phone",
-          "x": 1829.1999999999998,
-          "y": -330,
+          "x": 0,
+          "y": 1020,
           "state": "success"
         },
         {
           "id": "phone-app-home-notification",
           "screen": "app-home",
           "device": "phone",
-          "x": -11.600000000000364,
-          "y": -400,
+          "x": 0,
+          "y": 0,
           "state": "notification"
         },
         {
           "id": "phone-app-home-plan-pro",
           "screen": "app-home",
           "device": "phone",
-          "x": -938.6000000000004,
-          "y": -484,
+          "x": 1122,
+          "y": 2040,
           "state": "plan-pro"
         },
         {
           "id": "phone-app-home-plan-team",
           "screen": "app-home",
           "device": "phone",
-          "x": -938.6000000000004,
-          "y": 572,
+          "x": 0,
+          "y": 3060,
           "state": "plan-team"
         },
         {
           "id": "tablet-p-app-home-default",
           "screen": "app-home",
           "device": "tablet-p",
-          "x": 5454.4,
-          "y": -1540,
+          "x": 1976,
+          "y": 4440,
           "state": "default"
         },
         {
           "id": "tablet-p-app-settings-default",
           "screen": "app-settings",
           "device": "tablet-p",
-          "x": 10823.199999999999,
-          "y": 613,
+          "x": 3094,
+          "y": 4440,
           "state": "default"
         },
         {
           "id": "tablet-p-app-account-default",
           "screen": "app-account",
           "device": "tablet-p",
-          "x": 12122.799999999997,
-          "y": 613,
+          "x": 4212,
+          "y": 4440,
           "state": "default"
         },
         {
           "id": "tablet-p-app-account-confirm-reset",
           "screen": "app-account",
           "device": "tablet-p",
-          "x": 13456.4,
-          "y": 697,
+          "x": 4212,
+          "y": 5788,
           "state": "confirm-reset"
         },
         {
           "id": "tablet-p-app-home-loading",
           "screen": "app-home",
           "device": "tablet-p",
-          "x": 8176.4000000000015,
-          "y": -58,
+          "x": 988,
+          "y": 4440,
           "state": "loading"
         },
         {
           "id": "tablet-p-app-home-empty",
           "screen": "app-home",
           "device": "tablet-p",
-          "x": 9503.2,
-          "y": 1382,
+          "x": 988,
+          "y": 5788,
           "state": "empty"
         },
         {
           "id": "tablet-p-app-home-error",
           "screen": "app-home",
           "device": "tablet-p",
-          "x": 9503.2,
-          "y": 2766,
+          "x": 1976,
+          "y": 5788,
           "state": "error"
         },
         {
           "id": "tablet-p-app-home-partial",
           "screen": "app-home",
           "device": "tablet-p",
-          "x": 9503.2,
-          "y": 4150,
+          "x": 0,
+          "y": 7136,
           "state": "partial"
         },
         {
           "id": "tablet-p-app-home-blocked",
           "screen": "app-home",
           "device": "tablet-p",
-          "x": 9503.2,
-          "y": 5534,
+          "x": 988,
+          "y": 7136,
           "state": "blocked"
         },
         {
           "id": "tablet-p-app-home-success",
           "screen": "app-home",
           "device": "tablet-p",
-          "x": 9503.2,
-          "y": -2,
+          "x": 0,
+          "y": 5788,
           "state": "success"
         },
         {
           "id": "tablet-p-app-home-notification",
           "screen": "app-home",
           "device": "tablet-p",
-          "x": 6808.399999999999,
-          "y": -72,
+          "x": 0,
+          "y": 4440,
           "state": "notification"
         },
         {
           "id": "tablet-p-app-home-plan-pro",
           "screen": "app-home",
           "device": "tablet-p",
-          "x": 5454.4,
-          "y": -156,
+          "x": 1976,
+          "y": 7136,
           "state": "plan-pro"
         },
         {
           "id": "tablet-p-app-home-plan-team",
           "screen": "app-home",
           "device": "tablet-p",
-          "x": 5454.4,
-          "y": 1228,
+          "x": 0,
+          "y": 8484,
           "state": "plan-team"
         }
       ],
@@ -785,2757 +785,637 @@
           "id": "phone-app-e1",
           "from": "phone-app-home-default",
           "action": "settings",
-          "to": "phone-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": -324.60000000000036,
-              "y": -1495
-            },
-            {
-              "x": -324.60000000000036,
-              "y": -664.5
-            },
-            {
-              "x": 2571.2,
-              "y": -664.5
-            },
-            {
-              "x": 2571.2,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-settings-default"
         },
         {
           "id": "phone-app-e2",
           "from": "phone-app-home-default",
           "action": "account",
-          "to": "phone-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": -300.60000000000036,
-              "y": -1467
-            },
-            {
-              "x": -300.60000000000036,
-              "y": -698.5
-            },
-            {
-              "x": 3467.8,
-              "y": -698.5
-            },
-            {
-              "x": 3467.8,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-account-default"
         },
         {
           "id": "phone-app-e3",
           "from": "phone-app-home-default",
           "action": "refresh",
-          "to": "phone-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": -324.60000000000036,
-              "y": -1439
-            },
-            {
-              "x": -324.60000000000036,
-              "y": -1439
-            },
-            {
-              "x": 778.3999999999996,
-              "y": -1439
-            },
-            {
-              "x": 778.3999999999996,
-              "y": -341
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-loading"
         },
         {
           "id": "phone-app-e4",
           "from": "phone-app-home-loading",
           "action": "settings",
-          "to": "phone-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 1516.1999999999996,
-              "y": -341
-            },
-            {
-              "x": 1516.1999999999996,
-              "y": -437
-            },
-            {
-              "x": 2523.2,
-              "y": -437
-            },
-            {
-              "x": 2523.2,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-settings-default"
         },
         {
           "id": "phone-app-e5",
           "from": "phone-app-home-loading",
           "action": "account",
-          "to": "phone-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 1540.1999999999996,
-              "y": -313
-            },
-            {
-              "x": 1540.1999999999996,
-              "y": -452
-            },
-            {
-              "x": 3419.8,
-              "y": -452
-            },
-            {
-              "x": 3419.8,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-account-default"
         },
         {
           "id": "phone-app-e6",
           "from": "phone-app-home-empty",
           "action": "settings",
-          "to": "phone-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 2433.2,
-              "y": 771
-            },
-            {
-              "x": 2433.2,
-              "y": 214
-            },
-            {
-              "x": 2595.2,
-              "y": 214
-            },
-            {
-              "x": 2595.2,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-settings-default"
         },
         {
           "id": "phone-app-e7",
           "from": "phone-app-home-empty",
           "action": "account",
-          "to": "phone-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 2481.2,
-              "y": 799
-            },
-            {
-              "x": 2481.2,
-              "y": 238
-            },
-            {
-              "x": 3467.8,
-              "y": 238
-            },
-            {
-              "x": 3467.8,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-account-default"
         },
         {
           "id": "phone-app-e8",
           "from": "phone-app-home-empty",
           "action": "refresh",
-          "to": "phone-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 2385.2,
-              "y": 827
-            },
-            {
-              "x": 2385.2,
-              "y": 588
-            },
-            {
-              "x": 730.3999999999996,
-              "y": 588
-            },
-            {
-              "x": 730.3999999999996,
-              "y": -341
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-loading"
         },
         {
           "id": "phone-app-e9",
           "from": "phone-app-home-error",
           "action": "settings",
-          "to": "phone-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 2457.2,
-              "y": 1827
-            },
-            {
-              "x": 2457.2,
-              "y": 142
-            },
-            {
-              "x": 2595.2,
-              "y": 142
-            },
-            {
-              "x": 2595.2,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-settings-default"
         },
         {
           "id": "phone-app-e10",
           "from": "phone-app-home-error",
           "action": "account",
-          "to": "phone-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 2385.2,
-              "y": 1855
-            },
-            {
-              "x": 2385.2,
-              "y": 1855
-            },
-            {
-              "x": 3467.8,
-              "y": 1855
-            },
-            {
-              "x": 3467.8,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-account-default"
         },
         {
           "id": "phone-app-e11",
           "from": "phone-app-home-error",
           "action": "refresh",
-          "to": "phone-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 2385.2,
-              "y": 1883
-            },
-            {
-              "x": 2385.2,
-              "y": 1644
-            },
-            {
-              "x": 802.3999999999996,
-              "y": 1644
-            },
-            {
-              "x": 802.3999999999996,
-              "y": -341
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-loading"
         },
         {
           "id": "phone-app-e12",
           "from": "phone-app-home-partial",
           "action": "settings",
-          "to": "phone-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 2409.2,
-              "y": 2883
-            },
-            {
-              "x": 2409.2,
-              "y": 190
-            },
-            {
-              "x": 2595.2,
-              "y": 190
-            },
-            {
-              "x": 2595.2,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-settings-default"
         },
         {
           "id": "phone-app-e13",
           "from": "phone-app-home-partial",
           "action": "account",
-          "to": "phone-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 2385.2,
-              "y": 2911
-            },
-            {
-              "x": 2385.2,
-              "y": 2911
-            },
-            {
-              "x": 3443.8,
-              "y": 2911
-            },
-            {
-              "x": 3443.8,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-account-default"
         },
         {
           "id": "phone-app-e14",
           "from": "phone-app-home-partial",
           "action": "refresh",
-          "to": "phone-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 2385.2,
-              "y": 2939
-            },
-            {
-              "x": 2385.2,
-              "y": 2700
-            },
-            {
-              "x": 754.3999999999996,
-              "y": 2700
-            },
-            {
-              "x": 754.3999999999996,
-              "y": -341
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-loading"
         },
         {
           "id": "phone-app-e15",
           "from": "phone-app-home-blocked",
           "action": "settings",
-          "to": "phone-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 2443.6,
-              "y": 3939
-            },
-            {
-              "x": 2443.6,
-              "y": 2052.5
-            },
-            {
-              "x": 2571.2,
-              "y": 2052.5
-            },
-            {
-              "x": 2571.2,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-settings-default"
         },
         {
           "id": "phone-app-e16",
           "from": "phone-app-home-blocked",
           "action": "account",
-          "to": "phone-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 2467.6,
-              "y": 3967
-            },
-            {
-              "x": 2467.6,
-              "y": 2066.5
-            },
-            {
-              "x": 3419.8,
-              "y": 2066.5
-            },
-            {
-              "x": 3419.8,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-account-default"
         },
         {
           "id": "phone-app-e17",
           "from": "phone-app-home-success",
           "action": "settings",
-          "to": "phone-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 2385.2,
-              "y": -285
-            },
-            {
-              "x": 2385.2,
-              "y": -285
-            },
-            {
-              "x": 2547.2,
-              "y": -285
-            },
-            {
-              "x": 2547.2,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-settings-default"
         },
         {
           "id": "phone-app-e18",
           "from": "phone-app-home-success",
           "action": "account",
-          "to": "phone-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 2409.2,
-              "y": -257
-            },
-            {
-              "x": 2409.2,
-              "y": 122.5
-            },
-            {
-              "x": 3467.8,
-              "y": 122.5
-            },
-            {
-              "x": 3467.8,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-account-default"
         },
         {
           "id": "phone-app-e19",
           "from": "phone-app-home-success",
           "action": "refresh",
-          "to": "phone-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 2385.2,
-              "y": -229
-            },
-            {
-              "x": 2385.2,
-              "y": -373
-            },
-            {
-              "x": 802.3999999999996,
-              "y": -373
-            },
-            {
-              "x": 802.3999999999996,
-              "y": -341
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-loading"
         },
         {
           "id": "phone-app-e20",
           "from": "phone-app-home-loading",
           "action": "activity-success",
-          "to": "phone-app-home-success",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 1492.1999999999996,
-              "y": -285
-            },
-            {
-              "x": 1492.1999999999996,
-              "y": -285
-            },
-            {
-              "x": 1702.1999999999998,
-              "y": -285
-            },
-            {
-              "x": 1702.1999999999998,
-              "y": -285
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-success"
         },
         {
           "id": "phone-app-e21",
           "from": "phone-app-home-loading",
           "action": "activity-empty",
-          "to": "phone-app-home-empty",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 1516.1999999999996,
-              "y": -257
-            },
-            {
-              "x": 1516.1999999999996,
-              "y": 257
-            },
-            {
-              "x": 1678.1999999999998,
-              "y": 257
-            },
-            {
-              "x": 1678.1999999999998,
-              "y": 771
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-empty"
         },
         {
           "id": "phone-app-e22",
           "from": "phone-app-home-loading",
           "action": "activity-error",
-          "to": "phone-app-home-error",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 1540.1999999999996,
-              "y": -229
-            },
-            {
-              "x": 1540.1999999999996,
-              "y": 799
-            },
-            {
-              "x": 1678.1999999999998,
-              "y": 799
-            },
-            {
-              "x": 1678.1999999999998,
-              "y": 1827
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-error"
         },
         {
           "id": "phone-app-e23",
           "from": "phone-app-home-loading",
           "action": "activity-partial",
-          "to": "phone-app-home-partial",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 1492.1999999999996,
-              "y": -201
-            },
-            {
-              "x": 1492.1999999999996,
-              "y": 1341
-            },
-            {
-              "x": 1654.1999999999998,
-              "y": 1341
-            },
-            {
-              "x": 1654.1999999999998,
-              "y": 2883
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-partial"
         },
         {
           "id": "phone-app-e24",
           "from": "phone-app-home-loading",
           "action": "activity-blocked",
-          "to": "phone-app-home-blocked",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 1564.1999999999996,
-              "y": -173
-            },
-            {
-              "x": 1564.1999999999996,
-              "y": 1883
-            },
-            {
-              "x": 1630.1999999999998,
-              "y": 1883
-            },
-            {
-              "x": 1630.1999999999998,
-              "y": 3939
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-blocked"
         },
         {
           "id": "phone-app-e25",
           "from": "phone-app-settings-default",
           "action": "account",
-          "to": "phone-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3257.7999999999997,
-              "y": 166
-            },
-            {
-              "x": 3257.7999999999997,
-              "y": 166
-            },
-            {
-              "x": 3467.8,
-              "y": 166
-            },
-            {
-              "x": 3467.8,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-account-default"
         },
         {
           "id": "phone-app-e26",
           "from": "phone-app-settings-default",
           "action": "home",
-          "to": "phone-app-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3257.7999999999997,
-              "y": 194
-            },
-            {
-              "x": 3257.7999999999997,
-              "y": -602.5
-            },
-            {
-              "x": -1065.6000000000004,
-              "y": -602.5
-            },
-            {
-              "x": -1065.6000000000004,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-default"
         },
         {
           "id": "phone-app-e27",
           "from": "phone-app-settings-default",
           "action": "back",
-          "to": "phone-app-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3281.7999999999997,
-              "y": 250
-            },
-            {
-              "x": 3281.7999999999997,
-              "y": -1606
-            },
-            {
-              "x": -1065.6000000000004,
-              "y": -1606
-            },
-            {
-              "x": -1065.6000000000004,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-default"
         },
         {
           "id": "phone-app-e28",
           "from": "phone-app-account-default",
           "action": "home",
-          "to": "phone-app-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 4188.400000000001,
-              "y": 166
-            },
-            {
-              "x": 4188.400000000001,
-              "y": -568.5
-            },
-            {
-              "x": -1113.6000000000004,
-              "y": -568.5
-            },
-            {
-              "x": -1113.6000000000004,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-default"
         },
         {
           "id": "phone-app-e29",
           "from": "phone-app-account-default",
           "action": "back",
-          "to": "phone-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 4164.400000000001,
-              "y": 222
-            },
-            {
-              "x": 4164.400000000001,
-              "y": 26
-            },
-            {
-              "x": 2595.2,
-              "y": 26
-            },
-            {
-              "x": 2595.2,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-settings-default"
         },
         {
           "id": "phone-app-e30",
           "from": "phone-app-account-default",
           "action": "open-reset",
-          "to": "phone-app-account-confirm-reset",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 4164.400000000001,
-              "y": 250
-            },
-            {
-              "x": 4164.400000000001,
-              "y": 250
-            },
-            {
-              "x": 4374.4,
-              "y": 250
-            },
-            {
-              "x": 4374.4,
-              "y": 250
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-account-confirm-reset"
         },
         {
           "id": "phone-app-e31",
           "from": "phone-app-account-confirm-reset",
           "action": "cancel-reset",
-          "to": "phone-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 5033.4,
-              "y": 250
-            },
-            {
-              "x": 5033.4,
-              "y": 55
-            },
-            {
-              "x": 3443.8,
-              "y": 55
-            },
-            {
-              "x": 3443.8,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-account-default"
         },
         {
           "id": "phone-app-e32",
           "from": "phone-app-account-confirm-reset",
           "action": "confirm-reset",
-          "to": "phone-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 5057.4,
-              "y": 278
-            },
-            {
-              "x": 5057.4,
-              "y": 158
-            },
-            {
-              "x": 3467.8,
-              "y": 158
-            },
-            {
-              "x": 3467.8,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-account-default"
         },
         {
           "id": "phone-app-home-notification-settings",
           "from": "phone-app-home-notification",
           "action": "settings",
-          "to": "phone-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 664.3999999999996,
-              "y": -355
-            },
-            {
-              "x": 664.3999999999996,
-              "y": 532
-            },
-            {
-              "x": 2595.2,
-              "y": 532
-            },
-            {
-              "x": 2595.2,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-settings-default"
         },
         {
           "id": "phone-app-home-notification-account",
           "from": "phone-app-home-notification",
           "action": "account",
-          "to": "phone-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 592.3999999999996,
-              "y": -327
-            },
-            {
-              "x": 592.3999999999996,
-              "y": -471
-            },
-            {
-              "x": 3395.8,
-              "y": -471
-            },
-            {
-              "x": 3395.8,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-account-default"
         },
         {
           "id": "phone-app-home-notification-refresh",
           "from": "phone-app-home-notification",
           "action": "refresh",
-          "to": "phone-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 592.3999999999996,
-              "y": -299
-            },
-            {
-              "x": 592.3999999999996,
-              "y": -320
-            },
-            {
-              "x": 802.3999999999996,
-              "y": -320
-            },
-            {
-              "x": 802.3999999999996,
-              "y": -341
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-loading"
         },
         {
           "id": "phone-app-home-default-notification-received",
           "from": "phone-app-home-default",
           "action": "notification-received",
-          "to": "phone-app-home-notification",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": -348.60000000000036,
-              "y": -1411
-            },
-            {
-              "x": -348.60000000000036,
-              "y": -622
-            },
-            {
-              "x": -138.60000000000036,
-              "y": -622
-            },
-            {
-              "x": -138.60000000000036,
-              "y": -355
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-notification"
         },
         {
           "id": "phone-app-home-notification-notification-cleared",
           "from": "phone-app-home-notification",
           "action": "notification-cleared",
-          "to": "phone-app-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 616.3999999999996,
-              "y": -271
-            },
-            {
-              "x": 616.3999999999996,
-              "y": -550
-            },
-            {
-              "x": -1089.6000000000004,
-              "y": -550
-            },
-            {
-              "x": -1089.6000000000004,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-default"
         },
         {
           "id": "phone-app-e1-pro",
           "from": "phone-app-home-plan-pro",
           "action": "settings",
-          "to": "phone-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": -348.60000000000036,
-              "y": -439
-            },
-            {
-              "x": -348.60000000000036,
-              "y": -511
-            },
-            {
-              "x": 2595.2,
-              "y": -511
-            },
-            {
-              "x": 2595.2,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-settings-default"
         },
         {
           "id": "phone-app-e2-pro",
           "from": "phone-app-home-plan-pro",
           "action": "account",
-          "to": "phone-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": -300.60000000000036,
-              "y": -411
-            },
-            {
-              "x": -300.60000000000036,
-              "y": -531
-            },
-            {
-              "x": 3443.8,
-              "y": -531
-            },
-            {
-              "x": 3443.8,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-account-default"
         },
         {
           "id": "phone-app-e3-pro",
           "from": "phone-app-home-plan-pro",
           "action": "refresh",
-          "to": "phone-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": -324.60000000000036,
-              "y": -383
-            },
-            {
-              "x": -324.60000000000036,
-              "y": -458
-            },
-            {
-              "x": 802.3999999999996,
-              "y": -458
-            },
-            {
-              "x": 802.3999999999996,
-              "y": -341
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-loading"
         },
         {
           "id": "phone-app-e26-pro",
           "from": "phone-app-settings-default",
           "action": "home",
-          "to": "phone-app-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3305.7999999999997,
-              "y": 222
-            },
-            {
-              "x": 3305.7999999999997,
-              "y": -415
-            },
-            {
-              "x": -1065.6000000000004,
-              "y": -415
-            },
-            {
-              "x": -1065.6000000000004,
-              "y": -439
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-plan-pro"
         },
         {
           "id": "phone-app-e27-pro",
           "from": "phone-app-settings-default",
           "action": "back",
-          "to": "phone-app-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3329.7999999999997,
-              "y": 278
-            },
-            {
-              "x": 3329.7999999999997,
-              "y": -396
-            },
-            {
-              "x": -1089.6000000000004,
-              "y": -396
-            },
-            {
-              "x": -1089.6000000000004,
-              "y": -439
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-plan-pro"
         },
         {
           "id": "phone-app-e28-pro",
           "from": "phone-app-account-default",
           "action": "home",
-          "to": "phone-app-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 4212.400000000001,
-              "y": 194
-            },
-            {
-              "x": 4212.400000000001,
-              "y": -146.5
-            },
-            {
-              "x": -1065.6000000000004,
-              "y": -146.5
-            },
-            {
-              "x": -1065.6000000000004,
-              "y": -439
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-plan-pro"
         },
         {
           "id": "phone-app-home-default-notification-received-pro",
           "from": "phone-app-home-plan-pro",
           "action": "notification-received",
-          "to": "phone-app-home-notification",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": -348.60000000000036,
-              "y": -355
-            },
-            {
-              "x": -348.60000000000036,
-              "y": -355
-            },
-            {
-              "x": -138.60000000000036,
-              "y": -355
-            },
-            {
-              "x": -138.60000000000036,
-              "y": -355
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-notification"
         },
         {
           "id": "phone-app-home-notification-notification-cleared-pro",
           "from": "phone-app-home-notification",
           "action": "notification-cleared",
-          "to": "phone-app-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 640.3999999999996,
-              "y": -243
-            },
-            {
-              "x": 640.3999999999996,
-              "y": -485
-            },
-            {
-              "x": -1065.6000000000004,
-              "y": -485
-            },
-            {
-              "x": -1065.6000000000004,
-              "y": -439
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-plan-pro"
         },
         {
           "id": "phone-app-e1-team",
           "from": "phone-app-home-plan-team",
           "action": "settings",
-          "to": "phone-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": -324.60000000000036,
-              "y": 617
-            },
-            {
-              "x": -324.60000000000036,
-              "y": 617
-            },
-            {
-              "x": 2547.2,
-              "y": 617
-            },
-            {
-              "x": 2547.2,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-settings-default"
         },
         {
           "id": "phone-app-e2-team",
           "from": "phone-app-home-plan-team",
           "action": "account",
-          "to": "phone-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": -348.60000000000036,
-              "y": 645
-            },
-            {
-              "x": -348.60000000000036,
-              "y": 55
-            },
-            {
-              "x": 3467.8,
-              "y": 55
-            },
-            {
-              "x": 3467.8,
-              "y": 166
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-account-default"
         },
         {
           "id": "phone-app-e3-team",
           "from": "phone-app-home-plan-team",
           "action": "refresh",
-          "to": "phone-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": -324.60000000000036,
-              "y": 673
-            },
-            {
-              "x": -324.60000000000036,
-              "y": 673
-            },
-            {
-              "x": 778.3999999999996,
-              "y": 673
-            },
-            {
-              "x": 778.3999999999996,
-              "y": -341
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-loading"
         },
         {
           "id": "phone-app-e26-team",
           "from": "phone-app-settings-default",
           "action": "home",
-          "to": "phone-app-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3257.7999999999997,
-              "y": 222
-            },
-            {
-              "x": 3257.7999999999997,
-              "y": 641
-            },
-            {
-              "x": -1065.6000000000004,
-              "y": 641
-            },
-            {
-              "x": -1065.6000000000004,
-              "y": 617
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-plan-team"
         },
         {
           "id": "phone-app-e27-team",
           "from": "phone-app-settings-default",
           "action": "back",
-          "to": "phone-app-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3281.7999999999997,
-              "y": 278
-            },
-            {
-              "x": 3281.7999999999997,
-              "y": 660
-            },
-            {
-              "x": -1089.6000000000004,
-              "y": 660
-            },
-            {
-              "x": -1089.6000000000004,
-              "y": 617
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-plan-team"
         },
         {
           "id": "phone-app-e28-team",
           "from": "phone-app-account-default",
           "action": "home",
-          "to": "phone-app-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 4188.400000000001,
-              "y": 194
-            },
-            {
-              "x": 4188.400000000001,
-              "y": 573.5
-            },
-            {
-              "x": -1089.6000000000004,
-              "y": 573.5
-            },
-            {
-              "x": -1089.6000000000004,
-              "y": 617
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-plan-team"
         },
         {
           "id": "phone-app-home-default-notification-received-team",
           "from": "phone-app-home-plan-team",
           "action": "notification-received",
-          "to": "phone-app-home-notification",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": -324.60000000000036,
-              "y": 701
-            },
-            {
-              "x": -324.60000000000036,
-              "y": -331
-            },
-            {
-              "x": -138.60000000000036,
-              "y": -331
-            },
-            {
-              "x": -138.60000000000036,
-              "y": -355
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-notification"
         },
         {
           "id": "phone-app-home-notification-notification-cleared-team",
           "from": "phone-app-home-notification",
           "action": "notification-cleared",
-          "to": "phone-app-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 592.3999999999996,
-              "y": -243
-            },
-            {
-              "x": 592.3999999999996,
-              "y": 518
-            },
-            {
-              "x": -1065.6000000000004,
-              "y": 518
-            },
-            {
-              "x": -1065.6000000000004,
-              "y": 617
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-app-home-plan-team"
         },
         {
           "id": "tablet-p-app-e1",
           "from": "tablet-p-app-home-default",
           "action": "settings",
-          "to": "tablet-p-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6495.4,
-              "y": -1495
-            },
-            {
-              "x": 6495.4,
-              "y": -418.5
-            },
-            {
-              "x": 10672.199999999999,
-              "y": -418.5
-            },
-            {
-              "x": 10672.199999999999,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-settings-default"
         },
         {
           "id": "tablet-p-app-e2",
           "from": "tablet-p-app-home-default",
           "action": "account",
-          "to": "tablet-p-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6519.4,
-              "y": -1467
-            },
-            {
-              "x": 6519.4,
-              "y": -452.5
-            },
-            {
-              "x": 11995.799999999997,
-              "y": -452.5
-            },
-            {
-              "x": 11995.799999999997,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-account-default"
         },
         {
           "id": "tablet-p-app-e3",
           "from": "tablet-p-app-home-default",
           "action": "refresh",
-          "to": "tablet-p-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6495.4,
-              "y": -1439
-            },
-            {
-              "x": 6495.4,
-              "y": -1439
-            },
-            {
-              "x": 8025.4000000000015,
-              "y": -1439
-            },
-            {
-              "x": 8025.4000000000015,
-              "y": -13
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-loading"
         },
         {
           "id": "tablet-p-app-e4",
           "from": "tablet-p-app-home-loading",
           "action": "settings",
-          "to": "tablet-p-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 9190.2,
-              "y": -13
-            },
-            {
-              "x": 9190.2,
-              "y": -109
-            },
-            {
-              "x": 10624.199999999999,
-              "y": -109
-            },
-            {
-              "x": 10624.199999999999,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-settings-default"
         },
         {
           "id": "tablet-p-app-e5",
           "from": "tablet-p-app-home-loading",
           "action": "account",
-          "to": "tablet-p-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 9262.2,
-              "y": 15
-            },
-            {
-              "x": 9262.2,
-              "y": 547
-            },
-            {
-              "x": 11995.799999999997,
-              "y": 547
-            },
-            {
-              "x": 11995.799999999997,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-account-default"
         },
         {
           "id": "tablet-p-app-e6",
           "from": "tablet-p-app-home-empty",
           "action": "settings",
-          "to": "tablet-p-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10534.2,
-              "y": 1427
-            },
-            {
-              "x": 10534.2,
-              "y": 706
-            },
-            {
-              "x": 10696.199999999999,
-              "y": 706
-            },
-            {
-              "x": 10696.199999999999,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-settings-default"
         },
         {
           "id": "tablet-p-app-e7",
           "from": "tablet-p-app-home-empty",
           "action": "account",
-          "to": "tablet-p-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10582.2,
-              "y": 1455
-            },
-            {
-              "x": 10582.2,
-              "y": 730
-            },
-            {
-              "x": 11995.799999999997,
-              "y": 730
-            },
-            {
-              "x": 11995.799999999997,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-account-default"
         },
         {
           "id": "tablet-p-app-e8",
           "from": "tablet-p-app-home-empty",
           "action": "refresh",
-          "to": "tablet-p-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10486.2,
-              "y": 1483
-            },
-            {
-              "x": 10486.2,
-              "y": 1244
-            },
-            {
-              "x": 7977.4000000000015,
-              "y": 1244
-            },
-            {
-              "x": 7977.4000000000015,
-              "y": -13
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-loading"
         },
         {
           "id": "tablet-p-app-e9",
           "from": "tablet-p-app-home-error",
           "action": "settings",
-          "to": "tablet-p-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10558.2,
-              "y": 2811
-            },
-            {
-              "x": 10558.2,
-              "y": 634
-            },
-            {
-              "x": 10696.199999999999,
-              "y": 634
-            },
-            {
-              "x": 10696.199999999999,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-settings-default"
         },
         {
           "id": "tablet-p-app-e10",
           "from": "tablet-p-app-home-error",
           "action": "account",
-          "to": "tablet-p-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10582.2,
-              "y": 2839
-            },
-            {
-              "x": 10582.2,
-              "y": 1892.5
-            },
-            {
-              "x": 11995.799999999997,
-              "y": 1892.5
-            },
-            {
-              "x": 11995.799999999997,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-account-default"
         },
         {
           "id": "tablet-p-app-e11",
           "from": "tablet-p-app-home-error",
           "action": "refresh",
-          "to": "tablet-p-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10486.2,
-              "y": 2867
-            },
-            {
-              "x": 10486.2,
-              "y": 2628
-            },
-            {
-              "x": 8049.4000000000015,
-              "y": 2628
-            },
-            {
-              "x": 8049.4000000000015,
-              "y": -13
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-loading"
         },
         {
           "id": "tablet-p-app-e12",
           "from": "tablet-p-app-home-partial",
           "action": "settings",
-          "to": "tablet-p-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10510.2,
-              "y": 4195
-            },
-            {
-              "x": 10510.2,
-              "y": 682
-            },
-            {
-              "x": 10696.199999999999,
-              "y": 682
-            },
-            {
-              "x": 10696.199999999999,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-settings-default"
         },
         {
           "id": "tablet-p-app-e13",
           "from": "tablet-p-app-home-partial",
           "action": "account",
-          "to": "tablet-p-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10486.2,
-              "y": 4223
-            },
-            {
-              "x": 10486.2,
-              "y": 4223
-            },
-            {
-              "x": 11971.799999999997,
-              "y": 4223
-            },
-            {
-              "x": 11971.799999999997,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-account-default"
         },
         {
           "id": "tablet-p-app-e14",
           "from": "tablet-p-app-home-partial",
           "action": "refresh",
-          "to": "tablet-p-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10486.2,
-              "y": 4251
-            },
-            {
-              "x": 10486.2,
-              "y": 4012
-            },
-            {
-              "x": 8001.4000000000015,
-              "y": 4012
-            },
-            {
-              "x": 8001.4000000000015,
-              "y": -13
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-loading"
         },
         {
           "id": "tablet-p-app-e15",
           "from": "tablet-p-app-home-blocked",
           "action": "settings",
-          "to": "tablet-p-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10544.6,
-              "y": 5579
-            },
-            {
-              "x": 10544.6,
-              "y": 3118.5
-            },
-            {
-              "x": 10672.199999999999,
-              "y": 3118.5
-            },
-            {
-              "x": 10672.199999999999,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-settings-default"
         },
         {
           "id": "tablet-p-app-e16",
           "from": "tablet-p-app-home-blocked",
           "action": "account",
-          "to": "tablet-p-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10568.6,
-              "y": 5607
-            },
-            {
-              "x": 10568.6,
-              "y": 3132.5
-            },
-            {
-              "x": 11947.799999999997,
-              "y": 3132.5
-            },
-            {
-              "x": 11947.799999999997,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-account-default"
         },
         {
           "id": "tablet-p-app-e17",
           "from": "tablet-p-app-home-success",
           "action": "settings",
-          "to": "tablet-p-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10486.2,
-              "y": 43
-            },
-            {
-              "x": 10486.2,
-              "y": 43
-            },
-            {
-              "x": 10648.199999999999,
-              "y": 43
-            },
-            {
-              "x": 10648.199999999999,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-settings-default"
         },
         {
           "id": "tablet-p-app-e18",
           "from": "tablet-p-app-home-success",
           "action": "account",
-          "to": "tablet-p-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10486.2,
-              "y": 71
-            },
-            {
-              "x": 10486.2,
-              "y": 71
-            },
-            {
-              "x": 11947.799999999997,
-              "y": 71
-            },
-            {
-              "x": 11947.799999999997,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-account-default"
         },
         {
           "id": "tablet-p-app-e19",
           "from": "tablet-p-app-home-success",
           "action": "refresh",
-          "to": "tablet-p-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10486.2,
-              "y": 99
-            },
-            {
-              "x": 10486.2,
-              "y": -45
-            },
-            {
-              "x": 8049.4000000000015,
-              "y": -45
-            },
-            {
-              "x": 8049.4000000000015,
-              "y": -13
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-loading"
         },
         {
           "id": "tablet-p-app-e20",
           "from": "tablet-p-app-home-loading",
           "action": "activity-success",
-          "to": "tablet-p-app-home-success",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 9166.2,
-              "y": 43
-            },
-            {
-              "x": 9166.2,
-              "y": 43
-            },
-            {
-              "x": 9376.2,
-              "y": 43
-            },
-            {
-              "x": 9376.2,
-              "y": 43
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-success"
         },
         {
           "id": "tablet-p-app-e21",
           "from": "tablet-p-app-home-loading",
           "action": "activity-empty",
-          "to": "tablet-p-app-home-empty",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 9190.2,
-              "y": 71
-            },
-            {
-              "x": 9190.2,
-              "y": 749
-            },
-            {
-              "x": 9352.2,
-              "y": 749
-            },
-            {
-              "x": 9352.2,
-              "y": 1427
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-empty"
         },
         {
           "id": "tablet-p-app-e22",
           "from": "tablet-p-app-home-loading",
           "action": "activity-error",
-          "to": "tablet-p-app-home-error",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 9214.2,
-              "y": 99
-            },
-            {
-              "x": 9214.2,
-              "y": 1455
-            },
-            {
-              "x": 9352.2,
-              "y": 1455
-            },
-            {
-              "x": 9352.2,
-              "y": 2811
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-error"
         },
         {
           "id": "tablet-p-app-e23",
           "from": "tablet-p-app-home-loading",
           "action": "activity-partial",
-          "to": "tablet-p-app-home-partial",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 9166.2,
-              "y": 127
-            },
-            {
-              "x": 9166.2,
-              "y": 2161
-            },
-            {
-              "x": 9328.2,
-              "y": 2161
-            },
-            {
-              "x": 9328.2,
-              "y": 4195
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-partial"
         },
         {
           "id": "tablet-p-app-e24",
           "from": "tablet-p-app-home-loading",
           "action": "activity-blocked",
-          "to": "tablet-p-app-home-blocked",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 9238.2,
-              "y": 155
-            },
-            {
-              "x": 9238.2,
-              "y": 2867
-            },
-            {
-              "x": 9304.2,
-              "y": 2867
-            },
-            {
-              "x": 9304.2,
-              "y": 5579
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-blocked"
         },
         {
           "id": "tablet-p-app-e25",
           "from": "tablet-p-app-settings-default",
           "action": "account",
-          "to": "tablet-p-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 11785.8,
-              "y": 658
-            },
-            {
-              "x": 11785.8,
-              "y": 658
-            },
-            {
-              "x": 11995.799999999997,
-              "y": 658
-            },
-            {
-              "x": 11995.799999999997,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-account-default"
         },
         {
           "id": "tablet-p-app-e26",
           "from": "tablet-p-app-settings-default",
           "action": "home",
-          "to": "tablet-p-app-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 11785.8,
-              "y": 686
-            },
-            {
-              "x": 11785.8,
-              "y": -260.5
-            },
-            {
-              "x": 5327.4,
-              "y": -260.5
-            },
-            {
-              "x": 5327.4,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-default"
         },
         {
           "id": "tablet-p-app-e27",
           "from": "tablet-p-app-settings-default",
           "action": "back",
-          "to": "tablet-p-app-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 11809.8,
-              "y": 742
-            },
-            {
-              "x": 11809.8,
-              "y": -1606
-            },
-            {
-              "x": 5327.4,
-              "y": -1606
-            },
-            {
-              "x": 5327.4,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-default"
         },
         {
           "id": "tablet-p-app-e28",
           "from": "tablet-p-app-account-default",
           "action": "home",
-          "to": "tablet-p-app-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 13143.399999999998,
-              "y": 658
-            },
-            {
-              "x": 13143.399999999998,
-              "y": -274.5
-            },
-            {
-              "x": 5279.4,
-              "y": -274.5
-            },
-            {
-              "x": 5279.4,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-default"
         },
         {
           "id": "tablet-p-app-e29",
           "from": "tablet-p-app-account-default",
           "action": "back",
-          "to": "tablet-p-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 13119.399999999998,
-              "y": 714
-            },
-            {
-              "x": 13119.399999999998,
-              "y": 518
-            },
-            {
-              "x": 10696.199999999999,
-              "y": 518
-            },
-            {
-              "x": 10696.199999999999,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-settings-default"
         },
         {
           "id": "tablet-p-app-e30",
           "from": "tablet-p-app-account-default",
           "action": "open-reset",
-          "to": "tablet-p-app-account-confirm-reset",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 13119.399999999998,
-              "y": 742
-            },
-            {
-              "x": 13119.399999999998,
-              "y": 742
-            },
-            {
-              "x": 13329.4,
-              "y": 742
-            },
-            {
-              "x": 13329.4,
-              "y": 742
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-account-confirm-reset"
         },
         {
           "id": "tablet-p-app-e31",
           "from": "tablet-p-app-account-confirm-reset",
           "action": "cancel-reset",
-          "to": "tablet-p-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14415.4,
-              "y": 742
-            },
-            {
-              "x": 14415.4,
-              "y": 547
-            },
-            {
-              "x": 11971.799999999997,
-              "y": 547
-            },
-            {
-              "x": 11971.799999999997,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-account-default"
         },
         {
           "id": "tablet-p-app-e32",
           "from": "tablet-p-app-account-confirm-reset",
           "action": "confirm-reset",
-          "to": "tablet-p-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14439.4,
-              "y": 770
-            },
-            {
-              "x": 14439.4,
-              "y": 650
-            },
-            {
-              "x": 11995.799999999997,
-              "y": 650
-            },
-            {
-              "x": 11995.799999999997,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-account-default"
         },
         {
           "id": "tablet-p-app-home-notification-settings",
           "from": "tablet-p-app-home-notification",
           "action": "settings",
-          "to": "tablet-p-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7839.399999999999,
-              "y": -27
-            },
-            {
-              "x": 7839.399999999999,
-              "y": -147
-            },
-            {
-              "x": 10696.199999999999,
-              "y": -147
-            },
-            {
-              "x": 10696.199999999999,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-settings-default"
         },
         {
           "id": "tablet-p-app-home-notification-account",
           "from": "tablet-p-app-home-notification",
           "action": "account",
-          "to": "tablet-p-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7911.399999999999,
-              "y": 1
-            },
-            {
-              "x": 7911.399999999999,
-              "y": -167
-            },
-            {
-              "x": 11923.799999999997,
-              "y": -167
-            },
-            {
-              "x": 11923.799999999997,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-account-default"
         },
         {
           "id": "tablet-p-app-home-notification-refresh",
           "from": "tablet-p-app-home-notification",
           "action": "refresh",
-          "to": "tablet-p-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7839.399999999999,
-              "y": 29
-            },
-            {
-              "x": 7839.399999999999,
-              "y": 8
-            },
-            {
-              "x": 8049.4000000000015,
-              "y": 8
-            },
-            {
-              "x": 8049.4000000000015,
-              "y": -13
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-loading"
         },
         {
           "id": "tablet-p-app-home-default-notification-received",
           "from": "tablet-p-app-home-default",
           "action": "notification-received",
-          "to": "tablet-p-app-home-notification",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6543.4,
-              "y": -1411
-            },
-            {
-              "x": 6543.4,
-              "y": -719
-            },
-            {
-              "x": 6681.399999999999,
-              "y": -719
-            },
-            {
-              "x": 6681.399999999999,
-              "y": -27
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-notification"
         },
         {
           "id": "tablet-p-app-home-notification-notification-cleared",
           "from": "tablet-p-app-home-notification",
           "action": "notification-cleared",
-          "to": "tablet-p-app-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7863.399999999999,
-              "y": 57
-            },
-            {
-              "x": 7863.399999999999,
-              "y": -294
-            },
-            {
-              "x": 5303.4,
-              "y": -294
-            },
-            {
-              "x": 5303.4,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-default"
         },
         {
           "id": "tablet-p-app-e1-pro",
           "from": "tablet-p-app-home-plan-pro",
           "action": "settings",
-          "to": "tablet-p-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6471.4,
-              "y": -111
-            },
-            {
-              "x": 6471.4,
-              "y": -183
-            },
-            {
-              "x": 10600.199999999999,
-              "y": -183
-            },
-            {
-              "x": 10600.199999999999,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-settings-default"
         },
         {
           "id": "tablet-p-app-e2-pro",
           "from": "tablet-p-app-home-plan-pro",
           "action": "account",
-          "to": "tablet-p-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6519.4,
-              "y": -83
-            },
-            {
-              "x": 6519.4,
-              "y": -203
-            },
-            {
-              "x": 11971.799999999997,
-              "y": -203
-            },
-            {
-              "x": 11971.799999999997,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-account-default"
         },
         {
           "id": "tablet-p-app-e3-pro",
           "from": "tablet-p-app-home-plan-pro",
           "action": "refresh",
-          "to": "tablet-p-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6495.4,
-              "y": -55
-            },
-            {
-              "x": 6495.4,
-              "y": -130
-            },
-            {
-              "x": 8049.4000000000015,
-              "y": -130
-            },
-            {
-              "x": 8049.4000000000015,
-              "y": -13
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-loading"
         },
         {
           "id": "tablet-p-app-e26-pro",
           "from": "tablet-p-app-settings-default",
           "action": "home",
-          "to": "tablet-p-app-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 11833.8,
-              "y": 714
-            },
-            {
-              "x": 11833.8,
-              "y": -87
-            },
-            {
-              "x": 5327.4,
-              "y": -87
-            },
-            {
-              "x": 5327.4,
-              "y": -111
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-plan-pro"
         },
         {
           "id": "tablet-p-app-e27-pro",
           "from": "tablet-p-app-settings-default",
           "action": "back",
-          "to": "tablet-p-app-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 11857.8,
-              "y": 770
-            },
-            {
-              "x": 11857.8,
-              "y": -68
-            },
-            {
-              "x": 5303.4,
-              "y": -68
-            },
-            {
-              "x": 5303.4,
-              "y": -111
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-plan-pro"
         },
         {
           "id": "tablet-p-app-e28-pro",
           "from": "tablet-p-app-account-default",
           "action": "home",
-          "to": "tablet-p-app-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 13167.399999999998,
-              "y": 686
-            },
-            {
-              "x": 13167.399999999998,
-              "y": 143.5
-            },
-            {
-              "x": 5327.4,
-              "y": 143.5
-            },
-            {
-              "x": 5327.4,
-              "y": -111
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-plan-pro"
         },
         {
           "id": "tablet-p-app-home-default-notification-received-pro",
           "from": "tablet-p-app-home-plan-pro",
           "action": "notification-received",
-          "to": "tablet-p-app-home-notification",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6471.4,
-              "y": -27
-            },
-            {
-              "x": 6471.4,
-              "y": -27
-            },
-            {
-              "x": 6681.399999999999,
-              "y": -27
-            },
-            {
-              "x": 6681.399999999999,
-              "y": -27
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-notification"
         },
         {
           "id": "tablet-p-app-home-notification-notification-cleared-pro",
           "from": "tablet-p-app-home-notification",
           "action": "notification-cleared",
-          "to": "tablet-p-app-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7887.399999999999,
-              "y": 85
-            },
-            {
-              "x": 7887.399999999999,
-              "y": -222
-            },
-            {
-              "x": 5327.4,
-              "y": -222
-            },
-            {
-              "x": 5327.4,
-              "y": -111
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-plan-pro"
         },
         {
           "id": "tablet-p-app-e1-team",
           "from": "tablet-p-app-home-plan-team",
           "action": "settings",
-          "to": "tablet-p-app-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6495.4,
-              "y": 1273
-            },
-            {
-              "x": 6495.4,
-              "y": 1273
-            },
-            {
-              "x": 10696.199999999999,
-              "y": 1273
-            },
-            {
-              "x": 10696.199999999999,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-settings-default"
         },
         {
           "id": "tablet-p-app-e2-team",
           "from": "tablet-p-app-home-plan-team",
           "action": "account",
-          "to": "tablet-p-app-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6471.4,
-              "y": 1301
-            },
-            {
-              "x": 6471.4,
-              "y": 1229
-            },
-            {
-              "x": 11923.799999999997,
-              "y": 1229
-            },
-            {
-              "x": 11923.799999999997,
-              "y": 658
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-account-default"
         },
         {
           "id": "tablet-p-app-e3-team",
           "from": "tablet-p-app-home-plan-team",
           "action": "refresh",
-          "to": "tablet-p-app-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6495.4,
-              "y": 1329
-            },
-            {
-              "x": 6495.4,
-              "y": 1329
-            },
-            {
-              "x": 8025.4000000000015,
-              "y": 1329
-            },
-            {
-              "x": 8025.4000000000015,
-              "y": -13
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-loading"
         },
         {
           "id": "tablet-p-app-e26-team",
           "from": "tablet-p-app-settings-default",
           "action": "home",
-          "to": "tablet-p-app-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 11785.8,
-              "y": 714
-            },
-            {
-              "x": 11785.8,
-              "y": 1297
-            },
-            {
-              "x": 5327.4,
-              "y": 1297
-            },
-            {
-              "x": 5327.4,
-              "y": 1273
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-plan-team"
         },
         {
           "id": "tablet-p-app-e27-team",
           "from": "tablet-p-app-settings-default",
           "action": "back",
-          "to": "tablet-p-app-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 11809.8,
-              "y": 770
-            },
-            {
-              "x": 11809.8,
-              "y": 1316
-            },
-            {
-              "x": 5303.4,
-              "y": 1316
-            },
-            {
-              "x": 5303.4,
-              "y": 1273
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-plan-team"
         },
         {
           "id": "tablet-p-app-e28-team",
           "from": "tablet-p-app-account-default",
           "action": "home",
-          "to": "tablet-p-app-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 13143.399999999998,
-              "y": 686
-            },
-            {
-              "x": 13143.399999999998,
-              "y": 1859
-            },
-            {
-              "x": 5327.4,
-              "y": 1859
-            },
-            {
-              "x": 5327.4,
-              "y": 1273
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-plan-team"
         },
         {
           "id": "tablet-p-app-home-default-notification-received-team",
           "from": "tablet-p-app-home-plan-team",
           "action": "notification-received",
-          "to": "tablet-p-app-home-notification",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6495.4,
-              "y": 1357
-            },
-            {
-              "x": 6495.4,
-              "y": -3
-            },
-            {
-              "x": 6681.399999999999,
-              "y": -3
-            },
-            {
-              "x": 6681.399999999999,
-              "y": -27
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-notification"
         },
         {
           "id": "tablet-p-app-home-notification-notification-cleared-team",
           "from": "tablet-p-app-home-notification",
           "action": "notification-cleared",
-          "to": "tablet-p-app-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7839.399999999999,
-              "y": 85
-            },
-            {
-              "x": 7839.399999999999,
-              "y": 1174
-            },
-            {
-              "x": 5327.4,
-              "y": 1174
-            },
-            {
-              "x": 5327.4,
-              "y": 1273
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-app-home-plan-team"
         }
       ],
       "flows": [
@@ -3802,6 +1682,88 @@
             "tablet-p-app-home-default-notification-received-team",
             "tablet-p-app-home-notification-notification-cleared-team"
           ]
+        },
+        {
+          "id": "fieldnotes-app-phone-refresh",
+          "name": "Refresh activity · iPhone",
+          "start": "phone-app-home-default",
+          "edges": [
+            "phone-app-e3",
+            "phone-app-e20",
+            "phone-app-e19",
+            "phone-app-e21",
+            "phone-app-e8",
+            "phone-app-e22",
+            "phone-app-e11",
+            "phone-app-e23",
+            "phone-app-e14",
+            "phone-app-e24"
+          ]
+        },
+        {
+          "id": "fieldnotes-app-phone-reset",
+          "name": "Reset account · iPhone",
+          "start": "phone-app-home-default",
+          "edges": [
+            "phone-app-e1",
+            "phone-app-e25",
+            "phone-app-e30",
+            "phone-app-e31",
+            "phone-app-e32",
+            "phone-app-e29",
+            "phone-app-e26",
+            "phone-app-e28"
+          ]
+        },
+        {
+          "id": "fieldnotes-app-phone-notifications",
+          "name": "Notification lifecycle · iPhone",
+          "start": "phone-app-home-default",
+          "edges": [
+            "phone-app-home-default-notification-received",
+            "phone-app-home-notification-notification-cleared"
+          ]
+        },
+        {
+          "id": "fieldnotes-app-tablet-p-refresh",
+          "name": "Refresh activity · iPad",
+          "start": "tablet-p-app-home-default",
+          "edges": [
+            "tablet-p-app-e3",
+            "tablet-p-app-e20",
+            "tablet-p-app-e19",
+            "tablet-p-app-e21",
+            "tablet-p-app-e8",
+            "tablet-p-app-e22",
+            "tablet-p-app-e11",
+            "tablet-p-app-e23",
+            "tablet-p-app-e14",
+            "tablet-p-app-e24"
+          ]
+        },
+        {
+          "id": "fieldnotes-app-tablet-p-reset",
+          "name": "Reset account · iPad",
+          "start": "tablet-p-app-home-default",
+          "edges": [
+            "tablet-p-app-e1",
+            "tablet-p-app-e25",
+            "tablet-p-app-e30",
+            "tablet-p-app-e31",
+            "tablet-p-app-e32",
+            "tablet-p-app-e29",
+            "tablet-p-app-e26",
+            "tablet-p-app-e28"
+          ]
+        },
+        {
+          "id": "fieldnotes-app-tablet-p-notifications",
+          "name": "Notification lifecycle · iPad",
+          "start": "tablet-p-app-home-default",
+          "edges": [
+            "tablet-p-app-home-default-notification-received",
+            "tablet-p-app-home-notification-notification-cleared"
+          ]
         }
       ],
       "annotations": [
@@ -3972,17 +1934,17 @@
           "id": "phone-site-home-default",
           "screen": "site-home",
           "device": "phone",
-          "x": 2822.7999999999997,
-          "y": -1540,
-          "height": 1855,
+          "x": 1122,
+          "y": 0,
+          "height": 2008,
           "state": "default"
         },
         {
           "id": "phone-site-settings-default",
           "screen": "site-settings",
           "device": "phone",
-          "x": 6483.6,
-          "y": 1754.5,
+          "x": 1813,
+          "y": 0,
           "height": 854,
           "state": "default"
         },
@@ -3990,24 +1952,24 @@
           "id": "phone-site-account-default",
           "screen": "site-account",
           "device": "phone",
-          "x": 7356.200000000001,
-          "y": 1754.5,
+          "x": 2504,
+          "y": 0,
           "state": "default"
         },
         {
           "id": "phone-site-account-confirm-reset",
           "screen": "site-account",
           "device": "phone",
-          "x": 8262.800000000001,
-          "y": 1810.5,
+          "x": 2504,
+          "y": 1048,
           "state": "confirm-reset"
         },
         {
           "id": "phone-site-home-loading",
           "screen": "site-home",
           "device": "phone",
-          "x": 4690.799999999999,
-          "y": 703,
+          "x": 561,
+          "y": 0,
           "height": 1733,
           "state": "loading"
         },
@@ -4015,53 +1977,53 @@
           "id": "phone-site-home-empty",
           "screen": "site-home",
           "device": "phone",
-          "x": 5590.599999999999,
-          "y": 3032,
-          "height": 1589,
+          "x": 561,
+          "y": 2204,
+          "height": 1788,
           "state": "empty"
         },
         {
           "id": "phone-site-home-error",
           "screen": "site-home",
           "device": "phone",
-          "x": 5590.6,
-          "y": 4911,
-          "height": 1589,
+          "x": 1122,
+          "y": 2204,
+          "height": 1788,
           "state": "error"
         },
         {
           "id": "phone-site-home-partial",
           "screen": "site-home",
           "device": "phone",
-          "x": 5590.6,
-          "y": 6790,
-          "height": 1744,
+          "x": 0,
+          "y": 4594,
+          "height": 1941,
           "state": "partial"
         },
         {
           "id": "phone-site-home-blocked",
           "screen": "site-home",
           "device": "phone",
-          "x": 5590.6,
-          "y": 8823,
-          "height": 1589,
+          "x": 561,
+          "y": 4594,
+          "height": 1785,
           "state": "blocked"
         },
         {
           "id": "phone-site-home-success",
           "screen": "site-home",
           "device": "phone",
-          "x": 5590.6,
-          "y": 759,
-          "height": 1983,
+          "x": 0,
+          "y": 2204,
+          "height": 2194,
           "state": "success"
         },
         {
           "id": "phone-site-home-notification",
           "screen": "site-home",
           "device": "phone",
-          "x": 3749.7999999999997,
-          "y": 689,
+          "x": 0,
+          "y": 0,
           "height": 1855,
           "state": "notification"
         },
@@ -4069,26 +2031,26 @@
           "id": "phone-site-home-plan-pro",
           "screen": "site-home",
           "device": "phone",
-          "x": 2822.7999999999997,
-          "y": 605,
-          "height": 1855,
+          "x": 1122,
+          "y": 4594,
+          "height": 2008,
           "state": "plan-pro"
         },
         {
           "id": "phone-site-home-plan-team",
           "screen": "site-home",
           "device": "phone",
-          "x": 2822.7999999999997,
-          "y": 2750,
-          "height": 1855,
+          "x": 0,
+          "y": 6798,
+          "height": 2034,
           "state": "plan-team"
         },
         {
           "id": "tablet-p-site-home-default",
           "screen": "site-home",
           "device": "tablet-p",
-          "x": 9215.800000000001,
-          "y": -1540,
+          "x": 1976,
+          "y": 9388,
           "height": 1675,
           "state": "default"
         },
@@ -4096,32 +2058,32 @@
           "id": "tablet-p-site-settings-default",
           "screen": "site-settings",
           "device": "tablet-p",
-          "x": 14584.600000000002,
-          "y": 1355.5,
+          "x": 3094,
+          "y": 9388,
           "state": "default"
         },
         {
           "id": "tablet-p-site-account-default",
           "screen": "site-account",
           "device": "tablet-p",
-          "x": 15884.2,
-          "y": 1355.5,
+          "x": 4212,
+          "y": 9388,
           "state": "default"
         },
         {
           "id": "tablet-p-site-account-confirm-reset",
           "screen": "site-account",
           "device": "tablet-p",
-          "x": 17217.800000000003,
-          "y": 1439.5,
+          "x": 4212,
+          "y": 10764,
           "state": "confirm-reset"
         },
         {
           "id": "tablet-p-site-home-loading",
           "screen": "site-home",
           "device": "tablet-p",
-          "x": 11937.800000000003,
-          "y": 437,
+          "x": 988,
+          "y": 9388,
           "height": 1514,
           "state": "loading"
         },
@@ -4129,8 +2091,8 @@
           "id": "tablet-p-site-home-empty",
           "screen": "site-home",
           "device": "tablet-p",
-          "x": 13264.6,
-          "y": 2372,
+          "x": 988,
+          "y": 11259,
           "height": 1370,
           "state": "empty"
         },
@@ -4138,8 +2100,8 @@
           "id": "tablet-p-site-home-error",
           "screen": "site-home",
           "device": "tablet-p",
-          "x": 13264.600000000002,
-          "y": 3946,
+          "x": 1976,
+          "y": 11259,
           "height": 1370,
           "state": "error"
         },
@@ -4147,8 +2109,8 @@
           "id": "tablet-p-site-home-partial",
           "screen": "site-home",
           "device": "tablet-p",
-          "x": 13264.600000000002,
-          "y": 5520,
+          "x": 0,
+          "y": 13130,
           "height": 1675,
           "state": "partial"
         },
@@ -4156,8 +2118,8 @@
           "id": "tablet-p-site-home-blocked",
           "screen": "site-home",
           "device": "tablet-p",
-          "x": 13264.600000000002,
-          "y": 7399,
+          "x": 988,
+          "y": 13130,
           "height": 1370,
           "state": "blocked"
         },
@@ -4165,8 +2127,8 @@
           "id": "tablet-p-site-home-success",
           "screen": "site-home",
           "device": "tablet-p",
-          "x": 13264.600000000002,
-          "y": 493,
+          "x": 0,
+          "y": 11259,
           "height": 1675,
           "state": "success"
         },
@@ -4174,8 +2136,8 @@
           "id": "tablet-p-site-home-notification",
           "screen": "site-home",
           "device": "tablet-p",
-          "x": 10569.800000000001,
-          "y": 423,
+          "x": 0,
+          "y": 9388,
           "height": 1675,
           "state": "notification"
         },
@@ -4183,8 +2145,8 @@
           "id": "tablet-p-site-home-plan-pro",
           "screen": "site-home",
           "device": "tablet-p",
-          "x": 9215.800000000001,
-          "y": 339,
+          "x": 1976,
+          "y": 13130,
           "height": 1675,
           "state": "plan-pro"
         },
@@ -4192,8 +2154,8 @@
           "id": "tablet-p-site-home-plan-team",
           "screen": "site-home",
           "device": "tablet-p",
-          "x": 9215.800000000001,
-          "y": 2218,
+          "x": 0,
+          "y": 15001,
           "height": 1675,
           "state": "plan-team"
         }
@@ -4203,2809 +2165,649 @@
           "id": "phone-site-e1",
           "from": "phone-site-home-default",
           "action": "settings",
-          "to": "phone-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3436.7999999999997,
-              "y": -1495
-            },
-            {
-              "x": 3436.7999999999997,
-              "y": 152.25
-            },
-            {
-              "x": 6332.6,
-              "y": 152.25
-            },
-            {
-              "x": 6332.6,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-settings-default"
         },
         {
           "id": "phone-site-e2",
           "from": "phone-site-home-default",
           "action": "account",
-          "to": "phone-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3460.7999999999997,
-              "y": -1467
-            },
-            {
-              "x": 3460.7999999999997,
-              "y": 118.25
-            },
-            {
-              "x": 7229.200000000001,
-              "y": 118.25
-            },
-            {
-              "x": 7229.200000000001,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-account-default"
         },
         {
           "id": "phone-site-e3",
           "from": "phone-site-home-default",
           "action": "refresh",
-          "to": "phone-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3508.7999999999997,
-              "y": -1439
-            },
-            {
-              "x": 3508.7999999999997,
-              "y": -369.5
-            },
-            {
-              "x": 4539.799999999999,
-              "y": -369.5
-            },
-            {
-              "x": 4539.799999999999,
-              "y": 748
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-loading"
         },
         {
           "id": "phone-site-e4",
           "from": "phone-site-home-loading",
           "action": "settings",
-          "to": "phone-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 5277.599999999999,
-              "y": 748
-            },
-            {
-              "x": 5277.599999999999,
-              "y": 652
-            },
-            {
-              "x": 6308.6,
-              "y": 652
-            },
-            {
-              "x": 6308.6,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-settings-default"
         },
         {
           "id": "phone-site-e5",
           "from": "phone-site-home-loading",
           "action": "account",
-          "to": "phone-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 5373.599999999999,
-              "y": 776
-            },
-            {
-              "x": 5373.599999999999,
-              "y": 1871.5
-            },
-            {
-              "x": 7229.200000000001,
-              "y": 1871.5
-            },
-            {
-              "x": 7229.200000000001,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-account-default"
         },
         {
           "id": "phone-site-e6",
           "from": "phone-site-home-empty",
           "action": "settings",
-          "to": "phone-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6146.599999999999,
-              "y": 3077
-            },
-            {
-              "x": 6146.599999999999,
-              "y": 3077
-            },
-            {
-              "x": 6308.6,
-              "y": 3077
-            },
-            {
-              "x": 6308.6,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-settings-default"
         },
         {
           "id": "phone-site-e7",
           "from": "phone-site-home-empty",
           "action": "account",
-          "to": "phone-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6146.599999999999,
-              "y": 3105
-            },
-            {
-              "x": 6146.599999999999,
-              "y": 3105
-            },
-            {
-              "x": 7181.200000000001,
-              "y": 3105
-            },
-            {
-              "x": 7181.200000000001,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-account-default"
         },
         {
           "id": "phone-site-e8",
           "from": "phone-site-home-empty",
           "action": "refresh",
-          "to": "phone-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6146.599999999999,
-              "y": 3133
-            },
-            {
-              "x": 6146.599999999999,
-              "y": 2965
-            },
-            {
-              "x": 4563.799999999999,
-              "y": 2965
-            },
-            {
-              "x": 4563.799999999999,
-              "y": 748
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-loading"
         },
         {
           "id": "phone-site-e9",
           "from": "phone-site-home-error",
           "action": "settings",
-          "to": "phone-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6218.6,
-              "y": 4956
-            },
-            {
-              "x": 6218.6,
-              "y": 1775.5
-            },
-            {
-              "x": 6356.6,
-              "y": 1775.5
-            },
-            {
-              "x": 6356.6,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-settings-default"
         },
         {
           "id": "phone-site-e10",
           "from": "phone-site-home-error",
           "action": "account",
-          "to": "phone-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6170.6,
-              "y": 4984
-            },
-            {
-              "x": 6170.6,
-              "y": 4984
-            },
-            {
-              "x": 7205.200000000001,
-              "y": 4984
-            },
-            {
-              "x": 7205.200000000001,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-account-default"
         },
         {
           "id": "phone-site-e11",
           "from": "phone-site-home-error",
           "action": "refresh",
-          "to": "phone-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6170.6,
-              "y": 5012
-            },
-            {
-              "x": 6170.6,
-              "y": 2952
-            },
-            {
-              "x": 4515.799999999999,
-              "y": 2952
-            },
-            {
-              "x": 4515.799999999999,
-              "y": 748
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-loading"
         },
         {
           "id": "phone-site-e12",
           "from": "phone-site-home-partial",
           "action": "settings",
-          "to": "phone-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6194.6,
-              "y": 6835
-            },
-            {
-              "x": 6194.6,
-              "y": 4317.25
-            },
-            {
-              "x": 6332.6,
-              "y": 4317.25
-            },
-            {
-              "x": 6332.6,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-settings-default"
         },
         {
           "id": "phone-site-e13",
           "from": "phone-site-home-partial",
           "action": "account",
-          "to": "phone-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6266.6,
-              "y": 6863
-            },
-            {
-              "x": 6266.6,
-              "y": 4331.25
-            },
-            {
-              "x": 7229.200000000001,
-              "y": 4331.25
-            },
-            {
-              "x": 7229.200000000001,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-account-default"
         },
         {
           "id": "phone-site-e14",
           "from": "phone-site-home-partial",
           "action": "refresh",
-          "to": "phone-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6146.6,
-              "y": 6891
-            },
-            {
-              "x": 6146.6,
-              "y": 6652
-            },
-            {
-              "x": 4491.799999999999,
-              "y": 6652
-            },
-            {
-              "x": 4491.799999999999,
-              "y": 748
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-loading"
         },
         {
           "id": "phone-site-e15",
           "from": "phone-site-home-blocked",
           "action": "settings",
-          "to": "phone-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6253,
-              "y": 8868
-            },
-            {
-              "x": 6253,
-              "y": 1847.5
-            },
-            {
-              "x": 6356.6,
-              "y": 1847.5
-            },
-            {
-              "x": 6356.6,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-settings-default"
         },
         {
           "id": "phone-site-e16",
           "from": "phone-site-home-blocked",
           "action": "account",
-          "to": "phone-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6157,
-              "y": 8896
-            },
-            {
-              "x": 6157,
-              "y": 1688.5
-            },
-            {
-              "x": 7229.200000000001,
-              "y": 1688.5
-            },
-            {
-              "x": 7229.200000000001,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-account-default"
         },
         {
           "id": "phone-site-e17",
           "from": "phone-site-home-success",
           "action": "settings",
-          "to": "phone-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6170.6,
-              "y": 804
-            },
-            {
-              "x": 6170.6,
-              "y": 1823.5
-            },
-            {
-              "x": 6356.6,
-              "y": 1823.5
-            },
-            {
-              "x": 6356.6,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-settings-default"
         },
         {
           "id": "phone-site-e18",
           "from": "phone-site-home-success",
           "action": "account",
-          "to": "phone-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6146.6,
-              "y": 832
-            },
-            {
-              "x": 6146.6,
-              "y": 832
-            },
-            {
-              "x": 7181.200000000001,
-              "y": 832
-            },
-            {
-              "x": 7181.200000000001,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-account-default"
         },
         {
           "id": "phone-site-e19",
           "from": "phone-site-home-success",
           "action": "refresh",
-          "to": "phone-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 6146.6,
-              "y": 860
-            },
-            {
-              "x": 6146.6,
-              "y": 708
-            },
-            {
-              "x": 4563.799999999999,
-              "y": 708
-            },
-            {
-              "x": 4563.799999999999,
-              "y": 748
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-loading"
         },
         {
           "id": "phone-site-e20",
           "from": "phone-site-home-loading",
           "action": "activity-success",
-          "to": "phone-site-home-success",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 5253.599999999999,
-              "y": 804
-            },
-            {
-              "x": 5253.599999999999,
-              "y": 804
-            },
-            {
-              "x": 5463.6,
-              "y": 804
-            },
-            {
-              "x": 5463.6,
-              "y": 804
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-success"
         },
         {
           "id": "phone-site-e21",
           "from": "phone-site-home-loading",
           "action": "activity-empty",
-          "to": "phone-site-home-empty",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 5277.599999999999,
-              "y": 832
-            },
-            {
-              "x": 5277.599999999999,
-              "y": 1954.5
-            },
-            {
-              "x": 5439.599999999999,
-              "y": 1954.5
-            },
-            {
-              "x": 5439.599999999999,
-              "y": 3077
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-empty"
         },
         {
           "id": "phone-site-e22",
           "from": "phone-site-home-loading",
           "action": "activity-error",
-          "to": "phone-site-home-error",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 5301.599999999999,
-              "y": 860
-            },
-            {
-              "x": 5301.599999999999,
-              "y": 2908
-            },
-            {
-              "x": 5415.6,
-              "y": 2908
-            },
-            {
-              "x": 5415.6,
-              "y": 4956
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-error"
         },
         {
           "id": "phone-site-e23",
           "from": "phone-site-home-loading",
           "action": "activity-partial",
-          "to": "phone-site-home-partial",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 5325.599999999999,
-              "y": 888
-            },
-            {
-              "x": 5325.599999999999,
-              "y": 3861.5
-            },
-            {
-              "x": 5391.6,
-              "y": 3861.5
-            },
-            {
-              "x": 5391.6,
-              "y": 6835
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-partial"
         },
         {
           "id": "phone-site-e24",
           "from": "phone-site-home-loading",
           "action": "activity-blocked",
-          "to": "phone-site-home-blocked",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 5349.599999999999,
-              "y": 916
-            },
-            {
-              "x": 5349.599999999999,
-              "y": 4892
-            },
-            {
-              "x": 5367.6,
-              "y": 4892
-            },
-            {
-              "x": 5367.6,
-              "y": 8868
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-blocked"
         },
         {
           "id": "phone-site-e25",
           "from": "phone-site-settings-default",
           "action": "account",
-          "to": "phone-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7019.200000000001,
-              "y": 1799.5
-            },
-            {
-              "x": 7019.200000000001,
-              "y": 1799.5
-            },
-            {
-              "x": 7229.200000000001,
-              "y": 1799.5
-            },
-            {
-              "x": 7229.200000000001,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-account-default"
         },
         {
           "id": "phone-site-e26",
           "from": "phone-site-settings-default",
           "action": "home",
-          "to": "phone-site-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7019.200000000001,
-              "y": 1827.5
-            },
-            {
-              "x": 7019.200000000001,
-              "y": -1606
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": -1606
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-default"
         },
         {
           "id": "phone-site-e27",
           "from": "phone-site-settings-default",
           "action": "back",
-          "to": "phone-site-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7067.200000000001,
-              "y": 1855.5
-            },
-            {
-              "x": 7067.200000000001,
-              "y": -1423
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": -1423
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-default"
         },
         {
           "id": "phone-site-e28",
           "from": "phone-site-account-default",
           "action": "home",
-          "to": "phone-site-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7949.800000000001,
-              "y": 1799.5
-            },
-            {
-              "x": 7949.800000000001,
-              "y": -1519
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": -1519
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-default"
         },
         {
           "id": "phone-site-e29",
           "from": "phone-site-account-default",
           "action": "back",
-          "to": "phone-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7925.800000000001,
-              "y": 1827.5
-            },
-            {
-              "x": 7925.800000000001,
-              "y": 1669.5
-            },
-            {
-              "x": 6356.6,
-              "y": 1669.5
-            },
-            {
-              "x": 6356.6,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-settings-default"
         },
         {
           "id": "phone-site-e30",
           "from": "phone-site-account-default",
           "action": "open-reset",
-          "to": "phone-site-account-confirm-reset",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7925.800000000001,
-              "y": 1855.5
-            },
-            {
-              "x": 7925.800000000001,
-              "y": 1855.5
-            },
-            {
-              "x": 8135.800000000001,
-              "y": 1855.5
-            },
-            {
-              "x": 8135.800000000001,
-              "y": 1855.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-account-confirm-reset"
         },
         {
           "id": "phone-site-e31",
           "from": "phone-site-account-confirm-reset",
           "action": "cancel-reset",
-          "to": "phone-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 8794.800000000001,
-              "y": 1855.5
-            },
-            {
-              "x": 8794.800000000001,
-              "y": 1688.5
-            },
-            {
-              "x": 7205.200000000001,
-              "y": 1688.5
-            },
-            {
-              "x": 7205.200000000001,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-account-default"
         },
         {
           "id": "phone-site-e32",
           "from": "phone-site-account-confirm-reset",
           "action": "confirm-reset",
-          "to": "phone-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 8794.800000000001,
-              "y": 1883.5
-            },
-            {
-              "x": 8794.800000000001,
-              "y": 1871.5
-            },
-            {
-              "x": 7229.200000000001,
-              "y": 1871.5
-            },
-            {
-              "x": 7229.200000000001,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-account-default"
         },
         {
           "id": "phone-site-e33",
           "from": "phone-site-account-default",
           "action": "settings",
-          "to": "phone-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7925.800000000001,
-              "y": 1883.5
-            },
-            {
-              "x": 7925.800000000001,
-              "y": 1889.5
-            },
-            {
-              "x": 6356.6,
-              "y": 1889.5
-            },
-            {
-              "x": 6356.6,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-settings-default"
         },
         {
           "id": "phone-site-home-notification-settings",
           "from": "phone-site-home-notification",
           "action": "settings",
-          "to": "phone-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 4401.799999999999,
-              "y": 734
-            },
-            {
-              "x": 4401.799999999999,
-              "y": 614
-            },
-            {
-              "x": 6284.6,
-              "y": 614
-            },
-            {
-              "x": 6284.6,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-settings-default"
         },
         {
           "id": "phone-site-home-notification-account",
           "from": "phone-site-home-notification",
           "action": "account",
-          "to": "phone-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 4425.799999999999,
-              "y": 762
-            },
-            {
-              "x": 4425.799999999999,
-              "y": 594
-            },
-            {
-              "x": 7157.200000000001,
-              "y": 594
-            },
-            {
-              "x": 7157.200000000001,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-account-default"
         },
         {
           "id": "phone-site-home-notification-refresh",
           "from": "phone-site-home-notification",
           "action": "refresh",
-          "to": "phone-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 4353.799999999999,
-              "y": 790
-            },
-            {
-              "x": 4353.799999999999,
-              "y": 769
-            },
-            {
-              "x": 4563.799999999999,
-              "y": 769
-            },
-            {
-              "x": 4563.799999999999,
-              "y": 748
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-loading"
         },
         {
           "id": "phone-site-home-default-notification-received",
           "from": "phone-site-home-default",
           "action": "notification-received",
-          "to": "phone-site-home-notification",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3484.7999999999997,
-              "y": -1411
-            },
-            {
-              "x": 3484.7999999999997,
-              "y": -338.5
-            },
-            {
-              "x": 3622.7999999999997,
-              "y": -338.5
-            },
-            {
-              "x": 3622.7999999999997,
-              "y": 734
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-notification"
         },
         {
           "id": "phone-site-home-notification-notification-cleared",
           "from": "phone-site-home-notification",
           "action": "notification-cleared",
-          "to": "phone-site-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 4377.799999999999,
-              "y": 818
-            },
-            {
-              "x": 4377.799999999999,
-              "y": 467
-            },
-            {
-              "x": 2671.7999999999997,
-              "y": 467
-            },
-            {
-              "x": 2671.7999999999997,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-default"
         },
         {
           "id": "phone-site-e1-pro",
           "from": "phone-site-home-plan-pro",
           "action": "settings",
-          "to": "phone-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3412.7999999999997,
-              "y": 650
-            },
-            {
-              "x": 3412.7999999999997,
-              "y": 578
-            },
-            {
-              "x": 6356.6,
-              "y": 578
-            },
-            {
-              "x": 6356.6,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-settings-default"
         },
         {
           "id": "phone-site-e2-pro",
           "from": "phone-site-home-plan-pro",
           "action": "account",
-          "to": "phone-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3460.7999999999997,
-              "y": 678
-            },
-            {
-              "x": 3460.7999999999997,
-              "y": 558
-            },
-            {
-              "x": 7205.200000000001,
-              "y": 558
-            },
-            {
-              "x": 7205.200000000001,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-account-default"
         },
         {
           "id": "phone-site-e3-pro",
           "from": "phone-site-home-plan-pro",
           "action": "refresh",
-          "to": "phone-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3436.7999999999997,
-              "y": 706
-            },
-            {
-              "x": 3436.7999999999997,
-              "y": 631
-            },
-            {
-              "x": 4563.799999999999,
-              "y": 631
-            },
-            {
-              "x": 4563.799999999999,
-              "y": 748
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-loading"
         },
         {
           "id": "phone-site-e26-pro",
           "from": "phone-site-settings-default",
           "action": "home",
-          "to": "phone-site-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7043.200000000001,
-              "y": 1827.5
-            },
-            {
-              "x": 7043.200000000001,
-              "y": 674
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": 674
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": 650
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-plan-pro"
         },
         {
           "id": "phone-site-e27-pro",
           "from": "phone-site-settings-default",
           "action": "back",
-          "to": "phone-site-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7091.200000000001,
-              "y": 1855.5
-            },
-            {
-              "x": 7091.200000000001,
-              "y": 693
-            },
-            {
-              "x": 2671.7999999999997,
-              "y": 693
-            },
-            {
-              "x": 2671.7999999999997,
-              "y": 650
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-plan-pro"
         },
         {
           "id": "phone-site-e28-pro",
           "from": "phone-site-account-default",
           "action": "home",
-          "to": "phone-site-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7973.800000000001,
-              "y": 1799.5
-            },
-            {
-              "x": 7973.800000000001,
-              "y": 722
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": 722
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": 650
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-plan-pro"
         },
         {
           "id": "phone-site-home-default-notification-received-pro",
           "from": "phone-site-home-plan-pro",
           "action": "notification-received",
-          "to": "phone-site-home-notification",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3412.7999999999997,
-              "y": 734
-            },
-            {
-              "x": 3412.7999999999997,
-              "y": 734
-            },
-            {
-              "x": 3622.7999999999997,
-              "y": 734
-            },
-            {
-              "x": 3622.7999999999997,
-              "y": 734
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-notification"
         },
         {
           "id": "phone-site-home-notification-notification-cleared-pro",
           "from": "phone-site-home-notification",
           "action": "notification-cleared",
-          "to": "phone-site-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 4353.799999999999,
-              "y": 818
-            },
-            {
-              "x": 4353.799999999999,
-              "y": 539
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": 539
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": 650
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-plan-pro"
         },
         {
           "id": "phone-site-e1-team",
           "from": "phone-site-home-plan-team",
           "action": "settings",
-          "to": "phone-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3436.7999999999997,
-              "y": 2795
-            },
-            {
-              "x": 3436.7999999999997,
-              "y": 2795
-            },
-            {
-              "x": 6356.6,
-              "y": 2795
-            },
-            {
-              "x": 6356.6,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-settings-default"
         },
         {
           "id": "phone-site-e2-team",
           "from": "phone-site-home-plan-team",
           "action": "account",
-          "to": "phone-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3436.7999999999997,
-              "y": 2823
-            },
-            {
-              "x": 3436.7999999999997,
-              "y": 2823
-            },
-            {
-              "x": 7157.200000000001,
-              "y": 2823
-            },
-            {
-              "x": 7157.200000000001,
-              "y": 1799.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-account-default"
         },
         {
           "id": "phone-site-e3-team",
           "from": "phone-site-home-plan-team",
           "action": "refresh",
-          "to": "phone-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3436.7999999999997,
-              "y": 2851
-            },
-            {
-              "x": 3436.7999999999997,
-              "y": 2851
-            },
-            {
-              "x": 4539.799999999999,
-              "y": 2851
-            },
-            {
-              "x": 4539.799999999999,
-              "y": 748
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-loading"
         },
         {
           "id": "phone-site-e26-team",
           "from": "phone-site-settings-default",
           "action": "home",
-          "to": "phone-site-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7019.200000000001,
-              "y": 1827.5
-            },
-            {
-              "x": 7019.200000000001,
-              "y": 2674.5
-            },
-            {
-              "x": 2671.7999999999997,
-              "y": 2674.5
-            },
-            {
-              "x": 2671.7999999999997,
-              "y": 2795
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-plan-team"
         },
         {
           "id": "phone-site-e27-team",
           "from": "phone-site-settings-default",
           "action": "back",
-          "to": "phone-site-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7043.200000000001,
-              "y": 1855.5
-            },
-            {
-              "x": 7043.200000000001,
-              "y": 2891
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": 2891
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": 2795
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-plan-team"
         },
         {
           "id": "phone-site-e28-team",
           "from": "phone-site-account-default",
           "action": "home",
-          "to": "phone-site-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 7925.800000000001,
-              "y": 1799.5
-            },
-            {
-              "x": 7925.800000000001,
-              "y": 2939
-            },
-            {
-              "x": 2671.7999999999997,
-              "y": 2939
-            },
-            {
-              "x": 2671.7999999999997,
-              "y": 2795
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-plan-team"
         },
         {
           "id": "phone-site-home-default-notification-received-team",
           "from": "phone-site-home-plan-team",
           "action": "notification-received",
-          "to": "phone-site-home-notification",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 3436.7999999999997,
-              "y": 2879
-            },
-            {
-              "x": 3436.7999999999997,
-              "y": 758
-            },
-            {
-              "x": 3622.7999999999997,
-              "y": 758
-            },
-            {
-              "x": 3622.7999999999997,
-              "y": 734
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-notification"
         },
         {
           "id": "phone-site-home-notification-notification-cleared-team",
           "from": "phone-site-home-notification",
           "action": "notification-cleared",
-          "to": "phone-site-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 4353.799999999999,
-              "y": 818
-            },
-            {
-              "x": 4353.799999999999,
-              "y": 2696
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": 2696
-            },
-            {
-              "x": 2695.7999999999997,
-              "y": 2795
-            }
-          ],
-          "cornerRadius": 18
+          "to": "phone-site-home-plan-team"
         },
         {
           "id": "tablet-p-site-e1",
           "from": "tablet-p-site-home-default",
           "action": "settings",
-          "to": "tablet-p-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10256.800000000001,
-              "y": -1495
-            },
-            {
-              "x": 10256.800000000001,
-              "y": -47.25
-            },
-            {
-              "x": 14433.600000000002,
-              "y": -47.25
-            },
-            {
-              "x": 14433.600000000002,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-settings-default"
         },
         {
           "id": "tablet-p-site-e2",
           "from": "tablet-p-site-home-default",
           "action": "account",
-          "to": "tablet-p-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10280.800000000001,
-              "y": -1467
-            },
-            {
-              "x": 10280.800000000001,
-              "y": -81.25
-            },
-            {
-              "x": 15757.2,
-              "y": -81.25
-            },
-            {
-              "x": 15757.2,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-account-default"
         },
         {
           "id": "tablet-p-site-e3",
           "from": "tablet-p-site-home-default",
           "action": "refresh",
-          "to": "tablet-p-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10328.800000000001,
-              "y": -1439
-            },
-            {
-              "x": 10328.800000000001,
-              "y": -502.5
-            },
-            {
-              "x": 11786.800000000003,
-              "y": -502.5
-            },
-            {
-              "x": 11786.800000000003,
-              "y": 482
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-loading"
         },
         {
           "id": "tablet-p-site-e4",
           "from": "tablet-p-site-home-loading",
           "action": "settings",
-          "to": "tablet-p-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 12951.600000000002,
-              "y": 482
-            },
-            {
-              "x": 12951.600000000002,
-              "y": 386
-            },
-            {
-              "x": 14385.600000000002,
-              "y": 386
-            },
-            {
-              "x": 14385.600000000002,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-settings-default"
         },
         {
           "id": "tablet-p-site-e5",
           "from": "tablet-p-site-home-loading",
           "action": "account",
-          "to": "tablet-p-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 13023.600000000002,
-              "y": 510
-            },
-            {
-              "x": 13023.600000000002,
-              "y": 1289.5
-            },
-            {
-              "x": 15757.2,
-              "y": 1289.5
-            },
-            {
-              "x": 15757.2,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-account-default"
         },
         {
           "id": "tablet-p-site-e6",
           "from": "tablet-p-site-home-empty",
           "action": "settings",
-          "to": "tablet-p-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14247.6,
-              "y": 2417
-            },
-            {
-              "x": 14247.6,
-              "y": 2417
-            },
-            {
-              "x": 14433.600000000002,
-              "y": 2417
-            },
-            {
-              "x": 14433.600000000002,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-settings-default"
         },
         {
           "id": "tablet-p-site-e7",
           "from": "tablet-p-site-home-empty",
           "action": "account",
-          "to": "tablet-p-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14295.6,
-              "y": 2445
-            },
-            {
-              "x": 14295.6,
-              "y": 1472.5
-            },
-            {
-              "x": 15757.2,
-              "y": 1472.5
-            },
-            {
-              "x": 15757.2,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-account-default"
         },
         {
           "id": "tablet-p-site-e8",
           "from": "tablet-p-site-home-empty",
           "action": "refresh",
-          "to": "tablet-p-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14247.6,
-              "y": 2473
-            },
-            {
-              "x": 14247.6,
-              "y": 2234
-            },
-            {
-              "x": 11810.800000000003,
-              "y": 2234
-            },
-            {
-              "x": 11810.800000000003,
-              "y": 482
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-loading"
         },
         {
           "id": "tablet-p-site-e9",
           "from": "tablet-p-site-home-error",
           "action": "settings",
-          "to": "tablet-p-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14319.600000000002,
-              "y": 3991
-            },
-            {
-              "x": 14319.600000000002,
-              "y": 1376.5
-            },
-            {
-              "x": 14457.600000000002,
-              "y": 1376.5
-            },
-            {
-              "x": 14457.600000000002,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-settings-default"
         },
         {
           "id": "tablet-p-site-e10",
           "from": "tablet-p-site-home-error",
           "action": "account",
-          "to": "tablet-p-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14343.600000000002,
-              "y": 4019
-            },
-            {
-              "x": 14343.600000000002,
-              "y": 2709.75
-            },
-            {
-              "x": 15757.2,
-              "y": 2709.75
-            },
-            {
-              "x": 15757.2,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-account-default"
         },
         {
           "id": "tablet-p-site-e11",
           "from": "tablet-p-site-home-error",
           "action": "refresh",
-          "to": "tablet-p-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14247.600000000002,
-              "y": 4047
-            },
-            {
-              "x": 14247.600000000002,
-              "y": 3808
-            },
-            {
-              "x": 11762.800000000003,
-              "y": 3808
-            },
-            {
-              "x": 11762.800000000003,
-              "y": 482
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-loading"
         },
         {
           "id": "tablet-p-site-e12",
           "from": "tablet-p-site-home-partial",
           "action": "settings",
-          "to": "tablet-p-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14271.600000000002,
-              "y": 5565
-            },
-            {
-              "x": 14271.600000000002,
-              "y": 1424.5
-            },
-            {
-              "x": 14457.600000000002,
-              "y": 1424.5
-            },
-            {
-              "x": 14457.600000000002,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-settings-default"
         },
         {
           "id": "tablet-p-site-e13",
           "from": "tablet-p-site-home-partial",
           "action": "account",
-          "to": "tablet-p-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14367.600000000002,
-              "y": 5593
-            },
-            {
-              "x": 14367.600000000002,
-              "y": 3496.75
-            },
-            {
-              "x": 15733.2,
-              "y": 3496.75
-            },
-            {
-              "x": 15733.2,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-account-default"
         },
         {
           "id": "tablet-p-site-e14",
           "from": "tablet-p-site-home-partial",
           "action": "refresh",
-          "to": "tablet-p-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14247.600000000002,
-              "y": 5621
-            },
-            {
-              "x": 14247.600000000002,
-              "y": 5382
-            },
-            {
-              "x": 11738.800000000003,
-              "y": 5382
-            },
-            {
-              "x": 11738.800000000003,
-              "y": 482
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-loading"
         },
         {
           "id": "tablet-p-site-e15",
           "from": "tablet-p-site-home-blocked",
           "action": "settings",
-          "to": "tablet-p-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14306.000000000002,
-              "y": 7444
-            },
-            {
-              "x": 14306.000000000002,
-              "y": 4422.25
-            },
-            {
-              "x": 14457.600000000002,
-              "y": 4422.25
-            },
-            {
-              "x": 14457.600000000002,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-settings-default"
         },
         {
           "id": "tablet-p-site-e16",
           "from": "tablet-p-site-home-blocked",
           "action": "account",
-          "to": "tablet-p-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14402.000000000002,
-              "y": 7472
-            },
-            {
-              "x": 14402.000000000002,
-              "y": 4436.25
-            },
-            {
-              "x": 15709.2,
-              "y": 4436.25
-            },
-            {
-              "x": 15709.2,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-account-default"
         },
         {
           "id": "tablet-p-site-e17",
           "from": "tablet-p-site-home-success",
           "action": "settings",
-          "to": "tablet-p-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14295.600000000002,
-              "y": 538
-            },
-            {
-              "x": 14295.600000000002,
-              "y": 1448.5
-            },
-            {
-              "x": 14457.600000000002,
-              "y": 1448.5
-            },
-            {
-              "x": 14457.600000000002,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-settings-default"
         },
         {
           "id": "tablet-p-site-e18",
           "from": "tablet-p-site-home-success",
           "action": "account",
-          "to": "tablet-p-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14247.600000000002,
-              "y": 566
-            },
-            {
-              "x": 14247.600000000002,
-              "y": 566
-            },
-            {
-              "x": 15709.2,
-              "y": 566
-            },
-            {
-              "x": 15709.2,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-account-default"
         },
         {
           "id": "tablet-p-site-e19",
           "from": "tablet-p-site-home-success",
           "action": "refresh",
-          "to": "tablet-p-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 14247.600000000002,
-              "y": 594
-            },
-            {
-              "x": 14247.600000000002,
-              "y": 450
-            },
-            {
-              "x": 11810.800000000003,
-              "y": 450
-            },
-            {
-              "x": 11810.800000000003,
-              "y": 482
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-loading"
         },
         {
           "id": "tablet-p-site-e20",
           "from": "tablet-p-site-home-loading",
           "action": "activity-success",
-          "to": "tablet-p-site-home-success",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 12927.600000000002,
-              "y": 538
-            },
-            {
-              "x": 12927.600000000002,
-              "y": 538
-            },
-            {
-              "x": 13137.600000000002,
-              "y": 538
-            },
-            {
-              "x": 13137.600000000002,
-              "y": 538
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-success"
         },
         {
           "id": "tablet-p-site-e21",
           "from": "tablet-p-site-home-loading",
           "action": "activity-empty",
-          "to": "tablet-p-site-home-empty",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 12951.600000000002,
-              "y": 566
-            },
-            {
-              "x": 12951.600000000002,
-              "y": 1491.5
-            },
-            {
-              "x": 13113.6,
-              "y": 1491.5
-            },
-            {
-              "x": 13113.6,
-              "y": 2417
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-empty"
         },
         {
           "id": "tablet-p-site-e22",
           "from": "tablet-p-site-home-loading",
           "action": "activity-error",
-          "to": "tablet-p-site-home-error",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 12975.600000000002,
-              "y": 594
-            },
-            {
-              "x": 12975.600000000002,
-              "y": 2292.5
-            },
-            {
-              "x": 13089.600000000002,
-              "y": 2292.5
-            },
-            {
-              "x": 13089.600000000002,
-              "y": 3991
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-error"
         },
         {
           "id": "tablet-p-site-e23",
           "from": "tablet-p-site-home-loading",
           "action": "activity-partial",
-          "to": "tablet-p-site-home-partial",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 12999.600000000002,
-              "y": 622
-            },
-            {
-              "x": 12999.600000000002,
-              "y": 3093.5
-            },
-            {
-              "x": 13065.600000000002,
-              "y": 3093.5
-            },
-            {
-              "x": 13065.600000000002,
-              "y": 5565
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-partial"
         },
         {
           "id": "tablet-p-site-e24",
           "from": "tablet-p-site-home-loading",
           "action": "activity-blocked",
-          "to": "tablet-p-site-home-blocked",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 12927.600000000002,
-              "y": 650
-            },
-            {
-              "x": 12927.600000000002,
-              "y": 4047
-            },
-            {
-              "x": 13041.600000000002,
-              "y": 4047
-            },
-            {
-              "x": 13041.600000000002,
-              "y": 7444
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-blocked"
         },
         {
           "id": "tablet-p-site-e25",
           "from": "tablet-p-site-settings-default",
           "action": "account",
-          "to": "tablet-p-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 15547.200000000003,
-              "y": 1400.5
-            },
-            {
-              "x": 15547.200000000003,
-              "y": 1400.5
-            },
-            {
-              "x": 15757.2,
-              "y": 1400.5
-            },
-            {
-              "x": 15757.2,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-account-default"
         },
         {
           "id": "tablet-p-site-e26",
           "from": "tablet-p-site-settings-default",
           "action": "home",
-          "to": "tablet-p-site-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 15547.200000000003,
-              "y": 1428.5
-            },
-            {
-              "x": 15547.200000000003,
-              "y": 273
-            },
-            {
-              "x": 9088.800000000001,
-              "y": 273
-            },
-            {
-              "x": 9088.800000000001,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-default"
         },
         {
           "id": "tablet-p-site-e27",
           "from": "tablet-p-site-settings-default",
           "action": "back",
-          "to": "tablet-p-site-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 15571.200000000003,
-              "y": 1484.5
-            },
-            {
-              "x": 15571.200000000003,
-              "y": -1606
-            },
-            {
-              "x": 9088.800000000001,
-              "y": -1606
-            },
-            {
-              "x": 9088.800000000001,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-default"
         },
         {
           "id": "tablet-p-site-e28",
           "from": "tablet-p-site-account-default",
           "action": "home",
-          "to": "tablet-p-site-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 16928.8,
-              "y": 1400.5
-            },
-            {
-              "x": 16928.8,
-              "y": -1519
-            },
-            {
-              "x": 9088.800000000001,
-              "y": -1519
-            },
-            {
-              "x": 9088.800000000001,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-default"
         },
         {
           "id": "tablet-p-site-e29",
           "from": "tablet-p-site-account-default",
           "action": "back",
-          "to": "tablet-p-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 16880.8,
-              "y": 1456.5
-            },
-            {
-              "x": 16880.8,
-              "y": 1260.5
-            },
-            {
-              "x": 14457.600000000002,
-              "y": 1260.5
-            },
-            {
-              "x": 14457.600000000002,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-settings-default"
         },
         {
           "id": "tablet-p-site-e30",
           "from": "tablet-p-site-account-default",
           "action": "open-reset",
-          "to": "tablet-p-site-account-confirm-reset",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 16880.8,
-              "y": 1484.5
-            },
-            {
-              "x": 16880.8,
-              "y": 1484.5
-            },
-            {
-              "x": 17090.800000000003,
-              "y": 1484.5
-            },
-            {
-              "x": 17090.800000000003,
-              "y": 1484.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-account-confirm-reset"
         },
         {
           "id": "tablet-p-site-e31",
           "from": "tablet-p-site-account-confirm-reset",
           "action": "cancel-reset",
-          "to": "tablet-p-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 18176.800000000003,
-              "y": 1484.5
-            },
-            {
-              "x": 18176.800000000003,
-              "y": 1289.5
-            },
-            {
-              "x": 15733.2,
-              "y": 1289.5
-            },
-            {
-              "x": 15733.2,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-account-default"
         },
         {
           "id": "tablet-p-site-e32",
           "from": "tablet-p-site-account-confirm-reset",
           "action": "confirm-reset",
-          "to": "tablet-p-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 18200.800000000003,
-              "y": 1512.5
-            },
-            {
-              "x": 18200.800000000003,
-              "y": 1392.5
-            },
-            {
-              "x": 15757.2,
-              "y": 1392.5
-            },
-            {
-              "x": 15757.2,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-account-default"
         },
         {
           "id": "tablet-p-site-e33",
           "from": "tablet-p-site-account-default",
           "action": "settings",
-          "to": "tablet-p-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 16904.8,
-              "y": 1512.5
-            },
-            {
-              "x": 16904.8,
-              "y": 1312.5
-            },
-            {
-              "x": 14409.600000000002,
-              "y": 1312.5
-            },
-            {
-              "x": 14409.600000000002,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-settings-default"
         },
         {
           "id": "tablet-p-site-home-notification-settings",
           "from": "tablet-p-site-home-notification",
           "action": "settings",
-          "to": "tablet-p-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 11672.800000000001,
-              "y": 468
-            },
-            {
-              "x": 11672.800000000001,
-              "y": 348
-            },
-            {
-              "x": 14457.600000000002,
-              "y": 348
-            },
-            {
-              "x": 14457.600000000002,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-settings-default"
         },
         {
           "id": "tablet-p-site-home-notification-account",
           "from": "tablet-p-site-home-notification",
           "action": "account",
-          "to": "tablet-p-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 11600.800000000001,
-              "y": 496
-            },
-            {
-              "x": 11600.800000000001,
-              "y": 328
-            },
-            {
-              "x": 15685.2,
-              "y": 328
-            },
-            {
-              "x": 15685.2,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-account-default"
         },
         {
           "id": "tablet-p-site-home-notification-refresh",
           "from": "tablet-p-site-home-notification",
           "action": "refresh",
-          "to": "tablet-p-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 11600.800000000001,
-              "y": 524
-            },
-            {
-              "x": 11600.800000000001,
-              "y": 503
-            },
-            {
-              "x": 11810.800000000003,
-              "y": 503
-            },
-            {
-              "x": 11810.800000000003,
-              "y": 482
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-loading"
         },
         {
           "id": "tablet-p-site-home-default-notification-received",
           "from": "tablet-p-site-home-default",
           "action": "notification-received",
-          "to": "tablet-p-site-home-notification",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10304.800000000001,
-              "y": -1411
-            },
-            {
-              "x": 10304.800000000001,
-              "y": -471.5
-            },
-            {
-              "x": 10442.800000000001,
-              "y": -471.5
-            },
-            {
-              "x": 10442.800000000001,
-              "y": 468
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-notification"
         },
         {
           "id": "tablet-p-site-home-notification-notification-cleared",
           "from": "tablet-p-site-home-notification",
           "action": "notification-cleared",
-          "to": "tablet-p-site-home-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 11624.800000000001,
-              "y": 552
-            },
-            {
-              "x": 11624.800000000001,
-              "y": 201
-            },
-            {
-              "x": 9064.800000000001,
-              "y": 201
-            },
-            {
-              "x": 9064.800000000001,
-              "y": -1495
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-default"
         },
         {
           "id": "tablet-p-site-e1-pro",
           "from": "tablet-p-site-home-plan-pro",
           "action": "settings",
-          "to": "tablet-p-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10232.800000000001,
-              "y": 384
-            },
-            {
-              "x": 10232.800000000001,
-              "y": 312
-            },
-            {
-              "x": 14361.600000000002,
-              "y": 312
-            },
-            {
-              "x": 14361.600000000002,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-settings-default"
         },
         {
           "id": "tablet-p-site-e2-pro",
           "from": "tablet-p-site-home-plan-pro",
           "action": "account",
-          "to": "tablet-p-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10280.800000000001,
-              "y": 412
-            },
-            {
-              "x": 10280.800000000001,
-              "y": 292
-            },
-            {
-              "x": 15733.2,
-              "y": 292
-            },
-            {
-              "x": 15733.2,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-account-default"
         },
         {
           "id": "tablet-p-site-e3-pro",
           "from": "tablet-p-site-home-plan-pro",
           "action": "refresh",
-          "to": "tablet-p-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10256.800000000001,
-              "y": 440
-            },
-            {
-              "x": 10256.800000000001,
-              "y": 365
-            },
-            {
-              "x": 11810.800000000003,
-              "y": 365
-            },
-            {
-              "x": 11810.800000000003,
-              "y": 482
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-loading"
         },
         {
           "id": "tablet-p-site-e26-pro",
           "from": "tablet-p-site-settings-default",
           "action": "home",
-          "to": "tablet-p-site-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 15595.200000000003,
-              "y": 1456.5
-            },
-            {
-              "x": 15595.200000000003,
-              "y": 408
-            },
-            {
-              "x": 9088.800000000001,
-              "y": 408
-            },
-            {
-              "x": 9088.800000000001,
-              "y": 384
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-plan-pro"
         },
         {
           "id": "tablet-p-site-e27-pro",
           "from": "tablet-p-site-settings-default",
           "action": "back",
-          "to": "tablet-p-site-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 15619.200000000003,
-              "y": 1512.5
-            },
-            {
-              "x": 15619.200000000003,
-              "y": 427
-            },
-            {
-              "x": 9064.800000000001,
-              "y": 427
-            },
-            {
-              "x": 9064.800000000001,
-              "y": 384
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-plan-pro"
         },
         {
           "id": "tablet-p-site-e28-pro",
           "from": "tablet-p-site-account-default",
           "action": "home",
-          "to": "tablet-p-site-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 16952.8,
-              "y": 1428.5
-            },
-            {
-              "x": 16952.8,
-              "y": 738.25
-            },
-            {
-              "x": 9088.800000000001,
-              "y": 738.25
-            },
-            {
-              "x": 9088.800000000001,
-              "y": 384
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-plan-pro"
         },
         {
           "id": "tablet-p-site-home-default-notification-received-pro",
           "from": "tablet-p-site-home-plan-pro",
           "action": "notification-received",
-          "to": "tablet-p-site-home-notification",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10232.800000000001,
-              "y": 468
-            },
-            {
-              "x": 10232.800000000001,
-              "y": 468
-            },
-            {
-              "x": 10442.800000000001,
-              "y": 468
-            },
-            {
-              "x": 10442.800000000001,
-              "y": 468
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-notification"
         },
         {
           "id": "tablet-p-site-home-notification-notification-cleared-pro",
           "from": "tablet-p-site-home-notification",
           "action": "notification-cleared",
-          "to": "tablet-p-site-home-plan-pro",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 11648.800000000001,
-              "y": 580
-            },
-            {
-              "x": 11648.800000000001,
-              "y": 338
-            },
-            {
-              "x": 9088.800000000001,
-              "y": 338
-            },
-            {
-              "x": 9088.800000000001,
-              "y": 384
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-plan-pro"
         },
         {
           "id": "tablet-p-site-e1-team",
           "from": "tablet-p-site-home-plan-team",
           "action": "settings",
-          "to": "tablet-p-site-settings-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10256.800000000001,
-              "y": 2263
-            },
-            {
-              "x": 10256.800000000001,
-              "y": 2263
-            },
-            {
-              "x": 14409.600000000002,
-              "y": 2263
-            },
-            {
-              "x": 14409.600000000002,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-settings-default"
         },
         {
           "id": "tablet-p-site-e2-team",
           "from": "tablet-p-site-home-plan-team",
           "action": "account",
-          "to": "tablet-p-site-account-default",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10232.800000000001,
-              "y": 2291
-            },
-            {
-              "x": 10232.800000000001,
-              "y": 2219
-            },
-            {
-              "x": 15685.2,
-              "y": 2219
-            },
-            {
-              "x": 15685.2,
-              "y": 1400.5
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-account-default"
         },
         {
           "id": "tablet-p-site-e3-team",
           "from": "tablet-p-site-home-plan-team",
           "action": "refresh",
-          "to": "tablet-p-site-home-loading",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10256.800000000001,
-              "y": 2319
-            },
-            {
-              "x": 10256.800000000001,
-              "y": 2319
-            },
-            {
-              "x": 11786.800000000003,
-              "y": 2319
-            },
-            {
-              "x": 11786.800000000003,
-              "y": 482
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-loading"
         },
         {
           "id": "tablet-p-site-e26-team",
           "from": "tablet-p-site-settings-default",
           "action": "home",
-          "to": "tablet-p-site-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 15547.200000000003,
-              "y": 1456.5
-            },
-            {
-              "x": 15547.200000000003,
-              "y": 2306
-            },
-            {
-              "x": 9088.800000000001,
-              "y": 2306
-            },
-            {
-              "x": 9088.800000000001,
-              "y": 2263
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-plan-team"
         },
         {
           "id": "tablet-p-site-e27-team",
           "from": "tablet-p-site-settings-default",
           "action": "back",
-          "to": "tablet-p-site-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 15571.200000000003,
-              "y": 1512.5
-            },
-            {
-              "x": 15571.200000000003,
-              "y": 2152
-            },
-            {
-              "x": 9064.800000000001,
-              "y": 2152
-            },
-            {
-              "x": 9064.800000000001,
-              "y": 2263
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-plan-team"
         },
         {
           "id": "tablet-p-site-e28-team",
           "from": "tablet-p-site-account-default",
           "action": "home",
-          "to": "tablet-p-site-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 16880.8,
-              "y": 1428.5
-            },
-            {
-              "x": 16880.8,
-              "y": 2601.5
-            },
-            {
-              "x": 9064.800000000001,
-              "y": 2601.5
-            },
-            {
-              "x": 9064.800000000001,
-              "y": 2263
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-plan-team"
         },
         {
           "id": "tablet-p-site-home-default-notification-received-team",
           "from": "tablet-p-site-home-plan-team",
           "action": "notification-received",
-          "to": "tablet-p-site-home-notification",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 10256.800000000001,
-              "y": 2347
-            },
-            {
-              "x": 10256.800000000001,
-              "y": 492
-            },
-            {
-              "x": 10442.800000000001,
-              "y": 492
-            },
-            {
-              "x": 10442.800000000001,
-              "y": 468
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-notification"
         },
         {
           "id": "tablet-p-site-home-notification-notification-cleared-team",
           "from": "tablet-p-site-home-notification",
           "action": "notification-cleared",
-          "to": "tablet-p-site-home-plan-team",
-          "routing": "orthogonal",
-          "routePoints": [
-            {
-              "x": 11600.800000000001,
-              "y": 580
-            },
-            {
-              "x": 11600.800000000001,
-              "y": 2164
-            },
-            {
-              "x": 9088.800000000001,
-              "y": 2164
-            },
-            {
-              "x": 9088.800000000001,
-              "y": 2263
-            }
-          ],
-          "cornerRadius": 18
+          "to": "tablet-p-site-home-plan-team"
         }
       ],
       "flows": [
@@ -7277,6 +3079,88 @@
             "tablet-p-site-home-notification-refresh",
             "tablet-p-site-home-default-notification-received-team",
             "tablet-p-site-home-notification-notification-cleared-team"
+          ]
+        },
+        {
+          "id": "fieldnotes-site-phone-refresh",
+          "name": "Refresh activity · iPhone",
+          "start": "phone-site-home-default",
+          "edges": [
+            "phone-site-e3",
+            "phone-site-e20",
+            "phone-site-e19",
+            "phone-site-e21",
+            "phone-site-e8",
+            "phone-site-e22",
+            "phone-site-e11",
+            "phone-site-e23",
+            "phone-site-e14",
+            "phone-site-e24"
+          ]
+        },
+        {
+          "id": "fieldnotes-site-phone-reset",
+          "name": "Reset account · iPhone",
+          "start": "phone-site-home-default",
+          "edges": [
+            "phone-site-e1",
+            "phone-site-e25",
+            "phone-site-e30",
+            "phone-site-e31",
+            "phone-site-e32",
+            "phone-site-e29",
+            "phone-site-e26",
+            "phone-site-e28"
+          ]
+        },
+        {
+          "id": "fieldnotes-site-phone-notifications",
+          "name": "Notification lifecycle · iPhone",
+          "start": "phone-site-home-default",
+          "edges": [
+            "phone-site-home-default-notification-received",
+            "phone-site-home-notification-notification-cleared"
+          ]
+        },
+        {
+          "id": "fieldnotes-site-tablet-p-refresh",
+          "name": "Refresh activity · iPad",
+          "start": "tablet-p-site-home-default",
+          "edges": [
+            "tablet-p-site-e3",
+            "tablet-p-site-e20",
+            "tablet-p-site-e19",
+            "tablet-p-site-e21",
+            "tablet-p-site-e8",
+            "tablet-p-site-e22",
+            "tablet-p-site-e11",
+            "tablet-p-site-e23",
+            "tablet-p-site-e14",
+            "tablet-p-site-e24"
+          ]
+        },
+        {
+          "id": "fieldnotes-site-tablet-p-reset",
+          "name": "Reset account · iPad",
+          "start": "tablet-p-site-home-default",
+          "edges": [
+            "tablet-p-site-e1",
+            "tablet-p-site-e25",
+            "tablet-p-site-e30",
+            "tablet-p-site-e31",
+            "tablet-p-site-e32",
+            "tablet-p-site-e29",
+            "tablet-p-site-e26",
+            "tablet-p-site-e28"
+          ]
+        },
+        {
+          "id": "fieldnotes-site-tablet-p-notifications",
+          "name": "Notification lifecycle · iPad",
+          "start": "tablet-p-site-home-default",
+          "edges": [
+            "tablet-p-site-home-default-notification-received",
+            "tablet-p-site-home-notification-notification-cleared"
           ]
         }
       ]

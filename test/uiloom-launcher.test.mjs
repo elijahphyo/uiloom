@@ -11,6 +11,7 @@ const run=promisify(execFile);
 const source=fileURLToPath(new URL('../src',import.meta.url));
 const instructions=fileURLToPath(new URL('../instructions',import.meta.url));
 const cli=path.join(source,'cli.mjs');
+const packageVersion=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
 const serverPath='/__uiloom/server';
 process.env.UILOOM_HOME=await mkdtemp(path.join(tmpdir(),'uiloom-test-registry-'));
 const runCli=async(script,cwd,...args)=>(await run(process.execPath,[script,'start',...args],{cwd,timeout:20000})).stdout.trim();
@@ -71,7 +72,7 @@ test('init creates an empty project-local workspace and always creates or append
   assert.match(managed.toString(),/UILOOM MANAGED BEGIN/);
   assert.match(managed.toString(),/uiloom instructions design/);
   assert.match(managed.toString(),/uiloom instructions handoff/);
-  assert.match(managed.toString(),/guidance v4/);
+  assert.ok(managed.toString().includes('UILoom managed guidance v5. Package: '+packageVersion+'.'));
   assert.match(managed.toString(),/Canvas notes/);
   assert.match(managed.toString(),/uiloom feedback reply/);
   assert.match(managed.toString(),/explicitly delegate resolution/);
@@ -92,7 +93,7 @@ test('init creates an empty project-local workspace and always creates or append
   assert.deepEqual(await readFile(agents),managed);
   assert.equal((await stat(agents)).mtimeMs,mtime);
   // Existing suffix outside managed text, including line endings, survives an upgrade.
-  const withSuffix=Buffer.concat([Buffer.from(managed.toString().replace(/UILoom managed guidance v4\. Package: [^\r\n]+\./,'UILoom managed guidance v1.')),Buffer.from('\r\n# Existing tail\r\n')]);
+  const withSuffix=Buffer.concat([Buffer.from(managed.toString().replace(/UILoom managed guidance v5\. Package: [^\r\n]+\./,'UILoom managed guidance v1.')),Buffer.from('\r\n# Existing tail\r\n')]);
   await writeFile(agents,withSuffix);
   await call('init','Test Project');
   assert.deepEqual(await readFile(agents),Buffer.concat([managed,Buffer.from('\r\n# Existing tail\r\n')]));
@@ -140,6 +141,7 @@ test('instructions prints bundled canonical documents and absolute reference bas
     const base=instructions;
     const original=await readFile(path.join(base,kind+'.md'),'utf8');
     const output=(await run(process.execPath,[cli,'instructions',kind],{cwd:root})).stdout;
+    assert.equal(output.split(/\r?\n/)[0],'UILoom instructions v'+packageVersion);
     assert.ok(output.includes('Resolve relative references from: '+base));
     assert.ok(output.includes(original));
   }

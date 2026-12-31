@@ -1,6 +1,6 @@
 {
   "name": "uiloom",
-  "version": "0.3.0-alpha.4",
+  "version": "0.3.0-alpha.5",
   "description": "UILoom is a project-local UI design workspace for developers and coding agents, using real HTML and React screens, states, responsive devices, flows, and approved design handoff.",
   "type": "module",
   "engines": {

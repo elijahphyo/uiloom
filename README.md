@@ -32,7 +32,7 @@ Open the local URL. Ask your coding agent to design your app with UILoom. Guidan
 
 - **[Moodboard](assets/uiloom-moodboard.webp):** Collect visual references.
 - **[Canvas](assets/uiloom-canvas.webp):** Review screens, states, responsive layouts and feedback.
-- **[Nodes](assets/uiloom-workspace.webp):** Map user journeys and screen connections.
+- **Flows** groups the same artboards by screen and device. Trace directional actions, edit a connection or play a journey or open an independent Prototype run.
 - **[Prototype](assets/uiloom-prototype.webp):** Test interactions on simulated devices.
 
 ## Workflow

@@ -53,6 +53,14 @@ def canvas_settings(page):
 
 
 def choose(page, name, value):
+    if name == 'Playback scope':
+        if not button(page, 'Journeys').is_visible():
+            button(page, 'Open Explorer').click()
+        button(page, 'Journeys').click()
+        button(page, value).click()
+        expect(button(page, value)).to_have_attribute('aria-pressed','true')
+        button(page, 'Screens').click()
+        return
     page.get_by_role('combobox', name=name, exact=True).click()
     page.get_by_role('option', name=value, exact=True).click()
 
@@ -100,7 +108,7 @@ def click_preview(page, frame, target, position=None):
 def save(page, trigger):
     with page.expect_response(lambda r: r.request.method == 'PUT' and r.url.endswith('/project')) as result:
         trigger.click()
-    assert result.value.status == 200
+    assert result.value.status == 200, result.value.text()
 
 
 def sample(folder):
@@ -191,8 +199,10 @@ def check_review(browser, folder):
         button(page,'Organize screen previews').click()
         save(page,page.get_by_role('menuitem',name='Organize by Screen'))
         assert len(read(file)['screens'][0]['states']) == 3
-        button(page, 'Nodes').first.click()
-        expect(button(page, 'Show wires')).to_have_attribute('aria-pressed', 'true')
+        button(page, 'Flows').first.click()
+        expect(button(page, 'Show arrows')).to_have_attribute('aria-pressed', 'true')
+        expect(page.locator('[data-edge-id="cross"]')).to_have_count(0)
+        choose(page, 'Playback scope', 'Explore board')
         expect(page.locator('[data-edge-id="cross"]')).to_have_count(1)
         canvas_settings(page)
         graph['name'] = 'External edit'
@@ -210,21 +220,160 @@ def check_flows(browser, folder):
     file = sample(folder)
     before = read(file)
     with viewer(browser, folder) as page:
-        button(page, 'Nodes').first.click()
+        button(page, 'Flows').first.click()
         expect(page.locator('.ul-right')).to_be_visible()
-        button(page, 'Edit Continue output to Cart · No saved items · Phone').click()
+        expect(button(page, 'Edit Continue to Cart · No saved items · Phone')).to_have_count(0)
+        choose(page, 'Playback scope', 'Explore board')
+        button(page, 'Edit Continue to Cart · No saved items · Phone').click()
         button(page, 'Save connection').click()
         expect(button(page, 'Undo')).to_be_disabled()
         assert read(file)['edges'] == before['edges']
-        button(page, 'Remove preview node').click()
+        button(page, 'Remove preview').click()
         dialog = page.get_by_role('dialog')
-        expect(button(dialog, 'Remove preview node')).to_be_disabled()
+        expect(button(dialog, 'Remove preview')).to_be_disabled()
         choose(page, 'New start for Declined', 'Payment')
         choose(page, 'New start for Zero items', 'Remove this flow')
         save(page, button(dialog, 'Remove preview and 1 flow'))
         assert read(file)['flows'] == [dict(id='failure', name='Declined', start='declined', edges=[])]
         save(page, button(page, 'Undo'))
         assert read(file)['flows'] == before['flows']
+
+
+def check_arrow_details(browser, folder):
+    file = sample(folder)
+    before = read(file)
+    with viewer(browser, folder) as page:
+        button(page, 'Flows').first.click()
+        arrow = page.locator('[data-edge-id="a"]')
+        expect(arrow).to_have_attribute('marker-start', 'url(#ul-arrow-1)')
+        expect(arrow).to_have_attribute('marker-end', 'url(#ul-arrow-1)')
+        button(page, 'Inspect ↔ Continue / Retry').focus()
+        page.keyboard.press('Enter')
+        expect(button(page,'Edit action')).to_have_count(0)
+        button(page, '← Retry').click()
+        expect(page.locator('[data-edge-id="retry"]')).to_have_count(1)
+        save(page, button(page, 'Remove connection'))
+        changed = read(file)
+        assert changed['edges'] == before['edges'][:2]
+        assert changed['flows'][0]['edges'] == ['a']
+        save(page, button(page, 'Undo'))
+        assert read(file)['edges'] == before['edges']
+
+
+def check_flow_playback(browser, folder):
+    file = sample(folder)
+    before = file.read_bytes()
+    with viewer(browser, folder) as page:
+        button(page, 'Flows').first.click()
+        expect(page.locator('[data-edge-id="a"]')).to_have_attribute('data-actions', '2')
+        choose(page, 'Playback scope', 'Explore board')
+        button(page, 'Collapse states').click()
+        expect(page.locator('article[data-node-id]')).to_have_count(2)
+        expect(page.locator('[data-edge-id="b"]')).to_have_count(0)
+        button(page, 'Expand states').click()
+        expect(page.locator('article[data-node-id]')).to_have_count(3)
+        choose(page, 'Visible arrows', 'Hide arrows')
+        expect(page.locator('[data-edge-id]')).to_have_count(0)
+        world = page.locator('.ul-world')
+        camera = world.evaluate('el=>el.style.transform')
+        button(page, 'Play').click()
+        live = page.frame_locator('.ul-live iframe').last
+        click_preview(page, page.locator('.ul-live iframe').last, button(live, 'Continue'))
+        dialog = page.get_by_role('dialog', name='Choose a destination')
+        expect(dialog).to_be_visible()
+        dialog.get_by_role('button', name='Payment · Declined').click()
+        expect(button(live, 'Retry')).to_be_visible()
+        button(page, 'Previous visit').click()
+        expect(button(live, 'Continue')).to_be_visible()
+        button(page, 'Next visit').click()
+        expect(button(live, 'Retry')).to_be_visible()
+        button(page, 'Prototype').click()
+        prototype = page.frame_locator('.ul-prototype-device iframe').first
+        expect(button(prototype, 'Continue')).to_be_visible()
+        expect(button(page, 'Continue in Flows')).to_have_count(0)
+        button(page, 'Flows').first.click()
+        expect(page.locator('.ul-live')).to_have_count(0)
+        expect(button(page, 'Play')).to_be_visible()
+        button(page, 'Play').click()
+        expect(button(live, 'Continue')).to_be_visible()
+        button(page, 'Restart run').click()
+        expect(button(page, 'Previous visit')).to_be_disabled()
+        button(page, 'Stop').click()
+        expect(button(page, 'Play')).to_be_visible()
+        expect(page.locator('[data-edge-id]')).to_have_count(0)
+        page.wait_for_function("s=>document.querySelector('.ul-world').style.transform===s", arg=camera)
+        assert file.read_bytes() == before
+
+
+def check_flow_guards(browser, folder):
+    file = sample(folder)
+    before = file.read_bytes()
+    (folder / 'declined.html').write_text('<input aria-label="Draft">', encoding='utf8')
+    with viewer(browser, folder) as page:
+        button(page, 'Flows').first.click()
+        picker = page.get_by_role('combobox', name='Visible arrows')
+        picker.click()
+        measure = page.locator('iframe.ul-measure-frame').first.content_frame
+        measure.get_by_label('Draft').evaluate('input=>input.focus()')
+        expect(picker).to_be_focused()
+        expect(picker).to_have_attribute('aria-expanded', 'true')
+        page.keyboard.press('Escape')
+        choose(page, 'Visible arrows', 'Hide arrows')
+        button(page, 'Edit Continue to Payment · Phone').click()
+        page.locator('.ul-tree-variant').filter(has_text='No saved items').first.click()
+        expect(page.locator('[data-edge-id]')).to_have_count(0)
+        expect(button(page, 'Redirect action')).to_be_visible()
+        expect(page.locator('.ul-right')).to_contain_text('Current · Payment')
+        button(page, 'Cancel').click()
+        button(page, 'Collapse states').click()
+        expect(page.locator('article[aria-current=true]')).to_have_attribute('data-node-id', 'empty')
+        page.locator('.ul-group-actions button').first.click()
+        expect(page.locator('.ul-comparison')).to_have_count(2)
+        page.keyboard.press('Escape')
+        button(page, 'Play from here').click()
+        expect(page.locator('.ul-live')).to_have_count(0)
+        button(page, 'Preview state').click()
+        expect(page.locator('.ul-prototype-device')).to_be_visible()
+        button(page, 'Flows').first.click()
+        expect(page.locator('.ul-live')).to_have_count(0)
+        choose(page, 'Playback scope', 'Declined')
+        page.locator('.ul-left [data-preview-id="declined"]').first.click()
+        expect(page.locator('article[aria-current=true]')).to_have_attribute('data-node-id', 'declined')
+        button(page, 'Play from here').click()
+        field = page.frame_locator('.ul-live iframe').first.get_by_label('Draft')
+        field.fill('unsaved')
+        button(page, 'Prototype').click()
+        expect(button(page.frame_locator('.ul-prototype-device iframe').first,'Continue')).to_be_visible()
+        button(page, 'Flows').first.click()
+        expect(page.locator('.ul-live')).to_have_count(0)
+        button(page, 'Play').click()
+        expect(page.locator('.ul-live')).to_have_attribute('data-node-id', 'cart')
+        button(page, 'Stop').click()
+        assert file.read_bytes() == before
+
+
+def check_shared_path(browser, folder):
+    file = sample(folder)
+    graph = read(file)
+    graph['flows'][1]['edges'] = ['a']
+    graph['edges'].pop(1)
+    graph['edges'][0]['waypoint'] = dict(x=550, y=400)
+    file.write_text(json.dumps(graph), encoding='utf8')
+    with viewer(browser, folder) as page:
+        button(page, 'Flows').first.click()
+        page.locator('.ul-right .ul-connection-item button').first.click()
+        button(page, 'Reset path').click()
+        expect(page.get_by_role('dialog', name='Change shared path?')).to_be_visible()
+        button(page, 'Cancel').click()
+        assert read(file) == graph
+        button(page, 'Reset path').click()
+        save(page, button(page, 'Change path'))
+        changed = read(file)
+        assert changed['edges'][0]['waypoint'] == dict(x=550, y=400)
+        assert 'waypoint' not in changed['edges'][-1]
+        assert changed['flows'][1]['edges'] == ['a']
+        save(page, button(page, 'Undo'))
+        assert read(file)['edges'] == graph['edges']
 
 
 def check_shared_connection(browser, folder):
@@ -234,9 +383,10 @@ def check_shared_connection(browser, folder):
     graph['edges'].pop(1)
     file.write_text(json.dumps(graph), encoding='utf8')
     with viewer(browser, folder) as page:
-        button(page, 'Nodes').first.click()
+        button(page, 'Flows').first.click()
         expect(page.locator('.ul-right')).to_be_visible()
-        button(page, 'Remove Continue output to Payment · Phone').click()
+        choose(page, 'Playback scope', 'Explore board')
+        button(page, 'Remove Continue to Payment · Phone').click()
         choose(page, 'Apply changes to', 'Zero items')
         save(page, button(page, 'Disconnect flow'))
         changed = read(file)
@@ -247,7 +397,14 @@ def check_shared_connection(browser, folder):
 def check_fieldnotes(browser, folder):
     shutil.copytree(ROOT / 'examples/fieldnotes', folder / 'fieldnotes')
     with viewer(browser, folder / 'fieldnotes/unified') as page:
-        button(page, 'Nodes').first.click()
+        button(page, 'Flows').first.click()
+        page.get_by_role('button', name=__import__('re').compile('Zoom to Selection')).click()
+        group = page.locator('[data-node-id="phone-app-home-default"] .ul-group-toggle')
+        expect(group).to_have_attribute('aria-expanded', 'true')
+        group.click()
+        expect(group).to_have_attribute('aria-expanded', 'false')
+        group.click()
+        expect(group).to_have_attribute('aria-expanded', 'true')
         button(page, 'Play').click()
         live = '.ul-node.ul-live'
         page.wait_for_timeout(1800)  # Deliberately outlast the inactive loading fixture's 1.2s timer.
@@ -345,7 +502,10 @@ def check_fieldnotes_reset(browser, folder):
     with viewer(browser, folder / 'fieldnotes/unified') as page:
         for platform in ['App', 'Website']:
             if platform == 'Website':
-                button(page, 'Nodes').first.click()
+                button(page, 'Flows').first.click()
+                # Prototype returns to idle Flows, so the canvas picker is available immediately.
+                expect(button(page, 'Canvas: App')).to_be_enabled()
+                expect(page.locator('.ul-live')).to_have_count(0)
                 button(page, 'Canvas: App').click()
                 page.get_by_role('menuitemradio', name='Website').click()
             button(page, 'Prototype').click()
@@ -474,7 +634,7 @@ def check_single_theme(browser, folder):
         screen['themes']=['light']
     manifest_path.write_text(json.dumps(manifest),encoding='utf8')
     with viewer(browser,folder / 'theme') as page:
-        for mode in ['Canvas','Nodes','Prototype']:
+        for mode in ['Canvas','Flows','Prototype']:
             button(page,mode).click()
             expect(page.get_by_role('button',name='Switch to Dark theme')).to_have_count(0)
             expect(page.get_by_role('button',name='Switch to Light theme')).to_have_count(0)
@@ -818,7 +978,7 @@ def check_element_feedback(browser,folder):
         point(300,740)
         expect(dialog.get_by_label('Design note',exact=True)).to_have_value('')
         p.keyboard.press('Escape')
-        button(p,'Nodes').click()
+        button(p,'Flows').click()
         button(p,'Canvas').click()
         button(p,'Feedback').click()
         search=p.get_by_label('Search feedback')
@@ -868,8 +1028,26 @@ def check_element_feedback(browser,folder):
         pin.click()
         expect(dialog).to_contain_text('Check target')
         button(dialog,'Reattach').click()
-        p.wait_for_timeout(450)
+        # A reloading frame can lose a reply. Silence must never turn an
+        # element note into a free point, even when the retry also fails.
+        p.evaluate("""()=>{
+            window.dropHits=Infinity;
+            window.addEventListener('message',e=>{
+                if(e.data?.type==='uiloom:element-inspected'&&window.dropHits>0){
+                    window.dropHits--;
+                    e.stopImmediatePropagation();
+                }
+            },true);
+        }""")
+        original=read(file)['annotations'][0]
         point(160,585)
+        expect(p.get_by_text('Couldn’t inspect the preview. Select the target again.')).to_be_visible()
+        expect(dialog).to_have_count(0)
+        assert read(file)['annotations'][0]==original
+        # Drop just the click response this time, leaving hover independent.
+        p.evaluate("""()=>window.addEventListener('click',()=>{window.dropHits=1},{capture:true,once:true})""")
+        point(160,585)
+        expect(dialog.get_by_label('Note target')).to_have_value('#new-save')
         save(p,button(dialog,'Save note'))
         after=read(file)['annotations'][0]
         assert after['element']['selector']=='#new-save' and after['previousTargets'][0]['element']==before['element']
@@ -998,16 +1176,18 @@ def check_fieldnotes_layout(browser,folder):
         }""")
         button(page,'Canvas: App').click()
         page.get_by_role('menuitemradio',name='Website').click()
-        for mode in ['Canvas', 'Nodes']:
+        # A large board opens at its first placement. Fit explicitly for the overlap check.
+        button(page, 'Fit to Canvas (F)').click()
+        for mode in ['Canvas', 'Flows']:
             button(page, mode).first.click()
             cards = page.locator('article[data-node-id]')
             expect(cards).to_have_count(26)
             page.wait_for_function("() => window.previewsMeasured()")
-            if mode == 'Nodes':
-                # The shell reserves a title above the preview and a small inset below.
+            if mode == 'Flows':
+                # Flows retains the same artboard dimensions as Canvas.
                 assert cards.evaluate_all("""els => els.every(el => {
                     const viewport = el.querySelector('.ul-node-viewport');
-                    return el.offsetHeight - viewport.offsetTop - viewport.offsetHeight === 8;
+                    return el.offsetHeight - viewport.offsetTop - viewport.offsetHeight === 0;
                 })""")
             overlaps = cards.evaluate_all("""els => {
                 const overlaps = [];
@@ -1135,8 +1315,9 @@ def check_desktop_review(browser,folder):
         rect=art.bounding_box()
         assert rect['x']+rect['width']<=p.locator('.ul-right').bounding_box()['x']
         assert rect['y']+rect['height']<=p.locator('.ul-docks').bounding_box()['y']
-        button(p,'Nodes').first.click()
-        inputs=p.locator('.ul-right button[aria-label^="Remove input from"]').evaluate_all('els=>els.map(e=>e.ariaLabel)')
+        button(p,'Flows').first.click()
+        p.locator('.ul-connections .ul-tabs button').filter(has_text='To here').click()
+        inputs=p.locator('.ul-right button[aria-label^="Remove action from"]').evaluate_all('els=>els.map(e=>e.ariaLabel)')
         assert inputs and len(set(inputs))==len(inputs)
         button(p,'Prototype').click()
         for w in (1199,1200,1208,1224,1240,1260):
@@ -1178,7 +1359,7 @@ def check_desktop_recovery(browser,folder):
             button(p,'Retry').click()
             p.get_by_role('textbox',name='Project name').fill('Review project')
             button(p,'Create workspace').click()
-            for mode in ['Canvas','Nodes','Prototype']:
+            for mode in ['Canvas','Flows','Prototype']:
                 button(p,mode).first.click()
                 expect(button(p,'Copy starter instruction')).to_be_visible()
             p.reload()
@@ -1201,14 +1382,26 @@ def check_canvas_device_parity(browser, folder):
             assert values['w']==393 and values['h']==852 and values['safe']==dict(top=59,bottom=34,left=0,right=0),values
             return values
         expect(node.locator('.ul-canvas-device-chrome .ul-device-cutout')).to_be_visible()
+        def chrome_geometry(root):
+            status=root.locator('.ul-device-status').first
+            dims=status.evaluate("""el=>{const b=el.getBoundingClientRect(), r=s=>{const q=el.querySelector(s).getBoundingClientRect();return {x:(q.x-b.x)*393/b.width,y:(q.y-b.y)*393/b.width,w:q.width*393/b.width,h:q.height*393/b.width}};return {time:r('.ul-device-time'),icons:r('.ul-device-indicators'),island:r('.ul-device-cutout')}}""")
+            assert 30<dims['time']['w']<39 and 50<dims['time']['x']<62,dims
+            assert abs(dims['icons']['w']-76)<1 and 278<dims['icons']['x']<285,dims
+            assert abs(dims['island']['w']-125)<1 and abs(dims['island']['h']-37)<1,dims
+            assert dims['time']['x']+dims['time']['w']<dims['island']['x'] and dims['island']['x']+dims['island']['w']<dims['icons']['x'],dims
+            assert all(0<=r['y'] and r['y']+r['h']<=59.1 for r in dims.values()),dims
+            return dims
         canvas=snapshot(node.locator('iframe'))
-        button(p,'Nodes').first.click()
+        chrome_geometry(node)
+        button(p,'Flows').first.click()
         expect(node.locator('.ul-canvas-device-chrome .ul-home-indicator')).to_be_visible()
         assert snapshot(node.locator('iframe'))==canvas
+        chrome_geometry(node)
         expect(node).to_have_attribute('aria-current','true')
         button(p,'Prototype').click()
         expect(p.locator('.ul-prototype-device .ul-device-cutout')).to_be_visible()
         assert snapshot(p.locator('.ul-prototype-device iframe'))==canvas
+        chrome_geometry(p.locator('.ul-prototype-device'))
         button(p,'Canvas').click()
         button(p,'Canvas: App').click()
         p.get_by_role('menuitemradio',name='Website').click()
@@ -1255,7 +1448,7 @@ def check_canvas_context_and_chrome(browser,folder):
         f.locator('#test-status-shade').evaluate("el=>el.remove()")
         button(p,'Switch to Dark theme').click()
         expect(node.locator('.ul-device-time')).to_have_css('color','rgb(255, 255, 255)')
-        button(p,'Nodes').click()
+        button(p,'Flows').click()
         expect(node.locator('.ul-device-time')).to_have_css('color','rgb(255, 255, 255)')
         button(p,'Canvas').click()
         button(p,'Switch to Light theme').click()
@@ -1285,7 +1478,7 @@ def check_centered_toolbar_and_canvas_organize(browser,folder):
     project=folder/'fieldnotes/unified';file=project/'uiloom.json';before=read(file)
     with viewer(browser,project) as p:
         p.set_viewport_size({'width':1600,'height':1000})
-        for mode in ['Canvas','Nodes']:
+        for mode in ['Canvas','Flows']:
             button(p,mode).click()
             if not p.locator('.ul-left').count():button(p,'Open Explorer').click()
             if not p.locator('.ul-right').count():button(p,'Properties').click()
@@ -1313,7 +1506,7 @@ if __name__ == '__main__':
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch(headless=True, executable_path=os.environ.get('UILOOM_CHROMIUM'))
         try:
-            for check in [check_review, check_flows, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition, check_preview_themes, check_html_theme_only, check_single_theme, check_responsive_test_presets, check_multiplex_debug, check_canvas_device_scope, check_device_explorer_focus, check_suggestion_review, check_design_note_handoff, check_element_feedback, check_concurrent_feedback, check_feedback_panel, check_agent_edit_lock, check_fieldnotes_layout, check_desktop_review, check_desktop_recovery, check_canvas_device_parity, check_canvas_context_and_chrome, check_centered_toolbar_and_canvas_organize]:
+            for check in [check_review, check_flows, check_arrow_details, check_flow_playback, check_flow_guards, check_shared_path, check_shared_connection, check_fieldnotes, check_fieldnotes_reset, check_live_html_transition, check_preview_themes, check_html_theme_only, check_single_theme, check_responsive_test_presets, check_multiplex_debug, check_canvas_device_scope, check_device_explorer_focus, check_suggestion_review, check_design_note_handoff, check_element_feedback, check_concurrent_feedback, check_feedback_panel, check_agent_edit_lock, check_fieldnotes_layout, check_desktop_review, check_desktop_recovery, check_canvas_device_parity, check_canvas_context_and_chrome, check_centered_toolbar_and_canvas_organize]:
                 with tempfile.TemporaryDirectory(prefix='uiloom-browser-') as directory:
                     check(chromium, Path(directory))
                 print(check.__name__, 'passed')

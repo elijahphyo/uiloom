@@ -1,3 +1,4 @@
+import {index,inScope} from './flowGraph.mjs';
 import {surfaceFor} from '../screen-types.mjs';
 
 export function compatibleFlows(graph,node,device=node?.device) {
@@ -10,26 +11,31 @@ export function compatibleFlows(graph,node,device=node?.device) {
   });
 }
 
-// A properties row targets an exact edge. A new wire targets only the selected flow.
-export function connectionTarget(graph, connection, flowId) {
-  const {edgeId,from,action}=connection;
-  const flow=graph.flows.find(f=>f.id===flowId);
-  const matches=graph.edges.filter(e=>e.from===from && e.action===action && (!flow||flow.edges.includes(e.id)));
-  const edge=edgeId ? graph.edges.find(e=>e.id===edgeId) : matches.length===1 ? matches[0] : undefined;
-  const owners=edge ? graph.flows.filter(f=>f.edges.includes(edge.id)) : [];
-  return {edge,owners,flow,ambiguous:!edgeId && matches.length>1};
+export function availableActions(graph,from,flowId) {
+  const {nodes,screens,outgoing,flows}=index(graph);
+  const node=nodes.get(from);
+  if(!node || flowId!=null && nodes.get(flows.get(flowId)?.flow.start)?.device!==node.device)return [];
+  const used=new Set((outgoing.get(from)??[]).filter(e=>inScope(graph,e.id,flowId)).map(e=>e.action));
+  return screens.get(node.screen).actions.filter(a=>!used.has(a.id));
+}
+
+// Adding never infers permission to redirect a matching trigger.
+export function connectionTarget(graph,{edgeId},flowId) {
+  const {flows,edges,owners}=index(graph);
+  return {edge:edges.get(edgeId),owners:owners.get(edgeId)??[],flow:flows.get(flowId)?.flow};
 }
 
 export function changeConnection(graph,connection,flowId,newId) {
   const {from,to,action,edgeId,scope}=connection;
-  const {edge,owners,flow,ambiguous}=connectionTarget(graph,connection,flowId);
+  const {edge,owners,flow}=connectionTarget(graph,connection,flowId);
   const source=graph.nodes.find(n=>n.id===from);
   const target=graph.nodes.find(n=>n.id===to);
   if (!source||!target||source.device!==target.device) throw new Error('Choose a target on the same device.');
-  if (ambiguous || (edgeId && edge?.from!==from)) throw new Error('Select the exact output in Properties.');
+  if (flowId!=null && !flow) throw new Error('Select an existing journey.');
+  if (edgeId ? edge?.from!==from || edge?.action!==action || !inScope(graph,edgeId,flowId)
+             : !availableActions(graph,from,flowId).some(a=>a.id===action)) throw new Error('Select the exact action in Connections.');
   if (edge && edge.action===action && edge.to===to) return graph;
-  if (!edge && flow && graph.nodes.find(n=>n.id===flow.start)?.device!==source.device)
-    throw new Error('Select a flow on this device.');
+  if (scope && scope!=='*' && flow && scope!==flow.id) throw new Error('Switch to the owning journey first.');
   const single=owners.length>1 && scope!=='*' ? owners.find(f=>f.id===(scope??flowId)) : null;
   if (owners.length>1 && !single && scope!=='*') throw new Error('Choose which flow to change.');
   const affected=single ? [single] : owners;
@@ -45,6 +51,19 @@ export function changeConnection(graph,connection,flowId,newId) {
     if (single) return f===single ? {...f,edges:f.edges.map(id=>id===edge.id?newId:id)} : f;
     return f===flow ? {...f,edges:[...f.edges,newId]} : f;
   })};
+}
+
+// Editing one owner's bend must not change any other journey's route.
+export function changeRoute(graph,next,flowId,scope,newId) {
+  const {edge,owners}=connectionTarget(graph,{edgeId:next.id},flowId);
+  if(!edge||!inScope(graph,next.id,flowId)||edge.from!==next.from||edge.to!==next.to||edge.action!==next.action)
+    throw new Error('Select the exact action in Connections.');
+  if(owners.length<2||scope==='*')
+    return {...graph,edges:graph.edges.map(e=>e===edge?next:e)};
+  const owner=owners.find(f=>f.id===scope);
+  if(!owner||flowId!=null&&owner.id!==flowId)throw new Error('Choose which flow to change.');
+  return {...graph,edges:[...graph.edges,{...next,id:newId}],flows:graph.flows.map(f=>f===owner?
+    {...f,edges:f.edges.map(id=>id===edge.id?newId:id)}:f)};
 }
 
 export function disconnect(graph,edgeId,scope) {

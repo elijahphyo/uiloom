@@ -61,6 +61,7 @@ function NearbyNotes({group,trigger,onPick,onClose}){
 }
 export function AnnotationLayer({notes,position,scale,active,panning,busy,highlight,label,onAdd,onEdit,onLocate,context}){
   const root=useRef(null),pending=useRef(null),hover=useRef(null),[inspecting,setInspecting]=useState(false);
+  const [inspectionFailed,setInspectionFailed]=useState(false);
   const [over,setOver]=useState(null),[located,setLocated]=useState({}),[expanded,setExpanded]=useState(null);
   const targets=JSON.stringify(notes.filter(n=>n.element).map(n=>[n.id,n.element]));
   useEffect(()=>{
@@ -87,8 +88,15 @@ export function AnnotationLayer({notes,position,scale,active,panning,busy,highli
     setLocated({});poll();frame?.addEventListener('load',poll);
     return()=>{controller.abort();clearTimeout(timer);frame?.removeEventListener('load',poll)};
   },[targets,context.theme]);
-  useEffect(()=>()=>{pending.current?.abort();hover.current?.abort()},[]);
-  useEffect(()=>{if(!active){pending.current?.abort();hover.current?.abort();setInspecting(false);setOver(null)}},[active]);
+  useEffect(()=>{
+    setInspecting(false);setInspectionFailed(false);setOver(null);
+    return ()=>{pending.current?.abort();hover.current?.abort()};
+  },[active,context.screen,context.state,context.device,context.theme,context.source]);
+  useEffect(()=>{
+    if(!inspectionFailed)return;
+    const timer=setTimeout(()=>setInspectionFailed(false),4000);
+    return ()=>clearTimeout(timer);
+  },[inspectionFailed]);
   const match=n=>{
     const changed=!contextMatches(n.context,context);
     const rect=located[n.id],uncertain=!!changed||!!n.element&&!rect;
@@ -110,12 +118,21 @@ export function AnnotationLayer({notes,position,scale,active,panning,busy,highli
     const ref=preview?hover:pending;
     ref.current?.abort();
     const controller=new AbortController();ref.current=controller;
-    if(!preview){setInspecting(true);hover.current?.abort();setOver(null)}
-    const result=await inspectPreview(frameOf(root.current),{type:'uiloom:inspect-element',...point},'uiloom:element-inspected',controller.signal);
+    if(!preview){setInspecting(true);setInspectionFailed(false);hover.current?.abort();setOver(null)}
+    const frame=frameOf(root.current);
+    const request=target=>inspectPreview(target,{type:'uiloom:inspect-element',...point},'uiloom:element-inspected',controller.signal);
+    let result=await request(frame);
+    // A live reload can discard a pending message. Retry a click once against
+    // the current frame. Only a confirmed empty hit should create a free point.
+    if(!preview&&frame&&!result&&!controller.signal.aborted)result=await request(frameOf(root.current));
     if(controller.signal.aborted)return;
     const choices=Array.isArray(result?.choices)?result.choices.slice(0,3).map(normalizeAnnotationTarget).filter(e=>e?.rect):[];
     if(preview){setOver(choices[0]?.rect);return}
-    setInspecting(false);onAdd({...point,element:choices[0]},choices);
+    setInspecting(false);
+    if(frame&&(!Array.isArray(result?.choices)||result.choices.length&&!choices.length)){
+      setInspectionFailed(true);return;
+    }
+    onAdd({...point,element:choices[0]},choices);
   }
   const targetRect=over??(selected?selected.rect:highlight?.element?.rect);
   const groups=[];
@@ -125,6 +142,7 @@ export function AnnotationLayer({notes,position,scale,active,panning,busy,highli
     if(group)group.push(pin);else groups.push([pin]);
   }
   return <div ref={root} className="ul-annotation-layer" style={{...position,'--annotation-scale':1/Math.max(.025,scale)}}>
+    {inspectionFailed&&createPortal(<div className="ul-toast" role="status">Couldn’t inspect the preview. Select the target again.</div>,document.querySelector('.ul-workspace'))}
     {targetRect?<div className="ul-annotation-highlight" aria-hidden="true" style={{left:targetRect.x*100+'%',top:targetRect.y*100+'%',width:targetRect.width*100+'%',height:targetRect.height*100+'%'}}/>:highlight&&<div className="ul-annotation-point" aria-hidden="true" style={{left:highlight.x*100+'%',top:highlight.y*100+'%'}}/>}
     {active&&!panning&&<button className="ul-note-target" type="button" aria-label={'Inspect UI element in '+label} aria-busy={inspecting} onPointerDown={stop} onPointerMove={e=>inspect(e,true)} onPointerLeave={()=>{hover.current?.abort();setOver(null)}} onContextMenu={e=>e.stopPropagation()} onClick={e=>inspect(e)}/>}
     {!panning&&groups.flatMap(group=>{

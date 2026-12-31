@@ -9,7 +9,7 @@ export function previewOverlay(device,appearance,surface='app'){if(surface!=='we
 export function previewTopOverlay(device,appearance,surface){if(surface!=='web'||!phoneLike(device)||appearance.browserProfile!=='safari'||appearance.browserBar==='none')return null;return {left:0,right:0,top:0,height:previewSafeArea(device,appearance,surface).top}}
 export function overlayClearanceTop(device,appearance,surface){return previewTopOverlay(device,{...appearance,collapsed:false},surface)?.height??0}
 export function overlayClearanceBottom(device,appearance,surface){const overlay=previewOverlay(device,appearance,surface);return overlay?overlay.bottom+overlay.height:0}
-// Canvas, Nodes, measurement frames and Prototype share logical geometry.
+// Canvas, Flows, measurement frames and Prototype share logical geometry.
 export function previewDevicePayload(device,appearance,surface='app',profile=null,passive=false){
  const overlay=previewOverlay(device,appearance,surface);
  return {width:device.width,height:device.height,profile,safeArea:previewSafeArea(device,appearance,surface),

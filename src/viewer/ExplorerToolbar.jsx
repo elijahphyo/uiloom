@@ -20,7 +20,7 @@ const paths={
  more:'M5 12h.01M12 12h.01M19 12h.01',
 };
 function ExplorerIcon({name}){return <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{name==='more'?<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g>:<path d={paths[name]}/>}</svg>}
-const sections=[['artboards','Nodes','Workflow nodes'],['flows','Flows','Prototype routes'],['components','Components','Reusable UI'],['assets','Assets','Project files']];
+const sections=[['artboards','Screens','Workflow previews'],['flows','Journeys','Prototype routes'],['components','Components','Reusable UI'],['assets','Assets','Project files']];
 const allowedSections=style=>style==='nodes'?['artboards','flows']:['artboards','components','assets'];
 export const validExplorerTab=(tab,style)=>allowedSections(style).includes(tab);
 export const explorerTabFor=(tab,style)=>tab==null?null:validExplorerTab(tab,style)?tab:'artboards';
@@ -35,10 +35,10 @@ export function ExplorerToolbar({value,onChange,presentation='artboards',onlyAss
  </>;
 }
 export function ScreenTreeHeading({review,count,query,onQuery,onSearchCommit}){
- const [help,setHelp]=useState(false),helpId=useId(),noun=review?'screens':'nodes';
+ const [help,setHelp]=useState(false),helpId=useId(),noun='screens';
  return <>
-  <div className="ul-explorer-section-heading ul-screen-tree-heading" tabIndex={0} aria-label={(review?'Screens':'Nodes')+' actions; right-click or Shift+F10 for menu'}>
-   <h3>{review?'Screens':'Nodes'}</h3><small aria-label={count+' '+noun}>{count}</small><span className="ul-tree-heading-spacer"/>
+  <div className="ul-explorer-section-heading ul-screen-tree-heading" tabIndex={0} aria-label={('Screens')+' actions; right-click or Shift+F10 for menu'}>
+   <h3>{'Screens'}</h3><small aria-label={count+' '+noun}>{count}</small><span className="ul-tree-heading-spacer"/>
    <ExplorerSearch label={'Search '+noun} value={query} onChange={onQuery} onSubmit={onSearchCommit}/>
    {review&&<ChromeTooltip label="Screen and state types"><button type="button" className="ul-screen-help" aria-label="Screen and state types" aria-expanded={help} aria-controls={help?helpId:undefined} onClick={()=>setHelp(v=>!v)} onKeyDown={e=>{if(e.key==='Escape')setHelp(false)}}>?</button></ChromeTooltip>}
   </div>

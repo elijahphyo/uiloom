@@ -21,6 +21,12 @@ if (!process.argv.includes('--viewer-only') && existsSync(demo)) {
   const foundations=await readCSS(path.join(demo,'foundations.css'));
   await syncCSS(path.resolve(demo,'../themes/foundations.css'),foundations.replace('@import "./design-tokens.css";',tokens));
 }
+// Keep the worker inside the distributed viewer so it cannot get out of sync.
+const layout = await build({
+  entryPoints: [path.join(viewer, 'layout.worker.mjs')],
+  bundle: true, minify: true, platform: 'browser', format: 'iife',
+  target: 'es2022', write: false,
+});
 const result = await build({
   entryPoints: [path.join(viewer, 'main.jsx')],
   bundle: true,
@@ -39,7 +45,10 @@ const result = await build({
       }));
     },
   }],
-  define: { 'process.env.NODE_ENV': '"production"' },
+  define: {
+    'process.env.NODE_ENV': '"production"',
+    __UILOOM_LAYOUT_WORKER__: JSON.stringify(layout.outputFiles[0].text),
+  },
   legalComments: 'inline',
   write: false,
 });

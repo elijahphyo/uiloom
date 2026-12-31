@@ -77,7 +77,7 @@ def check_workspace(browser,folder):
 
         for w,h in [(1024,768),(1280,800),(1580,1020),(1920,1080)]:
             page.set_viewport_size({'width':w,'height':h})
-            for mode in ['Canvas','Nodes','Moodboard','Prototype']:
+            for mode in ['Canvas','Flows','Moodboard','Prototype']:
                 button(page,mode).first.click()
                 report(f"{mode} {w}")
                 if mode=='Canvas' and w>=1200:

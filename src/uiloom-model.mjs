@@ -207,7 +207,7 @@ export function validateManifest(input) {
       if (variantNames.has(key)) bad(`Duplicate state name: ${v.name}.`);
       variantNames.add(key);
     }
-    const actions = list(s.actions ?? [], 'actions').map(value => { const a = obj(value, 'action'); return { id:id(a.id, 'action'), name:str(a.name, 'action name') }; });
+    const actions = list(s.actions ?? [], 'actions').map(value => { const a = obj(value, 'action'); str(a.name, 'action name'); return { id:id(a.id, 'action'), name:a.name }; });
     unique(actions, 'action');
     return { id:id(s.id, 'screen'), name:str(s.name, 'screen name'), source, renderer, devices:supported, variants, actions,...(surface&&{surface}),...(liveStates!==undefined&&{liveVariants:liveStates}),...(themes&&{themes}) };
   });
@@ -289,6 +289,19 @@ async function manifestBytes(root) {
 const parseManifest = bytes => bytes === null ? null : validateManifest(JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/,'')));
 export async function readManifest(root) {
   return parseManifest(await manifestBytes(root));
+}
+// Preview bursts may request dozens of frames for the same board. Compare
+// actual bytes on each GET so even a same-size external edit is visible.
+export function renderManifestReader(root) {
+  let previous, validated;
+  return async () => {
+    const bytes = await manifestBytes(root);
+    if (bytes && previous?.equals(bytes)) return validated;
+    const manifest = parseManifest(bytes);
+    previous = bytes;
+    validated = manifest;
+    return manifest;
+  };
 }
 export async function projectSnapshot(root) {
   const bytes = await manifestBytes(root);

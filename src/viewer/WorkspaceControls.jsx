@@ -63,7 +63,7 @@ export function ChromeTooltip({ label, children, placement = 'top', delay = 450 
 function Check() { return <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m4 10 4 4 8-9"/></svg>; }
 function Chevron() { return <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 8 5 5 5-5"/></svg>; }
 
-export function ChromeSelect({ value, onChange, children, disabled = false, ariaLabel, name, id, className = '', leadingIcon, ...props }) {
+export function ChromeSelect({ value, onChange, onReselect, children, disabled = false, ariaLabel, name, id, className = '', leadingIcon, ...props }) {
   const generated = useId(), listId = generated + '-list';
   const option=(child,group=null)=>({value:String(child.props.value??child.props.children),label:child.props.children,disabled:Boolean(child.props.disabled),group});
   const options=Children.toArray(children).flatMap(child=>child.type==='option'?[option(child)]:child.type==='optgroup'?Children.toArray(child.props.children).filter(c=>c.type==='option').map(c=>option(c,child.props.label)):[]);
@@ -78,6 +78,7 @@ export function ChromeSelect({ value, onChange, children, disabled = false, aria
     const option = options[index];
     if (!option || option.disabled) return;
     if (String(value) !== option.value) onChange?.({target:{value:option.value},currentTarget:{value:option.value}});
+    else onReselect?.(option.value);
     close();
   };
   const next = (from, offset) => {
@@ -90,7 +91,7 @@ export function ChromeSelect({ value, onChange, children, disabled = false, aria
     const update = () => {
       const r=trigger.current.getBoundingClientRect(), margin=8, gap=4;
       const below=window.innerHeight-r.bottom-margin, above=r.top-margin, flip=below<Math.min(200,above);
-      const width=Math.min(window.innerWidth-2*margin,Math.max(r.width,className.includes('ul-device-picker')?240:150));
+      const width=Math.min(window.innerWidth-2*margin,Math.max(r.width,className.includes('ul-journey-picker')?420:className.includes('ul-device-picker')?240:150));
       setPosition({left:bounded(r.left,margin,Math.max(margin,window.innerWidth-width-margin)),width,maxHeight:Math.max(72,Math.min(className.includes('ul-device-picker')?640:280,(flip?above:below)-gap)),...(flip?{bottom:window.innerHeight-r.top+gap}:{top:r.bottom+gap})});
     };
     update();
@@ -112,7 +113,14 @@ export function ChromeSelect({ value, onChange, children, disabled = false, aria
       const match=options.findIndex(o=>!o.disabled&&String(o.label).toLowerCase().startsWith(text));if(match>=0){if(!open)launch();setActive(match);}
     }
   };
-  return <><button {...props} ref={trigger} type="button" id={id??generated} role="combobox" aria-label={ariaLabel??props['aria-label']} aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} aria-activedescendant={open&&active>=0?`${generated}-option-${active}`:undefined} disabled={disabled||first<0} className={`ul-chrome-select ${className}`} onPointerDown={e=>e.stopPropagation()} onKeyDown={handleKey} onClick={()=>open?close():launch()} onBlur={e=>{if(!list.current?.contains(e.relatedTarget))close()}}>{leadingIcon&&<span className="ul-select-leading-icon" aria-hidden="true">{leadingIcon}</span>}<span className="ul-chrome-select-value">{options[selected]?.label??'Select…'}</span><Chevron/></button>{name&&<input type="hidden" name={name} value={options[selected]?.value??''}/>}{open&&portal(<div ref={list} id={listId} role="listbox" aria-label={ariaLabel??props['aria-label']??'Options'} className={"ul-chrome-popover "+className} style={position??{visibility:'hidden',left:0,top:0}} onPointerDown={e=>{e.preventDefault();e.stopPropagation()}}>{sections.map((group,i)=><div key={i} role={group.label?'group':'presentation'} aria-label={group.label||undefined} className="ul-chrome-option-section">{group.label&&<div className="ul-chrome-option-group" aria-hidden="true">{group.label}</div>}{group.items.map(({o:option,index})=><div key={option.value+":"+index} id={`${generated}-option-${index}`} role="option" aria-selected={index===selected} aria-disabled={option.disabled||undefined} data-option-index={index} className={`ul-chrome-option${index===active?' is-active':''}${option.disabled?' is-disabled':''}`} onPointerMove={()=>!option.disabled&&setActive(index)} onClick={()=>select(index)}><span>{option.label}</span>{selected===index&&<Check/>}</div>)}</div>)}</div>)}</>;
+  return <><button {...props} ref={trigger} type="button" id={id??generated} role="combobox" title={props.title??(typeof options[selected]?.label==='string'?options[selected].label:undefined)} aria-label={ariaLabel??props['aria-label']} aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} aria-activedescendant={open&&active>=0?`${generated}-option-${active}`:undefined} disabled={disabled||first<0} className={`ul-chrome-select ${className}`} onPointerDown={e=>e.stopPropagation()} onKeyDown={handleKey} onClick={()=>open?close():launch()} onBlur={e=>{
+    if(e.relatedTarget){if(!list.current?.contains(e.relatedTarget))close();return}
+    // A passive preview can briefly steal focus while measuring a web page.
+    // Allow the workspace to restore the trigger before dismissing its menu.
+    requestAnimationFrame(()=>{
+      if(trigger.current&&document.activeElement!==trigger.current&&!list.current?.contains(document.activeElement))close();
+    });
+  }}>{leadingIcon&&<span className="ul-select-leading-icon" aria-hidden="true">{leadingIcon}</span>}<span className="ul-chrome-select-value">{options[selected]?.label??'Select…'}</span><Chevron/></button>{name&&<input type="hidden" name={name} value={options[selected]?.value??''}/>}{open&&portal(<div ref={list} id={listId} role="listbox" aria-label={ariaLabel??props['aria-label']??'Options'} className={"ul-chrome-popover "+className} style={position??{visibility:'hidden',left:0,top:0}} onPointerDown={e=>{e.preventDefault();e.stopPropagation()}}>{sections.map((group,i)=><div key={i} role={group.label?'group':'presentation'} aria-label={group.label||undefined} className="ul-chrome-option-section">{group.label&&<div className="ul-chrome-option-group" aria-hidden="true">{group.label}</div>}{group.items.map(({o:option,index})=><div key={option.value+":"+index} id={`${generated}-option-${index}`} role="option" aria-selected={index===selected} aria-disabled={option.disabled||undefined} data-option-index={index} className={`ul-chrome-option${index===active?' is-active':''}${option.disabled?' is-disabled':''}`} onPointerMove={()=>!option.disabled&&setActive(index)} onClick={()=>select(index)}><span>{option.label}</span>{selected===index&&<Check/>}</div>)}</div>)}</div>)}</>;
 }
 
 const focusable = root => [...root.querySelectorAll('button:not(:disabled),input:not(:disabled):not([type="hidden"]),select:not(:disabled),textarea:not(:disabled),[href],[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length && el.getAttribute('aria-hidden')!=='true');

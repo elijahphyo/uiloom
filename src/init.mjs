@@ -6,13 +6,17 @@ import { manifestFilename } from './uiloom-model.mjs';
 
 const begin=Buffer.from('<!-- UILOOM MANAGED BEGIN -->'),end=Buffer.from('<!-- UILOOM MANAGED END -->');
 const guidance=(workspace,version)=>[
-  'UILoom managed guidance v4. Package: '+version+'.',
+  'UILoom managed guidance v5. Package: '+version+'.',
   '**Managed by UILoom - do not edit this section manually. Updates may replace its contents.** Place custom instructions outside this section.',
   '',
   'Apply only to UILoom work. All `uiloom ...` examples are terminal CLI commands.',
   '- Confirm the intended owning project root. Check `uiloom --version` when beginning or resuming UILoom work; reuse the relevant guide only if its version matches and it is available in context. If this block and the installed version differ, use the installed guide and report the mismatch. Do not install, initialize or select another project just to inspect guidance. Run `uiloom update` only when authorized.',
   '- For prototype authoring, states, flows, Canvas notes and proposal review, run `uiloom instructions design`. For an explicitly approved snapshot or target handoff, run `uiloom instructions handoff`; confirm approved scope and revision. Change target code only when implementation is requested.',
   '- Use App or Web and only the eight state kinds `default`, `loading`, `empty`, `error`, `partial`, `blocked`, `success` and `custom`. Write `states` and `state`. Reuse named states across devices. Normal configurations can share `default`. Keep proposals separate.',
+  '- Design each named flow around one user goal, an explicit start, real actions, recovery and an exit. Preserve board-local IDs, routes and device lanes. Keep comparison states independent. Never infer behavior from state kinds, layout or a return arrow.',
+  '- Verify the named path from its start in Flows Play and separately in Prototype. Check the selected environment, branches, retries and Back. Explore board includes unassigned connections. Report direct state inspections separately from paths actually exercised.',
+  '- Identify the board, device, journey ID and exact source state, action and target before editing a route. Add only unused triggers in that scope. Redirect only the requested action. Check shared owners and preserve other journeys, reverse actions and bends. Folded groups and filters are local views.',
+  '- Use Play from here only for a member of the selected journey. Restart run returns to the local entry. Start journey uses the declared start. Verify both views with the authored device and report simulated test sizes separately.',
   '- Before writing design files/metadata, acquire `uiloom edit begin`, retain its session ID, and reread relevant files. Always release your own session with `uiloom edit end <id>`, including on failure, cancellation or before waiting for user approval. Never end another agent session; recover only after user-confirmed inactivity. Read-only work needs no session. Keep review bookkeeping sessions short.',
   '- Respect the selected workspace, canvas, note or proposal and requested action. Review is read-only. Apply only the selected prototype items. Repeat each scoped `uiloom feedback show` or `uiloom feedback proposal` read under your edit session. Stop on revision, target or scope mismatch. Confirm before widening a preview change to other devices or shared components.',
   '- Preserve user text and history. Post questions, blockers or verification evidence with `uiloom feedback reply` and your `--session <id>`. Leave notes open for the user unless they explicitly delegate resolution. Linked proposals require a separate decision. Keep interrupted approvals visible until verified or explicitly deferred.',

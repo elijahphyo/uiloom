@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { initWorkspace } from '../src/init.mjs';
 import { runCliUpdate,updateGlobal } from '../src/cli-update.mjs';
 
 const run=promisify(execFile);
@@ -26,6 +27,19 @@ async function project(t){
   return {dir,file,data,original};
 }
 
+test('initialization adds scoped flow guidance once and leaves project instructions intact',async t=>{
+  const dir=await temporary(t),file=path.join(dir,'AGENTS.md');
+  const original='Keep these workspace instructions.\n';
+  await writeFile(file,original);
+  await initWorkspace(dir);
+  const first=await readFile(file,'utf8');
+  assert.ok(first.startsWith(original));
+  assert.match(first,/journey ID and exact source state/);
+  assert.match(first,/Restart run returns to the local entry/);
+  await initWorkspace(dir);
+  assert.equal(await readFile(file,'utf8'),first);
+});
+
 test('actual project-only CLI refreshes guidance and preserves project bytes; missing project is not initialized',async t=>{
   const {dir,file,data}=await project(t);
   const {stdout}=await run(process.execPath,[cli,'--refresh-guidance'],{cwd:dir});
@@ -34,6 +48,8 @@ test('actual project-only CLI refreshes guidance and preserves project bytes; mi
   assert.match(instructions,/before\r\n<!-- UILOOM MANAGED BEGIN -->/);
   assert.match(instructions,/<!-- UILOOM MANAGED END -->\r\nafter\n$/);
   assert.match(instructions,/uiloom update/);
+  assert.match(instructions,/Flows Play/);
+  assert.match(instructions,/Explore board includes unassigned connections/);
   assert.equal(await readFile(file,'utf8'),data);
   const next=await run(process.execPath,[cli,'--refresh-guidance'],{cwd:dir});
   assert.match(next.stdout,/already up to date/);
